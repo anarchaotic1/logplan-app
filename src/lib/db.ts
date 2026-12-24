@@ -28,11 +28,16 @@ export async function put<T extends Rec>(r: Omit<T, 'updatedAt'> & { updatedAt?:
   await markDirty();
   return full;
 }
+/** Changes some fields of a record. Read and write are one transaction, so two quick patches never lose one.
+ *  A deleted record stays as it is: a late save must not write into its tombstone. */
 export async function patch<T extends Rec>(id: string, changes: Partial<T>): Promise<void> {
-  const cur = await db.rec.get(id);
-  if (!cur) return;
-  await db.rec.put({ ...cur, ...changes, updatedAt: tick() } as Rec);
-  await markDirty();
+  const wrote = await db.transaction('rw', db.rec, async () => {
+    const cur = await db.rec.get(id);
+    if (!cur || cur.deleted) return false;
+    await db.rec.put({ ...cur, ...changes, updatedAt: tick() } as Rec);
+    return true;
+  });
+  if (wrote) await markDirty();
 }
 /** Deletes leave a tombstone so the delete can sync to other devices. */
 export async function remove(id: string): Promise<void> {
