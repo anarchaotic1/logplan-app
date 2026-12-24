@@ -3,7 +3,7 @@ import { db, kvGet } from '../lib/db';
 import { getMigrationReport, importV1Backup, type MigrationReport } from '../lib/migrate';
 import { decryptJSON, deriveKey, encryptJSON, randomBytes, b64, unb64, type Envelope } from '../lib/crypto';
 import { applyImport, asSource, BACKUP_VERSION, buildBackup, planImport, type Source } from '../lib/backup';
-import { backupNow, PHONE_FOLDER, restoreReturned, useBackup } from '../backupctl';
+import { backupNow, PHONE_FOLDER, restoreReturned, settleOffer, useBackup } from '../backupctl';
 import { checkUpdate, DOWNLOAD_URL, useUpdate } from '../update';
 import { biometricAvailable, exactAlarms, isNative, notifPermission, pendingCount, unlock } from '../lib/native';
 import { useLive } from '../hooks';
@@ -132,7 +132,7 @@ export function SettingsSheet() {
     setPending({ text: `Import ${plan.records} records${plan.photos ? ` and ${pics(plan.photos)}` : ''} from ${plan.exportedAt.slice(0, 10)}? ${plan.fresh} records are new or newer than what is on this device. Nothing newer here is overwritten.`, yes: 'Import', run: async () => {
       const done = await applyImport(db, plan);
       if (done.settings) await useApp.getState().load();
-      void photoStats().then(setPhotos);
+      void photoStats().then(setPhotos); void settleOffer();
       say(`Imported ${done.records} records${done.photos ? ` and ${pics(done.photos)}` : ''}.`);
     } });
   };
