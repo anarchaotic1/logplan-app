@@ -107,5 +107,5 @@ await page.getByRole('alertdialog').getByRole('button', { name: 'Import' }).clic
 assert.deepEqual(await dump(page), full); log('files restore: records and', full.photos.length, 'photos identical');
 await page.getByRole('button', { name: 'Back up now' }).click(); await sleep(5000); await waitBackup(page); assert.equal(await page.getByRole('dialog').getByRole('alert').count(), 0, await page.getByRole('dialog').innerText()); log('second install backs up beside the first:\n' + sh('ls -la /sdcard/Documents/LogPlan')); shot('10-second-install');
 // 8. The picker opens on the real phone screen.
-await page.keyboard.press('Escape'); await sleep(500); shot('11-today-end');
+await page.keyboard.press('Escape'); await sleep(500); shot('11-today-end'); await soft('nothing left to offer', async () => { assert.equal(await page.locator('.notice').count(), 0); });
 log(failed.length ? `FAILED CHECKS: ${failed.join(', ')}` : 'ALL ANDROID CHECKS PASSED'); await device.close(); process.exit(failed.length ? 1 : 0);
