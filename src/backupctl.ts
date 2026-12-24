@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { db, kvGet, kvSet, onDirty } from './lib/db';
 import { applyImport, asSource, emptyBackupState, INNER_FILE, INTERRUPTED, joinBackups, missingPhotos, planImport, runBackup, type BackupFile, type BackupFiles, type BackupState } from './lib/backup';
-import { isNative } from './lib/native';
+import { isNative, onPause } from './lib/native';
 import { useApp } from './store';
 
 /** The records copy Android brought back after a reinstall, set aside so new backups cannot replace it before it is restored. */
@@ -126,7 +126,16 @@ export async function initBackup() {
   void folder('private', '.').then((f) => f.read('android-backup.txt')).then((t) => useBackup.getState().set({ android: t?.trim() || '' })).catch(() => {});
   let t: ReturnType<typeof setTimeout>, changed = false;
   const soon = (ms: number) => { clearTimeout(t); t = setTimeout(() => { changed = false; void backupNow(); }, ms); };
-  onDirty(() => { changed = true; soon(30000); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (changed) soon(0); } else soon(5000); });
+  // Leaving the app: save at once, not on a timer, because Android slows timers down in the background. A run already under way may have
+  // read the records before the last change, so wait for it and run again.
+  let leaving = false;
+  const leave = async () => {
+    if (leaving) return;
+    leaving = true;
+    try { do { clearTimeout(t); if (running) await running; changed = false; await backupNow(); } while (changed && document.hidden); } finally { leaving = false; }
+  };
+  onDirty(() => { changed = true; if (document.hidden) void leave(); else soon(30000); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(5000); else if (changed) void leave(); });
+  onPause(() => { if (changed) void leave(); });
   soon(5000);
 }
