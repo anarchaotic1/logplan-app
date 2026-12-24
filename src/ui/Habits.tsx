@@ -112,7 +112,7 @@ export function HabitInfo({ id }: { id: string }) {
       <span className="small muted">{h.cue || (h.target.kind === 'weekly' ? `${h.target.perWeek} times a week` : h.target.kind === 'count' ? `${h.target.count} ${h.target.unit || ''} a day` : 'Every day')}</span></div>
     {streak === 42 && <p className="notice" role="status"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M5 4h14v13H5zM5 17v3M9 17v3M13 17v3M17 17v3M19 17v3M5 8h14" /></svg><span className="grow">42 in a row. Don't panic.</span></p>}
     <div className="heat12" role="img" aria-label={`Done on ${doneCount} of the last ${WEEKS * 7} days. Columns are weeks, rows are Monday to Sunday.`}>
-      {days.map((d) => <i key={d} className={`${d > today ? 'future' : isDone(h, L[d]) ? 'on' : !isDue(h, d) ? 'rest' : ''}${d === today ? ' now' : ''}`} />)}
+      {days.map((d) => <i key={d} className={`${d > today ? 'future' : isDone(h, L[d]) ? 'on' : !isDue(h, d) ? 'rest' : ''}${d === today ? ' is-today' : ''}`} />)}
     </div>
     <div className="row" style={{ gap: 12 }}>
       <div className="card col grow" style={{ gap: 2 }}><span className="label">Best streak</span><span className="big-num accent" style={{ fontSize: '1.75rem' }}>{best}<span className="mono muted tiny" style={{ marginLeft: 6, fontWeight: 400 }}>{unitOf(h)}s</span></span></div>
