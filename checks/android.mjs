@@ -11,7 +11,11 @@ const shot = (n) => writeFileSync(`${OUT}/${n}.png`, execFileSync('adb', ['exec-
 const T0 = Date.now(); const log = (...a) => console.log('•', `${Math.round((Date.now() - T0) / 1000)}s`, ...a);
 setTimeout(() => { console.log('STUCK after the last line above'); try { shot('99-stuck'); } catch { /* no picture */ } process.exit(1); }, 7 * 60000);
 let device;
+const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(`${what} took over ${ms / 1000} s`)), ms))]);
 async function open() {
+  for (let i = 0; ; i++) try { return await within(openOnce(), 60000, 'opening the app'); } catch (e) { if (i === 2) throw e; log('again:', e.message.split('\n')[0]); device = null; sh(`am force-stop ${PKG}`); await sleep(2000); }
+}
+async function openOnce() {
   if (device) await device.close().catch(() => {});
   sh(`am start -n ${PKG}/.MainActivity`); await sleep(5000);
   [device] = await _android.devices(); device.setDefaultTimeout(30000);
