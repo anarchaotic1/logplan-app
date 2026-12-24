@@ -10,14 +10,14 @@ const RETURNED = 'logplan-returned.json';
 export const PHONE_FOLDER = 'Documents/LogPlan';
 
 interface B {
-  state: BackupState; busy: boolean;
+  state: BackupState; busy: boolean; restoring: boolean;
   /** When Android last asked for the private copy for the phone's own backup ('' = not yet, or unknown). */
   android: string;
   /** A backup that came back with a reinstall and has not been restored yet. */
   offer: { exportedAt: string; records: number } | null; offerHidden: boolean;
   set(p: Partial<B>): void;
 }
-export const useBackup = create<B>((set) => ({ state: emptyBackupState(), busy: false, android: '', offer: null, offerHidden: false, set: (p) => set(p) }));
+export const useBackup = create<B>((set) => ({ state: emptyBackupState(), busy: false, restoring: false, android: '', offer: null, offerHidden: false, set: (p) => set(p) }));
 
 const NOT_THERE = 'OS-PLUG-FILE-0008';
 async function folder(where: 'documents' | 'private', dir: string): Promise<BackupFiles> {
@@ -101,6 +101,8 @@ async function findReturned() {
 /** Restores the copy that came back with a reinstall. It has no photos, so the message says where those are. */
 export async function restoreReturned() {
   const { say, open } = useApp.getState();
+  if (useBackup.getState().restoring) return;
+  useBackup.getState().set({ restoring: true });
   try {
     const inner = await innerFiles();
     const text = await inner.read(RETURNED);
@@ -113,6 +115,7 @@ export async function restoreReturned() {
     if (n) say(`Restored ${done.records} records. ${n} photo${n === 1 ? ' is' : 's are'} in ${PHONE_FOLDER}.`, { label: 'Add them', run: () => open('settings') });
     else say(`Restored ${done.records} records.`);
   } catch (e) { say(e instanceof Error ? e.message : 'Restore failed.'); }
+  finally { useBackup.getState().set({ restoring: false }); }
 }
 export async function hideRestoreOffer() { await kvSet('restoreHidden', true); useBackup.getState().set({ offerHidden: true }); }
 
