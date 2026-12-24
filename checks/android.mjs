@@ -8,6 +8,7 @@ const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28, timeout: 9000
 const sh = (c) => { try { return adb('shell', c); } catch (e) { return `ERR ${e.stdout || ''}${e.stderr || ''}`; } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (n) => writeFileSync(`${OUT}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
+const failed = []; const soft = async (name, fn) => { try { await fn(); } catch (e) { failed.push(name); log('FAILED:', name, String(e.message).slice(0, 700)); } };
 const T0 = Date.now(); const log = (...a) => console.log('•', `${Math.round((Date.now() - T0) / 1000)}s`, ...a);
 setTimeout(() => { console.log('STUCK after the last line above'); try { shot('99-stuck'); } catch { /* no picture */ } process.exit(1); }, 9 * 60000);
 let device;
@@ -75,24 +76,30 @@ while (!saved && Date.now() - homeAt < 40000) { await sleep(1000); const name = 
 assert.ok(saved, 'the last change was not backed up within 40 s of pressing Home'); log(`the last change was in the backup file ${Math.round((Date.now() - homeAt) / 1000)} s after pressing Home`);
 page = await open(); const full = await dump(page);
 // 4. Update row: a newer build is announced and Download leaves the app.
+await soft('update row and download', async () => {
 await page.evaluate(async () => { const db = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'update', value: { version: '9.9.9', build: 999999999 } }); tx.objectStore('kv').put({ key: 'updateCheckedAt', value: Date.now() }); await new Promise((r) => { tx.oncomplete = r; }); db.close(); });
 await page.reload(); await page.waitForSelector('h1'); await sleep(1500); await settingsText(page);
-const dl = page.getByRole('link', { name: 'Download' }); await dl.scrollIntoViewIfNeeded(); await sleep(400); shot('04-settings-update'); await dl.click(); await sleep(6000); shot('05-after-download-tap');
+const dl = page.getByRole('link', { name: 'Download' }); await dl.scrollIntoViewIfNeeded(); await sleep(400); shot('04-settings-update'); await Promise.race([dl.click().catch(() => {}), sleep(6000)]); await sleep(3000); shot('05-after-download-tap');
 log('after Download, in front:', sh("dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity' | head -2").trim());
+});
 page = await open(); if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape');
 await page.evaluate(async () => { const db = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('update'); tx.objectStore('kv').delete('updateCheckedAt'); await new Promise((r) => { tx.oncomplete = r; }); db.close(); });
 // 5. Android's own backup, with the test transport.
 sh('bmgr enable true'); log(sh('bmgr transport com.android.localtransport/.LocalTransport').trim()); sh("settings put secure backup_local_transport_parameters 'is_encrypted=true'");
 sh('input keyevent KEYCODE_HOME'); await sleep(2000); log(sh(`bmgr backupnow ${PKG}`).trim()); log('note left by Android backup:', sh(`run-as ${PKG} cat files/android-backup.txt`).trim());
+await soft('note on Android backup', async () => {
 page = await open(); await settingsText(page); await sleep(800); await page.getByText(/asked for them/).scrollIntoViewIfNeeded(); log(await page.getByText(/asked for them/).innerText()); shot('06-settings-android-backup');
+});
 // 6. Lose the app.
 log('uninstall:', adb('uninstall', PKG).trim()); const left = sh('ls /sdcard/Documents/LogPlan'); log('still on the phone:', left.trim().replace(/\s+/g, ' ')); assert.match(left, /logplan-/);
 for (const f of left.trim().split(/\s+/)) adb('pull', `/sdcard/Documents/LogPlan/${f}`, `/tmp/${f}`);
 log(adb('install', '/tmp/new.apk').trim()); await sleep(3000); log('came back with the reinstall:', sh(`run-as ${PKG} ls -la files/backup`).trim());
 page = await open(); await sleep(1500); shot('07-after-reinstall');
+await soft('Android restore after a reinstall', async () => {
 const offer = page.locator('.notice', { hasText: 'Your backup is here' }); assert.equal(await offer.count(), 1, 'restore offer is shown');
 await offer.getByRole('button', { name: 'Restore' }).click(); await sleep(1500); shot('08-restored'); assert.match(await page.locator('.toast-zone').innerText(), /12 photos are in Documents\/LogPlan/);
 const back = await dump(page); assert.deepEqual(back.recs, full.recs); log('Android restore: all', back.recs.length, 'records identical; photos:', back.photos.length);
+});
 // 7. The files bring the photos too, and a new install can write next to the old one's files.
 await settingsText(page); const files = left.trim().split(/\s+/).map((f) => `/tmp/${f}`);
 await page.locator('input[type=file][multiple]').setInputFiles(files.map((f) => ({ name: f.split('/').pop(), mimeType: 'application/json', buffer: readFileSync(f) })));
@@ -101,4 +108,4 @@ assert.deepEqual(await dump(page), full); log('files restore: records and', full
 await page.getByRole('button', { name: 'Back up now' }).click(); await sleep(5000); await waitBackup(page); assert.equal(await page.getByRole('dialog').getByRole('alert').count(), 0, await page.getByRole('dialog').innerText()); log('second install backs up beside the first:\n' + sh('ls -la /sdcard/Documents/LogPlan')); shot('10-second-install');
 // 8. The picker opens on the real phone screen.
 await page.keyboard.press('Escape'); await sleep(500); shot('11-today-end');
-log('ALL ANDROID CHECKS PASSED'); await device.close(); process.exit(0);
+log(failed.length ? `FAILED CHECKS: ${failed.join(', ')}` : 'ALL ANDROID CHECKS PASSED'); await device.close(); process.exit(failed.length ? 1 : 0);
