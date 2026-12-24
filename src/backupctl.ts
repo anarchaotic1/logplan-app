@@ -11,13 +11,15 @@ export const PHONE_FOLDER = 'Documents/LogPlan';
 
 interface B {
   state: BackupState; busy: boolean; restoring: boolean;
+  /** The app has finished looking for a copy that came back with a reinstall. */
+  looked: boolean;
   /** When Android last asked for the private copy for the phone's own backup ('' = not yet, or unknown). */
   android: string;
   /** A backup that came back with a reinstall and has not been restored yet. */
   offer: { exportedAt: string; records: number } | null; offerHidden: boolean;
   set(p: Partial<B>): void;
 }
-export const useBackup = create<B>((set) => ({ state: emptyBackupState(), busy: false, restoring: false, android: '', offer: null, offerHidden: false, set: (p) => set(p) }));
+export const useBackup = create<B>((set) => ({ state: emptyBackupState(), busy: false, restoring: false, looked: false, android: '', offer: null, offerHidden: false, set: (p) => set(p) }));
 
 const NOT_THERE = 'OS-PLUG-FILE-0008';
 async function folder(where: 'documents' | 'private', dir: string): Promise<BackupFiles> {
@@ -117,6 +119,16 @@ export async function restoreReturned() {
   } catch (e) { say(e instanceof Error ? e.message : 'Restore failed.'); }
   finally { useBackup.getState().set({ restoring: false }); }
 }
+/** After restoring from files: a returned copy that would add nothing any more is not offered again. */
+export async function settleOffer() {
+  if (!useBackup.getState().offer) return;
+  try {
+    const inner = await innerFiles(), text = await inner.read(RETURNED);
+    if (text && (await planImport(db, [asSource(JSON.parse(text))])).fresh) return;
+    if (text) await inner.remove(RETURNED);
+    useBackup.getState().set({ offer: null });
+  } catch { /* the offer stays */ }
+}
 export async function hideRestoreOffer() { await kvSet('restoreHidden', true); useBackup.getState().set({ offerHidden: true }); }
 
 /** Called once at startup. A backup runs shortly after start, 30 seconds after the last change, and when the app goes to the background. */
@@ -126,6 +138,7 @@ export async function initBackup() {
   if (saved.started) { const { started, ...rest } = saved; const cut = { ...rest, error: INTERRUPTED, errorAt: started }; await kvSet('backup', cut); useBackup.getState().set({ state: cut }); }
   else useBackup.getState().set({ state: saved });
   await findReturned();
+  useBackup.getState().set({ looked: true });
   void folder('private', '.').then((f) => f.read('android-backup.txt')).then((t) => useBackup.getState().set({ android: t?.trim() || '' })).catch(() => {});
   let t: ReturnType<typeof setTimeout>, changed = false;
   const soon = (ms: number) => { clearTimeout(t); t = setTimeout(() => { changed = false; void backupNow(); }, ms); };

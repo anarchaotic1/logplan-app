@@ -316,10 +316,10 @@ function NowCard({ b, min, startHour, focusing, onFocus, still }: { b: Block; mi
 /** Shown only when a backup needs attention: one came back with a reinstall, this phone is empty, or backups have been failing. */
 function BackupNotice() {
   const open = useApp((s) => s.open);
-  const { state, offer, offerHidden, restoring } = useBackup();
+  const { state, offer, offerHidden, restoring, looked } = useBackup();
   const empty = useLive(async () => (await db.rec.count()) === 0, [], false, 'empty');
   if (!isNative) return null;
-  if ((offer || empty) && !offerHidden) return (
+  if ((offer || (empty && looked)) && !offerHidden) return (
     <div className="notice" role="status">
       <span className="grow">{offer ? `Your backup is here: ${offer.records} records from ${longDate(isoDate(new Date(offer.exportedAt)))}.` : 'New phone, or reinstalled? You can restore a backup.'}</span>
       <span className="row" style={{ gap: 4 }}>
