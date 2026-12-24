@@ -32,8 +32,8 @@ const dump = (page) => page.evaluate(async () => {
   const recs = await all('rec'), photos = [];
   for (const p of await all('photos')) photos.push({ id: p.id, createdAt: p.createdAt, buf: await sha(p.buf), thumb: await sha(p.thumb) });
   db.close(); const by = (a, b) => (a.id < b.id ? -1 : 1);
-  return { recs: recs.sort(by), photos: photos.sort(by) };
-});
+  return JSON.stringify({ recs: recs.sort(by), photos: photos.sort(by) }); // as text, so that a field set to undefined and a missing one are the same
+}).then(JSON.parse);
 const seed = (page) => page.evaluate(async () => {
   const db = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -97,7 +97,7 @@ log(adb('install', '/tmp/new.apk').trim()); await sleep(3000); log('came back wi
 page = await open(); await sleep(1500); shot('07-after-reinstall');
 await soft('Android restore after a reinstall', async () => {
 const offer = page.locator('.notice', { hasText: 'Your backup is here' }); assert.equal(await offer.count(), 1, 'restore offer is shown');
-await offer.getByRole('button', { name: 'Restore' }).click(); await sleep(1500); shot('08-restored'); assert.match(await page.locator('.toast-zone').innerText(), /12 photos are in Documents\/LogPlan/);
+await offer.getByRole('button', { name: 'Restore' }).click(); await page.locator('.toast-zone', { hasText: '12 photos are in Documents/LogPlan' }).waitFor({ timeout: 30000 }); shot('08-restored');
 const back = await dump(page); assert.deepEqual(back.recs, full.recs); log('Android restore: all', back.recs.length, 'records identical; photos:', back.photos.length);
 });
 // 7. The files bring the photos too, and a new install can write next to the old one's files.
