@@ -74,8 +74,13 @@ jobs:
         run: |
           VERSION_NAME=$(node -p "require('./package.json').version")
           scripts/gradle.sh assembleRelease -PlpVersionCode=$((200000 + GITHUB_RUN_NUMBER)) -PlpVersionName="$VERSION_NAME"
-      - name: Show the signing certificate (compare with the SHA-1 registered in Google Cloud)
-        run: keytool -printcert -jarfile android/app/build/outputs/apk/release/app-release.apk | grep -E "SHA1|SHA256" || true
+      - name: The APK carries the fixed key (Android refuses an update signed with another one)
+        env:
+          EXPECTED: 7366d5c32157ef38bb24a5b3e7b8532c59fffb817b3e4f78c191b71f36cfc713 # SHA-256 of the public certificate, as in release 2.3.0
+        run: |
+          CERTS=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk)
+          echo "$CERTS" | grep digest # its SHA-1 is the one to register in Google Cloud
+          echo "$CERTS" | grep -q "$EXPECTED" || { echo "::error::Signed with a different key: this APK could not update the installed app."; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: logplan-release-apk
