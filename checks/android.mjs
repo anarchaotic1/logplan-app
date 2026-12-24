@@ -4,11 +4,12 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const PKG = 'com.hari.logplan', OUT = '/tmp/shots'; mkdirSync(OUT, { recursive: true });
-const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 }).toString();
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28, timeout: 90000 }).toString();
 const sh = (c) => { try { return adb('shell', c); } catch (e) { return `ERR ${e.stdout || ''}${e.stderr || ''}`; } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (n) => writeFileSync(`${OUT}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
-const log = (...a) => console.log('•', ...a);
+const T0 = Date.now(); const log = (...a) => console.log('•', `${Math.round((Date.now() - T0) / 1000)}s`, ...a);
+setTimeout(() => { console.log('STUCK after the last line above'); try { shot('99-stuck'); } catch { /* no picture */ } process.exit(1); }, 7 * 60000);
 let device;
 async function open() {
   if (device) await device.close().catch(() => {});
