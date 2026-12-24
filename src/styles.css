@@ -210,7 +210,7 @@ html.rm .comet{display:none}
 .tl-now::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff}
 
 /* sleep arc */
-.sleep-arc{width:100%;max-width:340px;display:block;margin:0 auto;touch-action:pan-y;overflow:visible}
+.sleep-arc{-webkit-user-select:none;user-select:none;width:100%;max-width:340px;display:block;margin:0 auto;touch-action:pan-y;overflow:visible}
 .sleep-fill{transition:stroke-dasharray var(--screen),stroke-dashoffset var(--screen)}
 .sleep-arc.drag .sleep-fill{transition:none}
 .handle{cursor:grab;outline:none;touch-action:none}

@@ -88,7 +88,7 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   out.push(await measure(page, 'Tab change to Today (seen before)', () => tab(page, 'Today'), 900));
   out.push(await measure(page, 'One-tap completion: check draws, star flares, line draws, sparks', async () => { await m.getByRole('checkbox', { name: 'Complete: Deep work', exact: true }).click(); }, 1200));
   out.push(await measure(page, 'Swipe right to complete (spring, rubber band)', async () => {
-    const row = m.getByRole('button', { name: 'Edit to-do Send report' }); await row.scrollIntoViewIfNeeded();
+    const row = m.getByRole('button', { name: 'Edit to-do Send report' }); await row.evaluate((el) => el.scrollIntoView({ block: 'center' })); // clear of the bottom bar
     const r = (await row.boundingBox())!;
     await page.mouse.move(r.x + 20, r.y + r.height / 2); await page.mouse.down();
     for (let i = 1; i <= 8; i++) { await page.mouse.move(r.x + 20 + i * 22, r.y + r.height / 2); await page.waitForTimeout(30); }
