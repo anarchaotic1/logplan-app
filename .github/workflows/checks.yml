@@ -2,10 +2,24 @@ name: Checks
 on:
   push:
     branches: [claude/checks-next]
+permissions:
+  contents: write
 jobs:
-  signer:
+  layers:
+    strategy:
+      fail-fast: false
+      matrix: { include: [ { v: v23, ref: 131ab8927d79095db759c955461ecdfd76ab12c4 }, { v: v24, ref: claude/motion } ] }
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - run: |
-          curl -sSLo a.apk https://github.com/anarchaotic1/logplan-app/releases/latest/download/logplan.apk
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs a.apk | grep digest
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}', path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cp e2e/layers.spec.ts app/e2e/ && cd app && npm ci && npm run build
+      - run: cd app && LAYERS_DIR=/tmp/f/paint npx playwright test e2e/layers.spec.ts --project=phone
+      - if: always()
+        run: cd app && LAYERS_LOOK=1 LAYERS_DIR=/tmp/f/look npx playwright test e2e/layers.spec.ts --project=phone
+      - if: always()
+        run: mkdir -p /tmp/f; bash checks/publish.sh layers-${{ matrix.v }} /tmp/f
