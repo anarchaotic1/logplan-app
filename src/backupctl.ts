@@ -119,6 +119,16 @@ export async function restoreReturned() {
   } catch (e) { say(e instanceof Error ? e.message : 'Restore failed.'); }
   finally { useBackup.getState().set({ restoring: false }); }
 }
+/** After restoring from files: a returned copy that would add nothing any more is not offered again. */
+export async function settleOffer() {
+  if (!useBackup.getState().offer) return;
+  try {
+    const inner = await innerFiles(), text = await inner.read(RETURNED);
+    if (text && (await planImport(db, [asSource(JSON.parse(text))])).fresh) return;
+    if (text) await inner.remove(RETURNED);
+    useBackup.getState().set({ offer: null });
+  } catch { /* the offer stays */ }
+}
 export async function hideRestoreOffer() { await kvSet('restoreHidden', true); useBackup.getState().set({ offerHidden: true }); }
 
 /** Called once at startup. A backup runs shortly after start, 30 seconds after the last change, and when the app goes to the background. */
