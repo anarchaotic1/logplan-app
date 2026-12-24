@@ -1,212 +1,341 @@
 {
-  "note": "Desktop Chrome, headless, no GPU, CPU throttled 4x. No canvas or shader: the background is static CSS. Not a measurement of any phone.",
+  "note": "Desktop Chrome, headless, no GPU, CPU throttled 4x. No canvas or shader: the background is static CSS. Not a measurement of any phone. firstFrameMs, contentMs and settledMs count from the touch; settledMs leaves out loops, toasts and the effects of a completion.",
   "animations": [
     {
-      "name": "Open Today: stars appear, lines draw",
-      "frames": 113,
+      "name": "Tab change to Today (seen before)",
+      "frames": 58,
       "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 100.1,
-      "over33ms": 2,
-      "avgFps": 55.6
+      "p95Ms": 16.7,
+      "worstMs": 66.6,
+      "over33ms": 1,
+      "avgFps": 57.1,
+      "firstFrameMs": 65,
+      "contentMs": 65,
+      "settledMs": 393
     },
     {
       "name": "One-tap completion: check draws, star flares, line draws, sparks",
-      "frames": 81,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 133.3,
-      "over33ms": 2,
-      "avgFps": 52.8
-    },
-    {
-      "name": "Swipe right to complete (spring, rubber band)",
-      "frames": 218,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 50.1,
-      "over33ms": 4,
-      "avgFps": 56.9
-    },
-    {
-      "name": "Day change: slide with parallax",
-      "frames": 70,
-      "medianMs": 16.7,
-      "p95Ms": 16.7,
-      "worstMs": 183.4,
-      "over33ms": 2,
-      "avgFps": 50.6
-    },
-    {
-      "name": "Sky to hour view (shared element)",
-      "frames": 74,
-      "medianMs": 16.7,
-      "p95Ms": 33.2,
-      "worstMs": 100,
-      "over33ms": 3,
-      "avgFps": 54.1
-    },
-    {
-      "name": "Open the block sheet",
-      "frames": 66,
+      "frames": 80,
       "medianMs": 16.7,
       "p95Ms": 16.8,
       "worstMs": 33.3,
       "over33ms": 0,
-      "avgFps": 59.1
+      "avgFps": 58.5,
+      "firstFrameMs": 34,
+      "contentMs": 112,
+      "settledMs": 623
     },
     {
-      "name": "Sleep arc: drag the wake handle",
-      "frames": 99,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 16.8,
-      "over33ms": 0,
-      "avgFps": 60
-    },
-    {
-      "name": "Now card: complete, next block slides in",
-      "frames": 77,
+      "name": "Swipe right to complete (spring, rubber band)",
+      "frames": 93,
       "medianMs": 16.7,
       "p95Ms": 16.8,
       "worstMs": 33.4,
       "over33ms": 1,
-      "avgFps": 58.5
+      "avgFps": 58.7,
+      "firstFrameMs": 16,
+      "contentMs": 538,
+      "settledMs": 863
     },
     {
-      "name": "Eclipse focus opens",
-      "frames": 89,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 116.6,
-      "over33ms": 1,
-      "avgFps": 55.1
-    },
-    {
-      "name": "Tab change to Calendar: indicator morphs, cells cascade, rings draw",
-      "frames": 93,
-      "medianMs": 16.7,
-      "p95Ms": 33.4,
-      "worstMs": 233.2,
-      "over33ms": 4,
-      "avgFps": 48.5
-    },
-    {
-      "name": "Calendar: month change, cells cascade from the side",
-      "frames": 174,
-      "medianMs": 16.7,
-      "p95Ms": 33.3,
-      "worstMs": 83.3,
-      "over33ms": 8,
-      "avgFps": 52.2
-    },
-    {
-      "name": "Calendar: pick a day, its card rises",
-      "frames": 229,
-      "medianMs": 16.7,
-      "p95Ms": 16.7,
-      "worstMs": 83.3,
-      "over33ms": 3,
-      "avgFps": 57.1
-    },
-    {
-      "name": "Calendar: the card grows into the day",
-      "frames": 64,
-      "medianMs": 16.7,
-      "p95Ms": 33.4,
-      "worstMs": 100.1,
-      "over33ms": 3,
-      "avgFps": 47.4
-    },
-    {
-      "name": "Tab change to Meals: rings draw, rows rise, satellites orbit",
-      "frames": 99,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 83.4,
-      "over33ms": 1,
-      "avgFps": 57.7
-    },
-    {
-      "name": "Meals header flips to the horizon, the sun travels",
-      "frames": 286,
-      "medianMs": 16.7,
-      "p95Ms": 16.7,
-      "worstMs": 16.8,
-      "over33ms": 0,
-      "avgFps": 60
-    },
-    {
-      "name": "Meals header flips back, rings redraw",
-      "frames": 298,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 33.2,
-      "over33ms": 0,
-      "avgFps": 59.6
-    },
-    {
-      "name": "Meal opens full screen",
+      "name": "Day change: the next day slides in",
       "frames": 70,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 16.8,
-      "over33ms": 0,
-      "avgFps": 60
+      "worstMs": 100,
+      "over33ms": 1,
+      "avgFps": 56,
+      "firstFrameMs": 105,
+      "contentMs": 105,
+      "settledMs": 425
     },
     {
-      "name": "Meal photo: thumbnail grows to full screen",
-      "frames": 71,
+      "name": "Sky to hour view: grows from the tap",
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 33.3,
+      "over33ms": 0,
+      "avgFps": 59.2,
+      "firstFrameMs": 45,
+      "contentMs": 45,
+      "settledMs": 359
+    },
+    {
+      "name": "Hour view back to the day",
+      "frames": 57,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "worstMs": 49.9,
+      "over33ms": 2,
+      "avgFps": 57,
+      "firstFrameMs": 58,
+      "contentMs": 58,
+      "settledMs": 377
+    },
+    {
+      "name": "Open the block sheet",
+      "frames": 64,
       "medianMs": 16.7,
       "p95Ms": 16.8,
       "worstMs": 16.8,
       "over33ms": 0,
-      "avgFps": 60
+      "avgFps": 60,
+      "firstFrameMs": 31,
+      "contentMs": 31,
+      "settledMs": 395
     },
     {
-      "name": "Meal photo: drag down to dismiss",
-      "frames": 206,
+      "name": "Close the block sheet",
+      "frames": 58,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 16.8,
-      "over33ms": 0,
-      "avgFps": 60
+      "worstMs": 33.4,
+      "over33ms": 1,
+      "avgFps": 59,
+      "firstFrameMs": 35,
+      "contentMs": 341,
+      "settledMs": 341
     },
     {
-      "name": "Tab change to Habits: orbs, rows and dots appear",
+      "name": "Sleep arc: drag the wake handle",
+      "frames": 89,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 16,
+      "contentMs": null,
+      "settledMs": 557
+    },
+    {
+      "name": "Now card: complete, next block slides in",
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 33.4,
+      "over33ms": 0,
+      "avgFps": 59.2,
+      "firstFrameMs": 28,
+      "contentMs": 103,
+      "settledMs": 611
+    },
+    {
+      "name": "Eclipse focus opens",
+      "frames": 93,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 18,
+      "contentMs": 62,
+      "settledMs": 327
+    },
+    {
+      "name": "Tab change to Calendar (first visit: rings appear row by row)",
+      "frames": 100,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 83.3,
+      "over33ms": 1,
+      "avgFps": 57.7,
+      "firstFrameMs": 86,
+      "contentMs": 86,
+      "settledMs": 1393
+    },
+    {
+      "name": "Calendar: month change",
       "frames": 93,
       "medianMs": 16.7,
       "p95Ms": 16.7,
       "worstMs": 33.3,
       "over33ms": 0,
-      "avgFps": 59.4
+      "avgFps": 59.4,
+      "firstFrameMs": 23,
+      "contentMs": 97,
+      "settledMs": 423
     },
     {
-      "name": "Habit orb: liquid fills, ring bursts, number rolls",
-      "frames": 178,
+      "name": "Calendar: pick a day, its card rises",
+      "frames": 76,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 30,
+      "contentMs": 30,
+      "settledMs": 542
+    },
+    {
+      "name": "Calendar: the card grows into the day",
+      "frames": 74,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 49.9,
+      "over33ms": 1,
+      "avgFps": 58.4,
+      "firstFrameMs": 27,
+      "contentMs": 27,
+      "settledMs": 343
+    },
+    {
+      "name": "Calendar: the day goes back into the month",
+      "frames": 58,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "worstMs": 66.6,
+      "over33ms": 1,
+      "avgFps": 57.1,
+      "firstFrameMs": 71,
+      "contentMs": 71,
+      "settledMs": 392
+    },
+    {
+      "name": "Tab change to Meals (seen before)",
+      "frames": 99,
       "medianMs": 16.7,
       "p95Ms": 16.7,
       "worstMs": 33.3,
       "over33ms": 0,
-      "avgFps": 59.3
+      "avgFps": 59.4,
+      "firstFrameMs": 35,
+      "contentMs": 35,
+      "settledMs": 357
     },
     {
-      "name": "Habit history sheet: 12-week heatmap pops in",
-      "frames": 247,
+      "name": "Meals header flips to the horizon, the sun travels",
+      "frames": 140,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 16,
+      "contentMs": null,
+      "settledMs": 508
+    },
+    {
+      "name": "Meals header flips back",
+      "frames": 98,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 9,
+      "contentMs": null,
+      "settledMs": 510
+    },
+    {
+      "name": "Meal opens full screen",
+      "frames": 68,
       "medianMs": 16.7,
       "p95Ms": 16.8,
       "worstMs": 50,
-      "over33ms": 9,
-      "avgFps": 56.8
+      "over33ms": 2,
+      "avgFps": 57.5,
+      "firstFrameMs": 56,
+      "contentMs": 56,
+      "settledMs": 456
+    },
+    {
+      "name": "Meal photo: thumbnail grows to full screen",
+      "frames": 70,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 33.4,
+      "over33ms": 1,
+      "avgFps": 59.2,
+      "firstFrameMs": 44,
+      "contentMs": 44,
+      "settledMs": 693
+    },
+    {
+      "name": "Meal photo: drag down to dismiss",
+      "frames": 91,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 31,
+      "contentMs": 898,
+      "settledMs": 898
+    },
+    {
+      "name": "Meal closes back into its plate",
+      "frames": 58,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "worstMs": 33.3,
+      "over33ms": 0,
+      "avgFps": 59,
+      "firstFrameMs": 38,
+      "contentMs": 342,
+      "settledMs": 342
+    },
+    {
+      "name": "Tab change to Habits (first visit: orbs appear one by one)",
+      "frames": 94,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 33.3,
+      "over33ms": 0,
+      "avgFps": 59.4,
+      "firstFrameMs": 40,
+      "contentMs": 40,
+      "settledMs": 1343
+    },
+    {
+      "name": "Habit orb: liquid fills, ring bursts, number rolls",
+      "frames": 86,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 22,
+      "contentMs": 87,
+      "settledMs": 1424
+    },
+    {
+      "name": "Habit history sheet",
+      "frames": 82,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60,
+      "firstFrameMs": 27,
+      "contentMs": 27,
+      "settledMs": 789
+    },
+    {
+      "name": "Five quick tab changes",
+      "frames": 65,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 50.1,
+      "over33ms": 1,
+      "avgFps": 57.4,
+      "firstFrameMs": 22,
+      "contentMs": 22,
+      "settledMs": 333
     },
     {
       "name": "Idle Today (three stars twinkle)",
       "frames": 118,
       "medianMs": 16.7,
-      "p95Ms": 16.8,
+      "p95Ms": 16.7,
       "worstMs": 16.8,
       "over33ms": 0,
-      "avgFps": 60
+      "avgFps": 60,
+      "firstFrameMs": null,
+      "contentMs": null,
+      "settledMs": null
     }
   ]
 }

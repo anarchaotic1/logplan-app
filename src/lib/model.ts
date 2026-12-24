@@ -12,7 +12,9 @@ export type RecType =
 export interface Block extends Base { type: 'block'; date: ISODate; start: number; dur: number; title: string; log: string;
   cat: string; done: boolean; actualDur?: number; remindLead?: number | null; cue?: string }
 export interface Todo extends Base { type: 'todo'; date: ISODate; text: string; done: boolean; time?: number | null;
-  remindAt?: number | null; main?: boolean; when?: string; carriedFrom?: string }
+  remindAt?: number | null; main?: boolean; when?: string; carriedFrom?: string;
+  /** Only on a tombstone: the copy was taken back with Undo, not deleted by the user, so the original may be offered again. */
+  undone?: boolean }
 export interface Journal extends Base { type: 'journal'; date: ISODate; intention: string; text: string; win: string;
   lesson: string; ifThen: string; mood?: number | null; energy?: number | null; tags: string[]; photos: string[] }
 export interface HabitTarget { kind: 'daily' | 'weekly' | 'count'; perWeek?: number; count?: number; unit?: string }
@@ -26,10 +28,12 @@ export interface MealCat extends Base { type: 'mealCat'; name: string; tag: stri
 export interface Countdown extends Base { type: 'countdown'; label: string; target: ISODate }
 export interface WeekReview extends Base { type: 'weekReview'; date: ISODate; good: string; drop: string; obstacle: string; plan: string; done?: boolean }
 export interface Sleep extends Base { type: 'sleep'; date: ISODate; bed: number; wake: number }
-export interface TemplateBlock { start: number; dur: number; title: string; cat: string; cue?: string }
+export interface TemplateBlock { start: number; dur: number; title: string; cat: string; cue?: string; remindLead?: number | null }
 export interface Template extends Base { type: 'template'; name: string; blocks: TemplateBlock[] }
 export interface Recurring extends Base { type: 'recurring'; kind: 'block' | 'todo'; title: string; start?: number; dur?: number;
-  cat?: string; days: number[]; from: ISODate; cue?: string }
+  cat?: string; days: number[]; from: ISODate; cue?: string;
+  /** All optional: the reminder of a block (minutes before) or a to-do (minute of day), a to-do's "when", and the id of the item it was made from. */
+  remindLead?: number | null; remindAt?: number | null; when?: string; src?: string }
 export interface Topic extends Base { type: 'topic'; title: string; notes: string; interval: number; due: ISODate;
   reviews: { date: ISODate; ok: boolean }[] }
 

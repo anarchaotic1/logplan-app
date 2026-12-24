@@ -187,7 +187,7 @@ test('layout survives 200% text and 400% zoom without sideways scrolling or clip
     const scope = document.querySelector('[role=dialog]') || document.body;
     scope.querySelectorAll('button, input, select, textarea, h1, h2, .tab').forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (!r.width || el.closest('.heat-scroll, [inert]') || (el as HTMLInputElement).type === 'file') return;
+      if (!r.width || el.matches('.sr') || el.closest('.heat-scroll, [inert]') || (el as HTMLInputElement).type === 'file') return;
       if (r.right > innerWidth + 1 || r.left < -1) out.push(`off screen: ${(el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30)} (${Math.round(r.left)}..${Math.round(r.right)})`);
       if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'hidden' && !el.classList.contains('clip') && !el.querySelector('.clip')) out.push(`clipped: ${(el.textContent || '').trim().slice(0, 30)}`);
     });

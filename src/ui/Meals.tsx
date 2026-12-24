@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react';
+import { useDraft } from './Sheets';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTransform } from 'motion/react';
 import { addDays, fmtMin, nowMin, parseHM, snap15 } from '../lib/dates';
-import { byType, byTypeDate, db } from '../lib/db';
+import { db } from '../lib/db';
 import type { Meal, MealCat } from '../lib/model';
 import { addPhoto, photoUrl } from '../lib/photos';
-import { useLive, useNow, useReduce } from '../hooks';
+import { remember, useDirection, useLive, useLiveAt, useNow, useReduce } from '../hooks';
+import { loadMealsScreen } from '../queries';
+import { DRAG_BACK, FADE, LEAVE, loopRef, nth, SCREEN, useFirstVisit } from '../motion';
 import { useApp } from '../store';
 import { addMeal, attachPhoto, detachPhoto, patch, put, tagFor, uid } from '../data';
 import { GROUPS, GROUP_COLORS, MACROS, MACRO_PRESETS, macroTotals, mealGroups, type MacroKey } from '../lib/day';
@@ -12,22 +15,27 @@ import { arcPoint, arcPos, sunTimes } from '../lib/sky';
 import { noonOf, usePlace } from './Sky';
 import { haptic } from '../lib/native';
 import { removeWithUndo } from './act';
-import { Icon, SPRING } from './common';
+import { Icon, useArrivals, useGlide } from './common';
 import { dateLabel, longDate } from './Day';
+import { focusSoon } from './Focus';
 
 const TAGS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 const MACRO_COLORS = ['var(--accent)', 'var(--blue)', 'var(--violet)'];
 
-function usePhoto(id: string, thumb: boolean) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => { let on = true; void photoUrl(id, thumb).then((u) => { if (on) setUrl(u); }); return () => { on = false; }; }, [id, thumb]);
-  return url;
-}
+/** Addresses of pictures that were shown before, so they are there on the first frame. */
+const seenUrls = new Map<string, string>();
 function usePhotoMaybe(id: string | undefined, thumb: boolean) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => { let on = true; setUrl(null); if (id) void photoUrl(id, thumb).then((u) => { if (on) setUrl(u); }); return () => { on = false; }; }, [id, thumb]);
-  return url;
+  const key = id && `${id}:${thumb}`;
+  const [got, setGot] = useState<{ key: string; url: string } | null>(null);
+  useEffect(() => {
+    if (!id || !key) return;
+    let on = true;
+    void photoUrl(id, thumb).then((url) => { if (url) seenUrls.set(key, url); else seenUrls.delete(key); if (on) setGot(url ? { key, url } : null); });
+    return () => { on = false; };
+  }, [id, key, thumb]);
+  return key ? (got?.key === key ? got.url : seenUrls.get(key) ?? null) : null;
 }
+const usePhoto = usePhotoMaybe;
 function Thumb({ meal, id, n }: { meal: Meal; id: string; n: number }) {
   const url = usePhoto(id, true);
   const reduce = useReduce();
@@ -61,36 +69,34 @@ function Pick({ meal, camera }: { meal: Meal; camera?: boolean }) {
 let lastSide = 0; // which face of the header was showing; kept for the session
 
 /** Header card with two faces: macro rings, and the day as the sun's path with a dot per meal. Tap (or Enter) flips it. */
-function FlipHeader({ meals, isToday, date }: { meals: Meal[]; isToday: boolean; date: string }) {
+const FlipHeader = memo(function FlipHeader({ meals, isToday, date, first }: { meals: Meal[]; isToday: boolean; date: string; first: boolean }) {
   const { min } = useNow();
   const reduce = useReduce();
   const place = usePlace();
   const targets = useApp((s) => s.settings.macroTargets);
-  const [side, setSide] = useState(lastSide), [turn, setTurn] = useState(0);
-  const flip = () => { haptic(); lastSide = side ? 0 : 1; setSide(lastSide); setTurn((t) => t + 1); };
+  const [side, setSide] = useState(lastSide);
+  const flip = () => { haptic(); lastSide = side ? 0 : 1; setSide(lastSide); };
   const tot = macroTotals(meals);
   const sun = useMemo(() => sunTimes(noonOf(date), place), [date, place]);
   const toMin = (d: Date) => d.getHours() * 60 + d.getMinutes();
   const setT = sun ? arcPos(toMin(sun.set)) : 1, riseT = sun ? arcPos(toMin(sun.rise)) : 0;
   const line = (from: number, to: number) => Array.from({ length: 25 }, (_, i) => { const p = arcPoint(from + ((to - from) * i) / 24); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
-  // The sun travels to the current time each time this face is shown (a short run of frames, then it rests).
+  // Each time this face is shown the sun travels to the current time. It is moved on the element itself, without drawing the page again.
   const target = arcPos(min), night = isToday && sun != null && (target > setT || target < riseT);
-  const [sunT, setSunT] = useState(target);
+  const sunRef = useRef<SVGGElement>(null), at = useRef(target), shown = useRef(side);
   useEffect(() => {
-    if (!side || !isToday) return;
-    if (reduce) { setSunT(target); return; }
-    let raf = 0; const t0 = performance.now();
-    const step = (t: number) => { const k = Math.min(1, (t - t0 - 250) / 1600); if (k >= 0) setSunT(target * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(step); };
-    setSunT(0); raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    if (!isToday) return;
+    const put = (t: number) => { at.current = t; const p = arcPoint(t); sunRef.current?.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); };
+    const turned = shown.current !== side; shown.current = side;
+    if (reduce || !side || !turned) { put(target); return; } // also keeps up with the clock
+    const run = animate(Math.min(riseT, target), target, { ...SCREEN, restDelta: 0.001, onUpdate: put });
+    return () => run.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [side, turn, isToday, reduce]);
-  useEffect(() => { if (side && isToday) setSunT(target); /* keep up with the clock */ // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [target]);
-  const sp = arcPoint(sunT);
+  }, [side, target, isToday, reduce, night]);
+  const sp = arcPoint(at.current);
   let lastX = -99;
   return (
-    <div className={`flip${side ? ' back' : ''}${tot.logged === 0 ? ' empty' : ''}`}>
+    <div className={`flip${side ? ' back' : ''}${tot.logged === 0 ? ' empty' : ''}${first ? ' first' : ''}`}>
       <div className="flip-inner">
         <section className="face a" aria-label="Macros today" aria-hidden={side ? true : undefined}>
           <div className="row between"><span className="label">Macros</span><span className="label" aria-hidden="true">Tap to flip</span></div>
@@ -99,7 +105,7 @@ function FlipHeader({ meals, isToday, date }: { meals: Meal[]; isToday: boolean;
               <div key={k} className="macro">
                 <svg viewBox="0 0 100 100" role="img" aria-label={`${k}: ${g} of ${t} grams`}>
                   <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" strokeWidth="9" />
-                  {g > 0 && <circle key={turn} className="ring-draw" cx="50" cy="50" r="42" fill="none" stroke={MACRO_COLORS[i]} strokeWidth="9" strokeLinecap="round" pathLength={100} transform="rotate(-90 50 50)" style={{ strokeDasharray: `${Math.min(100, (g / t) * 100).toFixed(1)} 100` }} />}
+                  <circle className="macro-ring" cx="50" cy="50" r="42" fill="none" stroke={MACRO_COLORS[i]} strokeWidth="9" strokeLinecap="round" pathLength={100} transform="rotate(-90 50 50)" style={{ strokeDasharray: `${Math.min(100, (g / t) * 100).toFixed(1)} 100`, opacity: g > 0 ? 1 : 0 }} />
                   <text x="50" y="59" textAnchor="middle" fontFamily="Space Grotesk, sans-serif" fontWeight="600" fontSize="26" fill="var(--text)" aria-hidden="true">{g}</text>
                 </svg>
                 <span className="small" style={{ textTransform: 'capitalize', fontFamily: 'var(--f-head)' }}>{k}</span>
@@ -114,12 +120,12 @@ function FlipHeader({ meals, isToday, date }: { meals: Meal[]; isToday: boolean;
             <polyline points={line(0, 1)} fill="none" stroke="var(--line-2)" strokeWidth="2" strokeDasharray="3 5" />
             {sun && <polyline points={line(riseT, setT)} fill="none" stroke="var(--muted)" strokeWidth="2" strokeDasharray="3 5" />}
             <line x1="0" y1="96" x2="342" y2="96" stroke="var(--accent)" strokeWidth="1" opacity=".5" />
-            {isToday && (night
-              ? <circle cx={sp.x} cy={sp.y} r="9" fill="var(--bg)" stroke="var(--text)" strokeWidth="2" />
-              : <><circle cx={sp.x} cy={sp.y} r="20" fill="var(--accent)" opacity=".22" /><circle cx={sp.x} cy={sp.y} r="11" fill="var(--text)" /></>)}
+            {isToday && <g ref={sunRef} transform={`translate(${sp.x.toFixed(1)} ${sp.y.toFixed(1)})`}>{night
+              ? <circle r="9" fill="var(--bg)" stroke="var(--text)" strokeWidth="2" />
+              : <><circle r="20" fill="var(--accent)" opacity=".22" /><circle r="11" fill="var(--text)" /></>}</g>}
             {meals.map((m) => { const p = arcPoint(arcPos(m.time)); const show = p.x - lastX > 40; if (show) lastX = p.x; return (
               <g key={m.id}>
-                <circle className="dot-in" cx={p.x} cy={p.y} r="5.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
+                <circle cx={p.x} cy={p.y} r="5.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
                 {show && <text x={p.x} y="114" textAnchor="middle" fontFamily="Space Mono, monospace" fontSize="11" fill="var(--muted)" aria-hidden="true">{fmtMin(m.time)}</text>}
               </g>); })}
           </svg>
@@ -128,7 +134,7 @@ function FlipHeader({ meals, isToday, date }: { meals: Meal[]; isToday: boolean;
       <button type="button" className="flip-btn" aria-label={side ? 'Flip to macros' : 'Flip to horizon view'} onClick={flip} />
     </div>
   );
-}
+});
 
 /** A meal on the spine: its photo (or a plain disc) with four satellites, one per plate group. Lit = it was on the plate. */
 function Plate({ meal }: { meal: Meal }) {
@@ -136,10 +142,8 @@ function Plate({ meal }: { meal: Meal }) {
   const url = usePhotoMaybe(id, true);
   return (
     <span className="plate" aria-hidden="true">
-      <svg viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="43" fill="none" stroke="var(--line)" strokeWidth="1" />
-        <g className="orbit">{g.map((on, k) => { const a = (k * Math.PI) / 2 - Math.PI / 2; return <circle key={k} cx={50 + 43 * Math.cos(a)} cy={50 + 43 * Math.sin(a)} r={on ? 6.5 : 5} fill={on ? GROUP_COLORS[k] : 'var(--bg)'} stroke={GROUP_COLORS[k]} strokeWidth="2" />; })}</g>
-      </svg>
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="var(--line)" strokeWidth="1" /></svg>
+      <svg viewBox="0 0 100 100" className="orbit" ref={loopRef}>{g.map((on, k) => { const a = (k * Math.PI) / 2 - Math.PI / 2; return <circle key={k} cx={50 + 43 * Math.cos(a)} cy={50 + 43 * Math.sin(a)} r={on ? 6.5 : 5} fill={on ? GROUP_COLORS[k] : 'var(--bg)'} stroke={GROUP_COLORS[k]} strokeWidth="2" />; })}</svg>
       <span className="plate-photo" style={url ? undefined : { background: `linear-gradient(135deg, var(--surface-2), ${GROUP_COLORS[Math.max(0, g.indexOf(true))]})` }}>{url && <img src={url} alt="" draggable={false} />}</span>
     </span>
   );
@@ -147,22 +151,26 @@ function Plate({ meal }: { meal: Meal }) {
 
 export function Meals() {
   const { today } = useNow();
-  const date = useApp((s) => s.date), setDate = useApp((s) => s.setDate), dir = useApp((s) => s.dir), announce = useApp((s) => s.announce), showCal = useApp((s) => s.settings.showCalories);
-  const reduce = useReduce();
-  const meals = useLive(async () => (await byTypeDate<Meal>('meal', date)).sort((a, b) => a.time - b.time), [date], []);
-  const cat = useLive(() => byType<MealCat>('mealCat'), [], []);
+  const target = useApp((s) => s.date), setDate = useApp((s) => s.setDate), announce = useApp((s) => s.announce), showCal = useApp((s) => s.settings.showCalories);
+  // The day on screen: the previous one stays until the next one has been read, then it slides in.
+  const day = useLiveAt('meals', target, loadMealsScreen(target)), date = day.at;
+  const meals = day.value?.meals ?? [], cat = day.value?.cat ?? [], ready = !!day.value;
+  const dir = useDirection(date), first = useFirstVisit('meals', ready);
+  const added = useArrivals(meals.map((m) => m.id), date, day.fresh);
+  const spine = useGlide(meals.map((m) => m.id).join(), date);
   const [name, setName] = useState(''), [time, setTime] = useState<number>(() => snap15(nowMin())), [tag, setTag] = useState<string | null>(null), [groups, setGroups] = useState([false, false, false, false]);
-  const [adding, setAdding] = useState(false), [fresh, setFresh] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const theTag = tag ?? tagFor(time);
   const add = async (n: string, t = theTag) => {
     if (!n.trim()) return; haptic('success');
-    const m = await addMeal(date, time, n.trim(), t, groups.some(Boolean) ? { groups } : {});
-    setFresh(m.id); setName(''); setTag(null); setGroups([false, false, false, false]); setAdding(false); announce(`${n.trim()} added to ${t}`);
+    const made = await addMeal(date, time, n.trim(), t, groups.some(Boolean) ? { groups } : {});
+    useApp.getState().say(`${n.trim()} added.`, { label: 'Add photo', run: () => { plateAt(document.querySelector(`[data-meal="${made.id}"] .plate`)); useApp.setState({ mealOpen: made.id }); } });
+    setName(''); setTag(null); setGroups([false, false, false, false]); setAdding(false); announce(`${n.trim()} added to ${t}`);
   };
   const isNew = name.trim() && !cat.some((c) => c.name.toLowerCase() === name.trim().toLowerCase());
-  const step = (n: number) => { haptic(); setDate(addDays(date, n)); };
+  const step = (n: number) => { haptic(); setDate(addDays(target, n)); };
   const nextTag = TAGS.find((t) => !meals.some((m) => m.tag === t)) ?? 'meal';
-  const formOpen = adding || meals.length === 0;
+  const formOpen = ready && (adding || meals.length === 0);
   return (
     <div className="page">
       <header className="col" style={{ gap: 6 }}>
@@ -175,27 +183,17 @@ export function Meals() {
       </header>
       {date !== today && <button type="button" className="chip on plain" style={{ alignSelf: 'flex-start' }} onClick={() => setDate(today)}>Back to today</button>}
 
-      <FlipHeader meals={meals} isToday={date === today} date={date} />
+      {ready && <><FlipHeader meals={meals} isToday={date === today} date={date} first={first} />
 
-      <motion.div key={date} className="spine" initial={reduce || !dir ? { opacity: 0 } : { opacity: 0, x: dir * 56 }} animate={{ opacity: 1, x: 0 }} transition={SPRING}>
+      <div key={date} ref={spine} className={`spine${dir ? ' in-slide' : ''}${first ? ' first' : ''}`} style={{ ['--dx' as string]: `${dir * 32}px` }}>
         {meals.length === 0 && <p className="empty">No meals logged for this day.</p>}
-        {meals.map((m, i) => { const lit = mealGroups(m).filter(Boolean).length; return (
-          <button type="button" key={m.id} className={`meal-row${fresh === m.id ? ' drop' : ''}`} style={{ animationDelay: fresh === m.id ? undefined : `${Math.min(i, 6) * 80}ms` }} data-meal={m.id}
-            onClick={() => { haptic(); useApp.setState({ mealOpen: m.id }); }}>
-            <Plate meal={m} />
-            <span className="col grow" style={{ gap: 1 }}>
-              <span style={{ fontFamily: 'var(--f-head)', fontSize: '1.0625rem', overflowWrap: 'anywhere' }}>{m.name}</span>
-              <span className="label" style={{ order: -1 }}>{m.tag} {fmtMin(m.time)}</span>
-              <span className="mono muted tiny">{lit} of 4 groups{showCal && m.calories ? ` · ${m.calories} kcal` : ''}<span className="sr">{m.photos?.length ? `, ${m.photos.length} photo${m.photos.length === 1 ? '' : 's'}` : ''}. Opens the meal.</span></span>
-            </span>
-            <Icon name="right" size={18} />
-          </button>); })}
-        {!formOpen && <button type="button" className="meal-row add" aria-expanded={false} onClick={() => { setTime(snap15(nowMin())); setAdding(true); }}>
+        {meals.map((m, i) => <MealRow key={m.id} m={m} i={i} arrive={added(m.id)} showCal={showCal} />)}
+        {!formOpen && <button type="button" data-k="add" className="meal-row add" aria-expanded={false} onClick={() => { setTime(snap15(nowMin())); setAdding(true); }}>
           <span className="plate-add" aria-hidden="true"><Icon name="plus" size={26} /></span><span className="muted" style={{ fontFamily: 'var(--f-head)' }}>Add {nextTag.toLowerCase()}</span>
         </button>}
-      </motion.div>
+      </div></>}
 
-      {formOpen && <form className="card col" aria-label="Add a meal" onSubmit={(e) => { e.preventDefault(); void add(name); }}>
+      {formOpen && <form className={`card col${adding ? ' arrive' : ''}`} aria-label="Add a meal" onSubmit={(e) => { e.preventDefault(); void add(name); }}>
         <div className="row wrap" style={{ alignItems: 'flex-end' }}>
           <label className="field" style={{ width: 'min(8.75rem, 100%)', flex: 'none' }}><span>Time</span><input className="input" type="time" value={fmtMin(time)} onChange={(e) => e.target.value && setTime(parseHM(e.target.value))} /></label>
           <label className="field" style={{ flex: '1 1 9rem', minWidth: 0 }}><span>What did you eat?</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} enterKeyHint="done" autoFocus={adding} /></label>
@@ -214,6 +212,22 @@ export function Meals() {
     </div>
   );
 }
+/** A meal on the spine. Tapping it opens the meal out of its plate, already filled in. */
+const MealRow = memo(function MealRow({ m, i, arrive, showCal }: { m: Meal; i: number; arrive: boolean; showCal: boolean }) {
+  const lit = mealGroups(m).filter(Boolean).length;
+  return (
+    <button type="button" className={`meal-row${arrive ? ' arrive' : ''}`} style={nth(i)} data-meal={m.id} data-k={m.id}
+      onClick={(e) => { haptic(); remember('meal', m.id, m); plateAt(e.currentTarget.querySelector('.plate')); useApp.setState({ mealOpen: m.id }); }}>
+      <Plate meal={m} />
+      <span className="col grow" style={{ gap: 1 }}>
+        <span style={{ fontFamily: 'var(--f-head)', fontSize: '1.0625rem', overflowWrap: 'anywhere' }}>{m.name}</span>
+        <span className="label" style={{ order: -1 }}>{m.tag} {fmtMin(m.time)}</span>
+        <span className="mono muted tiny">{lit} of 4 groups{showCal && m.calories ? ` · ${m.calories} kcal` : ''}<span className="sr">{m.photos?.length ? `, ${m.photos.length} photo${m.photos.length === 1 ? '' : 's'}` : ''}. Opens the meal.</span></span>
+      </span>
+      <Icon name="right" size={18} />
+    </button>
+  );
+});
 /** What was on the plate: four toggles. The name and a tick carry the meaning, the colour is extra. */
 function GroupChips({ value, onChange }: { value: boolean[]; onChange: (v: boolean[]) => void }) {
   return (
@@ -228,16 +242,36 @@ function GroupChips({ value, onChange }: { value: boolean[]; onChange: (v: boole
 /** One meal, full screen: its photo, what was on the plate, optional macros, and its pictures. */
 export function MealView() {
   const id = useApp((s) => s.mealOpen);
-  return id ? <MealBody key={id} id={id} /> : null;
+  return <AnimatePresence>{id && <MealBody key={id} id={id} />}</AnimatePresence>;
+}
+/** The middle of the tapped plate, on the screen: the meal grows from there and goes back there. */
+let plate = '20% 45%';
+const plateAt = (el: Element | null) => { const r = el?.getBoundingClientRect(); if (r) plate = `${Math.round(r.left + r.width / 2 - Math.max(0, (innerWidth - 560) / 2))}px ${Math.round(r.top + r.height / 2)}px`; };
+/** Name, time and type, changed in place. An emptied name goes back to what it was. */
+function MealBasics({ meal }: { meal: Meal }) {
+  const name = useDraft(meal.name, (v) => void patch<Meal>(meal.id, { name: v.trim() }), 500, (v) => !!v.trim());
+  const time = useDraft(fmtMin(meal.time), (v) => void patch<Meal>(meal.id, { time: parseHM(v) }), null, (v) => !!v);
+  return <>
+    <h2 className="sr">{meal.name}</h2>
+    <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+      <label className="field" style={{ flex: '1 1 9rem', minWidth: 0 }}><span>Meal</span><input className="input" style={{ fontFamily: 'var(--f-head)', fontSize: '1.125rem' }} {...name.input} /></label>
+      <label className="field" style={{ width: 'min(8.75rem, 100%)', flex: 'none' }}><span>Time</span><input className="input" type="time" {...time.input} /></label>
+    </div>
+    <div className="chips" role="group" aria-label="Meal type">{TAGS.map((t) => <button type="button" key={t} className={`chip${meal.tag === t ? ' on' : ''}`} aria-pressed={meal.tag === t} onClick={() => { haptic(); void patch<Meal>(meal.id, { tag: t }); }}>{t}</button>)}</div>
+  </>;
 }
 function MealBody({ id }: { id: string }) {
-  const meal = useLive(async () => { const m = (await db.rec.get(id)) as Meal | undefined; return m && !m.deleted ? m : null; }, [id], undefined as Meal | null | undefined);
+  const got = useLive(async () => { const m = (await db.rec.get(id)) as Meal | undefined; return m && !m.deleted ? m : null; }, [id], undefined as Meal | null | undefined, 'meal');
+  const kept = useRef(got); if (got) kept.current = got; // a deleted meal is still drawn while it leaves
+  const meal = got ?? kept.current;
+  const reduce = useReduce(), present = useIsPresent();
   const showCal = useApp((s) => s.settings.showCalories);
   const hero = usePhotoMaybe(meal?.photos?.[0], false);
   const ref = useRef<HTMLDivElement>(null);
   const close = () => useApp.setState({ mealOpen: null });
-  useEffect(() => { if (meal === null) close(); }, [meal]);
+  useEffect(() => { if (got === null) close(); }, [got]);
   useEffect(() => {
+    if (!present) return;
     ref.current?.querySelector<HTMLElement>('button')?.focus();
     const key = (e: KeyboardEvent) => {
       if (useApp.getState().viewer) return;
@@ -249,22 +283,24 @@ function MealBody({ id }: { id: string }) {
       else if (!e.shiftKey && (cur === last || !ref.current.contains(cur))) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-meal="${id}"]`)?.focus()); };
+    return () => { document.removeEventListener('keydown', key); focusSoon(() => document.querySelector<HTMLElement>(`[data-meal="${id}"]`)); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [present]);
   if (!meal) return null;
   const g = mealGroups(meal), mac = meal.macros;
   const setMacro = (k: MacroKey, v: number) => void patch<Meal>(meal.id, { macros: { protein: 0, carbs: 0, fat: 0, ...mac, [k]: Math.max(0, Math.min(999, Math.round(v) || 0)) } });
   return (
-    <div ref={ref} className="meal-view" role="dialog" aria-modal="true" aria-label={`${meal.name}, ${meal.tag}, ${fmtMin(meal.time)}`}>
+    <motion.div ref={ref} className="meal-view" inert={!present} style={{ transformOrigin: plate }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.86)' }} animate={reduce ? { opacity: 1 } : { opacity: 1, transform: 'scale(1)' }}
+      exit={{ opacity: 0, ...(reduce ? {} : { transform: 'scale(0.9)' }), transition: { ...LEAVE, opacity: FADE } }} transition={{ ...SCREEN, opacity: FADE }}
+      role="dialog" aria-modal="true" aria-label={`${meal.name}, ${meal.tag}, ${fmtMin(meal.time)}`}>
       <div className="meal-hero" style={hero ? undefined : { background: `linear-gradient(135deg, var(--surface-2), ${GROUP_COLORS[Math.max(0, g.indexOf(true))]})` }}>{hero && <img src={hero} alt={`Photo of ${meal.name}`} draggable={false} />}</div>
       <div className="meal-bar">
         <button type="button" className="icon-btn" aria-label="Close meal" onClick={close}><Icon name="close" /></button>
         <button type="button" className="icon-btn" aria-label={`Delete ${meal.name}`} onClick={() => { close(); void removeWithUndo(meal, 'Meal'); }}><Icon name="trash" /></button>
       </div>
       <div className="meal-panel">
-        <span className="label">{meal.tag} {fmtMin(meal.time)}</span>
-        <h2 style={{ fontSize: '1.625rem' }}>{meal.name}</h2>
+        <MealBasics meal={meal} />
         <GroupChips value={g} onChange={(v) => void patch<Meal>(meal.id, { groups: v })} />
         <div className="field"><span>Macros in grams (optional)</span>
           {MACROS.map((k) => (
@@ -284,7 +320,7 @@ function MealBody({ id }: { id: string }) {
         </div>
         <button type="button" className="btn block" onClick={close}>Close</button>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -303,7 +339,7 @@ export function PhotoViewer() {
 }
 function ViewerBody({ mealId, photoId, reduce, onClose, onDelete }: { mealId: string; photoId: string; reduce: boolean; onClose: () => void; onDelete: () => void }) {
   const url = usePhoto(photoId, false), thumb = usePhoto(photoId, true);
-  const meal = useLive(async () => (await db.rec.get(mealId)) as Meal | undefined, [mealId], undefined);
+  const meal = useLive(async () => (await db.rec.get(mealId)) as Meal | undefined, [mealId], undefined, 'meal');
   const y = useMotionValue(0);
   const dim = useTransform(y, [-260, 0, 260], [0.25, 1, 0.25]);
   const scale = useTransform(y, [-260, 0, 260], [0.72, 1, 0.72]);
@@ -318,14 +354,14 @@ function ViewerBody({ mealId, photoId, reduce, onClose, onDelete }: { mealId: st
   }, []);
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label={`Photo of ${meal?.name || 'meal'}`}>
-      <motion.div className="back" style={{ opacity: dim }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={onClose} />
-      <motion.div className="bar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.div className="back" style={{ opacity: dim }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={FADE} onClick={onClose} />
+      <motion.div className="bar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={FADE}>
         <button ref={closeRef} type="button" className="icon-btn" aria-label="Close photo" onClick={onClose}><Icon name="close" /></button>
         <button type="button" className="icon-btn" aria-label="Delete photo" onClick={onDelete}><Icon name="trash" /></button>
       </motion.div>
       {(url || thumb) && <motion.img layoutId={reduce ? undefined : `photo-${photoId}`} src={url || thumb!} alt={`${meal?.name || 'Meal'}${meal ? `, ${meal.tag}, ${fmtMin(meal.time)}` : ''}`} draggable={false}
-        style={{ y, scale }} initial={reduce ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={reduce ? { opacity: 0 } : undefined} transition={SPRING}
-        drag={reduce ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.9} dragSnapToOrigin
+        style={{ y, scale }} initial={reduce ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={reduce ? { opacity: 0 } : undefined} transition={SCREEN}
+        drag={reduce ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={0.9} dragSnapToOrigin dragTransition={DRAG_BACK}
         onDragEnd={(_, i) => { if (Math.abs(i.offset.y) > 120 || Math.abs(i.velocity.y) > 700) onClose(); }} />}
     </div>
   );

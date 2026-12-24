@@ -75,6 +75,18 @@ export function fmtDur(min: number): string {
   const h = Math.floor(min / 60), m = min % 60;
   return m ? `${h}h ${m}m` : `${h}h`;
 }
+/** Nearest quarter of an hour. Never 24:00: that would show as 00:00 of the same day. */
 export function snap15(min: number): number {
-  return Math.round(min / 15) * 15;
+  return Math.min(1425, Math.round(min / 15) * 15);
+}
+/** Minute of the logical day. With the day starting at 04:00, 00:30 is minute 1470 of the previous date, after 23:00 and not before it.
+ *  Use it for both the clock and an item's time whenever the two are compared. */
+export function dayMin(min: number, startHour = 0): number {
+  return min < startHour * 60 ? min + 1440 : min;
+}
+/** The moment a time on a logical day really happens: times before `startHour` fall on the next calendar date. */
+export function momentOf(date: ISODate, min: number, startHour = 0): Date {
+  const d = parseISO(date);
+  d.setMinutes(dayMin(min, startHour));
+  return d;
 }

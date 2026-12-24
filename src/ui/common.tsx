@@ -1,10 +1,8 @@
-import { AnimatePresence, motion, useDragControls, useMotionValue, useTransform } from 'motion/react';
-import { useEffect, useRef, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react';
+import { AnimatePresence, motion, useDragControls, useIsPresent, useMotionValue, useTransform } from 'motion/react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react';
 import { haptic } from '../lib/native';
 import { useReduce } from '../hooks';
-
-export const SPRING = { type: 'spring', stiffness: 420, damping: 34, mass: 0.9 } as const;
-export const SOFT = { type: 'spring', stiffness: 220, damping: 26 } as const;
+import { DRAG_BACK, ENTER, FADE, LEAVE, waapi, type Origin } from '../motion';
 
 const P: Record<string, ReactNode> = {
   today: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>,
@@ -40,9 +38,50 @@ export function Check({ on, onToggle, label, big }: { on: boolean; onToggle: (el
     </button>
   );
 }
+/** One screen inside a tab. `how` says where it came from: 'grow' out of what was tapped, 'back' to what was there before, 'fade' in place,
+ *  or nothing (the tab around it is already moving). Only a fade and a small scale, so tall pages cost nothing extra.
+ *  `top` is where the page is scrolled to when it opens this way. Give it a key per screen. */
+export type How = '' | 'grow' | 'back' | 'fade';
+export function Screen({ how, origin, top, children }: { how: How; origin?: Origin | null; top?: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const m = document.getElementById('main');
+    if (!how || !m || !ref.current) return;
+    if (top !== undefined) m.scrollTop = top;
+    if (origin && how !== 'fade') ref.current.style.transformOrigin = `${origin.x.toFixed(0)}px ${(origin.y + m.scrollTop).toFixed(0)}px`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <div ref={ref} className={how ? `in-${how}` : undefined}>{children}</div>;
+}
+/** Rows glide to their new places when the order changes or one is added (children need a `data-k`). */
+export function useGlide(order: string, scope: string) {
+  const ref = useRef<HTMLDivElement>(null), was = useRef<{ scope: string; at: Map<string, number> } | null>(null);
+  const reduce = useReduce();
+  useLayoutEffect(() => {
+    if (!ref.current) return;
+    const rows = ([...ref.current.children] as HTMLElement[]).filter((el) => el.dataset.k), at = new Map(rows.map((el) => [el.dataset.k!, el.offsetTop]));
+    const p = was.current; was.current = { scope, at };
+    if (!p || p.scope !== scope || reduce) return;
+    for (const el of rows) {
+      const from = p.at.get(el.dataset.k!), d = from === undefined ? 0 : from - at.get(el.dataset.k!)!;
+      if (!d) continue;
+      const now = el.getAnimations().length ? new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 : 0; // still gliding: go on from there
+      el.animate([{ transform: `translateY(${d + now}px)` }, { transform: 'none' }], waapi('screen'));
+    }
+  }, [order, scope, reduce]);
+  return ref;
+}
+/** Tells which rows were added while the list was on screen: those arrive, the ones that were already there do not. */
+export function useArrivals(ids: string[], scope: string, fresh: boolean): (id: string) => boolean {
+  const r = useRef({ scope: '', live: false, known: new Set<string>(), at: new Map<string, number>() });
+  const c = r.current, t = performance.now();
+  if (c.scope !== scope || !c.live) r.current = { scope, live: fresh, known: new Set(ids), at: new Map() };
+  else for (const id of ids) if (!c.known.has(id)) { c.known.add(id); c.at.set(id, t); }
+  return (id) => t - (r.current.at.get(id) ?? -1e9) < 500;
+}
 /** A list row that can also be completed by swiping right (the check inside it is the non-gesture alternative),
  *  and from the keyboard with X, or Space on its title. Spring physics, rubber-banding, and a velocity-based commit. */
-export function SwipeRow({ onCommit, children }: { onCommit: (el: HTMLElement | null) => void; children: ReactNode }) {
+export function SwipeRow({ onCommit, children, k, arrive }: { onCommit: (el: HTMLElement | null) => void; children: ReactNode; k?: string; arrive?: boolean }) {
   const reduce = useReduce();
   const x = useMotionValue(0);
   const reveal = useTransform(x, [0, 84], [0, 1]);
@@ -56,10 +95,10 @@ export function SwipeRow({ onCommit, children }: { onCommit: (el: HTMLElement | 
     if (e.key === 'x' || e.key === 'X' || (e.key === ' ' && t.classList.contains('do-title'))) { e.preventDefault(); commit(); }
   };
   return (
-    <div className="swipe" ref={ref} onKeyDown={key}>
+    <div className={`swipe${arrive ? ' arrive' : ''}`} data-k={k} ref={ref} onKeyDown={key}>
       <motion.div className="swipe-bg" style={{ opacity: reveal }} aria-hidden="true"><motion.span style={{ scale: pop, display: 'flex' }}><Icon name="check" size={24} /></motion.span></motion.div>
       <motion.div className="swipe-fg" style={{ x }} drag={reduce ? false : 'x'} dragDirectionLock dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: 0.03, right: 0.55 }} dragSnapToOrigin
-        dragTransition={{ bounceStiffness: 520, bounceDamping: 32 }}
+        dragTransition={DRAG_BACK}
         onDragStart={() => { dragged.current = true; }}
         onDragEnd={(_, i) => { setTimeout(() => { dragged.current = false; }, 60); if (i.offset.x > 84 || (i.velocity.x > 520 && i.offset.x > 24)) commit(); }}
         onClickCapture={(e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); } }}>
@@ -70,12 +109,25 @@ export function SwipeRow({ onCommit, children }: { onCommit: (el: HTMLElement | 
 }
 const FOCUSABLE = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 /** Modal sheet: traps focus and closes on Escape. The store gives focus back to what opened it. */
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
-  const reduce = useReduce();
-  const ref = useRef<HTMLDivElement>(null);
+export function Sheet({ open, ...p }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  return <AnimatePresence>{open && <SheetParts key="sheet" {...p} />}</AnimatePresence>;
+}
+function SheetParts({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
+  const reduce = useReduce(), present = useIsPresent();
+  const ref = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
   const drag = useDragControls();
+  // The slide waits (a few ms, at most 150) until the content has been read, so nothing pops in while the sheet moves.
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    const b = body.current!;
+    if (b.childElementCount) { setReady(true); return; }
+    const go = () => { mo.disconnect(); clearTimeout(t); setReady(true); };
+    const mo = new MutationObserver(() => { if (b.childElementCount) go(); }), t = setTimeout(go, 150);
+    mo.observe(b, { childList: true });
+    return () => { mo.disconnect(); clearTimeout(t); };
+  }, []);
   useEffect(() => {
-    if (!open) return;
+    if (!present) return;
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { onClose(); return; }
       if (e.key !== 'Tab' || !ref.current) return;
@@ -86,27 +138,28 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       else if (!e.shiftKey && (cur === last || !ref.current.contains(cur))) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', key);
-    requestAnimationFrame(() => { if (ref.current && !ref.current.contains(document.activeElement)) ref.current.focus(); });
     return () => document.removeEventListener('keydown', key); // focus goes back to the opener in the store's close()
-  }, [open, onClose]);
-  return (
-    <AnimatePresence>
-      {open && <>
-        <motion.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={onClose} />
-        <motion.div ref={ref} className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}
-          initial={reduce ? { opacity: 0 } : { y: '100%' }} animate={reduce ? { opacity: 1 } : { y: 0 }} exit={reduce ? { opacity: 0 } : { y: '100%' }} transition={SPRING}
-          drag={reduce ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} dragListener={false} dragControls={drag}
-          onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onClose(); }}>
-          <div className="grab" aria-hidden="true" onPointerDown={(e) => drag.start(e)} style={{ touchAction: 'none' }} />
-          <div className="row between" style={{ marginBottom: 8, touchAction: 'none' }} onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) drag.start(e); }}>
-            <h2>{title}</h2>
-            <button type="button" className="icon-btn bare" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
-          </div>
-          <div className="sheet-body">{children}</div>
-        </motion.div>
-      </>}
-    </AnimatePresence>
-  );
+  }, [present, onClose]);
+  const settled = (what: unknown) => { if (what === 'shown' && present && ref.current && !ref.current.contains(document.activeElement)) ref.current.focus({ preventScroll: true }); };
+  // A sheet that is thrown down leaves at the speed of the finger.
+  const speed = useRef(0);
+  const how = reduce
+    ? { hidden: { opacity: 0, y: 0 }, shown: { opacity: 1, y: 0, transition: FADE }, gone: { opacity: 0, transition: FADE } }
+    : { hidden: { y: '100%' }, shown: { y: 0, opacity: 1, transition: ENTER }, gone: () => ({ y: '100%', transition: { ...LEAVE, velocity: speed.current } }) };
+  return <>
+    <motion.div className="scrim" inert={!present} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={FADE} onClick={onClose} />
+    <motion.div ref={ref} className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} inert={!present}
+      variants={how} initial="hidden" animate={ready ? 'shown' : 'hidden'} exit="gone" onAnimationComplete={settled}
+      drag={reduce ? false : 'y'} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} dragTransition={DRAG_BACK} dragListener={false} dragControls={drag}
+      onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) { speed.current = Math.max(0, i.velocity.y); onClose(); } }}>
+      <div className="grab" aria-hidden="true" onPointerDown={(e) => drag.start(e)} style={{ touchAction: 'none' }} />
+      <div className="row between" style={{ marginBottom: 8, touchAction: 'none' }} onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) drag.start(e); }}>
+        <h2>{title}</h2>
+        <button type="button" className="icon-btn bare" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+      </div>
+      <div className="sheet-body" ref={body}>{children}</div>
+    </motion.div>
+  </>;
 }
 /** Segmented choice. The thumb is one element that slides with a transform, so it cannot be mis-measured mid-transition. */
 export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { v: T; l: string }[]; onChange: (v: T) => void; label: string }) {
@@ -124,7 +177,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 export function AutoText({ value, onChange, onBlur, placeholder, label, rows = 1, className = 'input' }: { value: string; onChange: (v: string) => void; onBlur?: () => void; placeholder?: string; label: string; rows?: number; className?: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const fit = () => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; } };
-  useEffect(fit, [value]);
+  useLayoutEffect(fit, [value]);
   return <textarea ref={ref} rows={rows} className={className} aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} />;
 }
 /** Animated number: counts toward the new value so a change reads as a change. */
@@ -137,7 +190,7 @@ export function Count({ value, digits = 0 }: { value: number; digits?: number })
     const from = prev.current; prev.current = value;
     if (reduce || from === value) { el.textContent = value.toFixed(digits); return; }
     const t0 = performance.now(); let raf = 0;
-    const step = (t: number) => { const k = Math.min(1, (t - t0) / 500); const e = 1 - Math.pow(1 - k, 3); el.textContent = (from + (value - from) * e).toFixed(digits); if (k < 1) raf = requestAnimationFrame(step); };
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / 320); const e = 1 - Math.pow(1 - k, 3); el.textContent = (from + (value - from) * e).toFixed(digits); if (k < 1) raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [value, digits, reduce]);
@@ -151,7 +204,7 @@ export function Roll({ value }: { value: number }) {
       {String(value).split('').map((ch, i) => (
         <span className="roll" key={i}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={ch} initial={reduce ? { opacity: 0 } : { y: '90%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? { opacity: 0 } : { y: '-90%', opacity: 0 }} transition={SPRING}>{ch}</motion.span>
+            <motion.span key={ch} initial={reduce ? { opacity: 0 } : { y: '90%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reduce ? { opacity: 0 } : { y: '-90%', opacity: 0 }} transition={ENTER}>{ch}</motion.span>
           </AnimatePresence>
         </span>
       ))}

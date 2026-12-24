@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { addDays, fmtMin } from './lib/dates';
 import { byType, byTypeDate, db, kvGet, kvSet, onDirty } from './lib/db';
 import type { Block, Habit, HabitLog, Todo } from './lib/model';
+import { ENTER, FADE, LEAVE, initPress } from './motion';
+import { loadBlocks, primeTabs } from './queries';
 import { adherence } from './lib/day';
 import { planNotifications } from './lib/notif';
-import { applyNotifications, onBack, onResume, unlock } from './lib/native';
+import { applyNotifications, onBack, onKeyboard, onNotificationTap, onPause, onResume, unlock } from './lib/native';
+import { checkUpdate } from './update';
 import { referencedPhotos } from './lib/sync';
 import { useLive, useMedia, useNow, useReduce } from './hooks';
-import { getFocus } from './data';
-import { TABS, transition, useApp, type Tab } from './store';
-import { Check, Icon, SPRING } from './ui/common';
+import { comingCopies, getFocus } from './data';
+import { goToday, innerBack, TABS, useApp, type Tab } from './store';
+import { Check, Icon } from './ui/common';
 import { DayView, dateLabel } from './ui/Day';
 import { Calendar } from './ui/Calendar';
 import { Meals, MealView, PhotoViewer } from './ui/Meals';
@@ -19,7 +22,7 @@ import { Sheets } from './ui/Sheets';
 import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
 import { FocusOverlay } from './ui/Focus';
-import { toggleBlock, toggleTodo } from './ui/act';
+import { openFromNotification, toggleBlock, toggleTodo } from './ui/act';
 
 const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
 
@@ -38,16 +41,16 @@ function Cursor() {
 /** Laptop only: today at a glance, with the same one-tap checks as the main pane. */
 function Glance() {
   const { today, min } = useNow();
-  const setTab = useApp((s) => s.setTab), setDate = useApp((s) => s.setDate);
-  const blocks = useLive(async () => (await byTypeDate<Block>('block', today)).sort((a, b) => a.start - b.start), [today], []);
-  const todos = useLive(() => byTypeDate<Todo>('todo', today), [today], []);
+  const blocks = useLive(() => loadBlocks(today), [today], null, 'glance-blocks');
+  const todos = useLive(() => byTypeDate<Todo>('todo', today), [today], null, 'glance-todos');
+  if (!blocks || !todos) return <aside className="glance" aria-label="Today at a glance" />;
   const adh = adherence(blocks);
   const next = blocks.filter((b) => !b.done && b.title.trim() && b.start + b.dur > min).slice(0, 4);
   const open = todos.filter((t) => !t.done).slice(0, 6);
   return (
     <aside className="glance" aria-label="Today at a glance">
       <span className="label">{dateLabel(today)}</span>
-      <button type="button" className="card row" style={{ width: '100%' }} onClick={() => { setDate(today); setTab('today'); }}>
+      <button type="button" className="card row" style={{ width: '100%' }} onClick={() => goToday(today)}>
         <MiniRing value={adh?.value ?? 0} size={44} />
         <span className="col" style={{ gap: 0 }}><span className="big-num" style={{ fontSize: '1.625rem' }}>{adh ? `${adh.done}/${adh.n}` : '0'}</span><span className="label">blocks done · {fmtMin(min)}</span></span>
       </button>
@@ -60,26 +63,126 @@ function Glance() {
   );
 }
 
+/** Leaf components for everything that changes often, so a toast, a spoken line or a sheet never redraws the page under it. */
+function ToastZone() {
+  const toast = useApp((s) => s.toast), up = useApp((s) => !!s.sheet), reduce = useReduce();
+  // Always in the page, so screen readers announce what appears inside.
+  return (
+    <div className={`toast-zone${up ? ' up' : ''}`} role="status" aria-live="polite">
+      <AnimatePresence>
+        {toast && <motion.div key={toast.id} className="toast" initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }} animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, ...(reduce ? {} : { y: 4 }), transition: reduce ? FADE : LEAVE }} transition={reduce ? FADE : { ...ENTER, opacity: FADE }}>
+          <span style={{ overflowWrap: 'anywhere' }}>{toast.text}</span>{toast.action && <button type="button" onClick={() => { toast.action!.run(); useApp.setState({ toast: null }); useApp.getState().announce('Undone'); }}>{toast.action.label}</button>}
+        </motion.div>}
+      </AnimatePresence>
+    </div>
+  );
+}
+const LiveText = () => <div className="sr" role="status" aria-live="polite">{useApp((s) => s.live)}</div>;
+/** Kept mounted while a sheet is open, so focus can return to it when the sheet closes. */
+function Fab() {
+  const out = useApp((s) => !!s.sheet);
+  return <button type="button" className={`fab${out ? ' out' : ''}`} aria-label="Quick capture" onClick={() => useApp.getState().open('capture')}><Icon name="plus" size={24} /></button>;
+}
+/** The section buttons with one highlight that slides between them. Positions are measured when sizes change, never on a tap. */
+function Tabs({ side }: { side?: boolean }) {
+  const tab = useApp((s) => s.tab), i = TABS.indexOf(tab), { today } = useNow();
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number; w: number; h: number }[] | null>(null);
+  useLayoutEffect(() => {
+    const els = [...ref.current!.querySelectorAll<HTMLElement>('.tab')];
+    const measure = () => setPos((c) => { const n = els.map((e) => ({ x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight })); return c && JSON.stringify(c) === JSON.stringify(n) ? c : n; });
+    measure();
+    const ro = new ResizeObserver(measure);
+    els.forEach((e) => ro.observe(e));
+    return () => ro.disconnect();
+  }, []);
+  const p = pos?.[i];
+  return (
+    <div className="tabs" ref={ref}>
+      {p && <span className="pill" aria-hidden="true" style={{ width: p.w, height: p.h, transform: `translate(${p.x}px,${p.y}px)` }} />}
+      {TABS.map((t, k) => (
+        <button type="button" key={t} className={`tab${tab === t ? ' on' : ''}`} aria-current={tab === t ? 'page' : undefined} onClick={() => (t === 'today' ? goToday(today) : useApp.getState().setTab(t))}>
+          <Icon name={t} size={22} />{LABEL[t]}{side && <kbd>{k + 1}</kbd>}
+        </button>
+      ))}
+    </div>
+  );
+}
+const TodayTab = () => <DayView date={useApp((s) => s.date)} onDate={useApp((s) => s.setDate)} mode="today" />;
+const PAGES: Record<Tab, () => ReactNode> = { today: TodayTab, calendar: Calendar, meals: Meals, habits: Habits };
+/** The section on screen. It is swapped at once; the new one fades and rises a little while it can already be used. */
+const Page = memo(function Page() {
+  const tab = useApp((s) => s.tab), P = PAGES[tab];
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => { ref.current!.scrollTop = 0; }, [tab]);
+  return <main className="main" ref={ref} id="main"><div key={tab} className="in-tab"><P /></div></main>;
+});
+/** Whether something covers the whole page (a focus session, a meal, a photo). A sheet only pauses what loops. */
+function useCovered() {
+  const focus = useLive(getFocus, [], null, 'focus');
+  const over = useApp((s) => !!s.viewer || !!s.mealOpen), focusHidden = useApp((s) => s.focusHidden);
+  return over || (!!focus && !focusHidden);
+}
+/** Endless movements stand still under anything that covers them and while the app is in the background. */
+function LoopPause() {
+  const covered = useCovered(), sheet = useApp((s) => !!s.sheet);
+  useEffect(() => { document.documentElement.classList.toggle('covered', covered || sheet); }, [covered, sheet]);
+  useEffect(() => { const h = () => document.documentElement.classList.toggle('away', document.hidden); document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, []);
+  return null;
+}
+function Shell({ locked, wide }: { locked: boolean; wide: boolean }) {
+  const covered = useCovered();
+  return (
+    <div className="shell" inert={locked || covered || undefined}>
+      {wide && <nav className="side" aria-label="Sections">
+        <div className="row" style={{ padding: '0 14px 18px', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: '1.125rem' }}>LOG<span className="muted" style={{ fontWeight: 400 }}>/PLAN</span></div>
+        <Tabs side />
+        <button type="button" className="tab" style={{ marginTop: 'auto' }} onClick={() => useApp.getState().open('settings')}><Icon name="gear" />Settings</button>
+      </nav>}
+      <Page />
+      {wide && <GlancePane />}
+      {!wide && <nav className="nav" aria-label="Sections"><Tabs /></nav>}
+      <Fab />
+    </div>
+  );
+}
+const GlancePane = memo(Glance);
+const eclipseUp = () => !!document.querySelector('.eclipse:not([inert])');
+
 export function App() {
-  const tab = useApp((s) => s.tab), setTab = useApp((s) => s.setTab), ready = useApp((s) => s.ready), sheet = useApp((s) => s.sheet), toast = useApp((s) => s.toast), live = useApp((s) => s.live);
-  const date = useApp((s) => s.date), setDate = useApp((s) => s.setDate), viewer = useApp((s) => s.viewer);
-  const open = useApp((s) => s.open), lock = useApp((s) => s.settings.lock), largeText = useApp((s) => s.settings.largeText);
-  const mealOpen = useApp((s) => s.mealOpen), focusHidden = useApp((s) => s.focusHidden);
-  const focus = useLive(getFocus, [], null);
+  const ready = useApp((s) => s.ready), lock = useApp((s) => s.settings.lock), largeText = useApp((s) => s.settings.largeText), startHour = useApp((s) => s.settings.startHour);
   const { today } = useNow();
   const reduce = useReduce();
   const wide = useMedia('(min-width: 860px)'), fine = useMedia('(pointer: fine)');
   const [locked, setLocked] = useState(false);
-  const mainRef = useRef<HTMLElement>(null);
-  useEffect(() => { document.documentElement.classList.toggle('rm', reduce); }, [reduce]);
+  useLayoutEffect(() => { document.documentElement.classList.toggle('rm', reduce); }, [reduce]);
   useEffect(() => { document.documentElement.classList.toggle('lg', largeText); }, [largeText]);
+  useEffect(initPress, []);
+  // The other tabs are read ahead once the first one is up, so opening them does not wait for the database.
+  useEffect(() => { if (ready) primeTabs(today, useApp.getState().date); }, [ready, today]);
+  const askLock = useRef<() => Promise<void>>(async () => {});
   // App lock: on start and whenever the app returns from the background.
   useEffect(() => {
     if (!ready || !lock) return;
-    const ask = async () => { setLocked(true); if (await unlock()) setLocked(false); };
+    // The fingerprint prompt, the camera and the file picker are screens of their own, so coming back from them is a "resume" too.
+    // Only half a minute away counts as having left. Pause and resume are the app's own events: a system dialog over it does not hide the page.
+    let asking = false, left = 0;
+    const ask = askLock.current = async () => { if (asking) return; asking = true; setLocked(true); if (await unlock()) setLocked(false); asking = false; left = Date.now(); };
     void ask();
-    return onResume(() => void ask());
+    const offs = [onPause(() => { if (!asking) left = Date.now(); }), onResume(() => { if (Date.now() - left > 30000) void ask(); })];
+    return () => offs.forEach((off) => off());
   }, [ready, lock]);
+  // The app often stays open overnight: whoever was looking at today still is after midnight.
+  const lastToday = useRef(today);
+  useEffect(() => {
+    const was = lastToday.current; lastToday.current = today;
+    if (was === today) return;
+    useApp.setState((s) => ({ ...(s.date === was ? { date: today } : {}), ...(s.calMonth === `${was.slice(0, 7)}-01` && !s.calDay ? { calMonth: `${today.slice(0, 7)}-01` } : {}) }));
+  }, [today]);
+  // A tapped reminder opens its day and item.
+  useEffect(() => { if (ready) return onNotificationTap((t) => void openFromNotification(t)); }, [ready]);
+  useEffect(() => onResume(() => void checkUpdate()), []);
   // Keep scheduled notifications in step with the data (debounced; looks ahead only).
   useEffect(() => {
     if (!ready) return;
@@ -89,13 +192,15 @@ export function App() {
       const habits = await byType<Habit>('habit');
       const doneToday: Record<string, number> = {};
       (await byTypeDate<HabitLog>('habitLog', today)).forEach((l) => (doneToday[l.habitId] = l.value));
-      await applyNotifications(planNotifications({ now, today, habits, doneToday, blocks: await byTypeDate<Block>('block', today, horizon), todos: await byTypeDate<Todo>('todo', today, horizon) })).catch(() => {});
+      const f = await getFocus(), fb = f ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
+      const coming = await comingCopies(today, horizon); // repeating items ring too on days that were not opened yet
+      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: [...(await byTypeDate<Block>('block', today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
     };
     const soon = () => { clearTimeout(t); t = setTimeout(() => void run(), 1500); };
     soon();
     const off = onDirty(soon);
     return () => { clearTimeout(t); off(); };
-  }, [ready, today]);
+  }, [ready, today, startHour]);
   // Photos removed by the user in an earlier session: drop the bytes now (sync, when connected, also clears the remote copy).
   useEffect(() => {
     if (!ready) return;
@@ -111,33 +216,35 @@ export function App() {
   useEffect(() => onBack(() => {
     const s = useApp.getState();
     if (s.viewer) { useApp.setState({ viewer: null }); return true; }
-    if (document.querySelector('.eclipse')) { useApp.setState({ focusHidden: true }); return true; }
+    if (eclipseUp()) { useApp.setState({ focusHidden: true }); return true; }
     if (s.mealOpen) { useApp.setState({ mealOpen: null }); return true; }
     if (s.sheet) { s.close(); return true; }
-    if (s.tab === 'calendar' && s.calDay) { transition(() => s.setCalDay(null)); return true; }
-    if (s.tab !== 'today') { s.setTab('today'); return true; }
+    if (innerBack()) return true;
+    if (s.tab === 'calendar' && s.calDay) { s.setCalDay(null); return true; }
+    if (s.tab !== 'today' || s.date !== today) { goToday(today); return true; }
     return false;
-  }), []);
+  }), [today]);
   // Hide the bottom bar while the on-screen keyboard is open.
   useEffect(() => {
-    const vv = window.visualViewport; if (!vv) return;
-    const h = () => document.body.classList.toggle('kb', window.innerHeight - vv.height > 140);
+    const set = (up: boolean) => document.body.classList.toggle('kb', up);
+    const native = onKeyboard(set); // in the Android app the window itself shrinks, so the sizes below never differ
+    const vv = window.visualViewport; if (native || !vv) return native || undefined;
+    const h = () => set(window.innerHeight - vv.height > 140);
     vv.addEventListener('resize', h); return () => vv.removeEventListener('resize', h);
   }, []);
-  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [tab]);
   // Keyboard shortcuts (laptop). Never while typing.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input,textarea,select,[contenteditable],[role=slider]')) return;
       const s = useApp.getState();
-      if (s.sheet || s.viewer || s.mealOpen || document.querySelector('.eclipse')) return;
+      if (s.sheet || s.viewer || s.mealOpen || eclipseUp()) return;
       const k = e.key.toLowerCase();
       const stepDay = (n: number) => { if (s.tab === 'calendar' && s.calDay) s.setCalDay(addDays(s.calDay, n)); else if (s.tab !== 'calendar') s.setDate(addDays(s.date, n)); };
       if (k === 'n') { e.preventDefault(); s.open('capture'); }
-      else if (k >= '1' && k <= '4') s.setTab(TABS[+k - 1]);
-      else if (k === 't') { s.setDate(today); s.setTab('today'); }
-      else if (k === '/') { e.preventDefault(); s.setCalDay(null); s.setTab('calendar'); setTimeout(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus(), 350); }
+      else if (k === '1' || k === 't') goToday(today);
+      else if (k >= '2' && k <= '4') s.setTab(TABS[+k - 1]);
+      else if (k === '/') { e.preventDefault(); s.setCalDay(null); s.setTab('calendar'); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus()); }
       else if (k === 'arrowleft') stepDay(-1);
       else if (k === 'arrowright') stepDay(1);
     };
@@ -145,49 +252,22 @@ export function App() {
   }, [today]);
 
   if (!ready) return <SkyBackground />;
-  const tabs = (cls: string) => TABS.map((t, i) => (
-    <button type="button" key={t} className={`tab${tab === t ? ' on' : ''}`} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
-      {tab === t && <motion.span layoutId={`pill-${cls}`} className="pill" transition={SPRING} />}
-      <Icon name={t} size={22} />{LABEL[t]}{cls === 'side' && <kbd>{i + 1}</kbd>}
-    </button>
-  ));
-  const modal = locked || !!viewer || !!mealOpen || (!!focus && !focusHidden);
   return (
     <MotionConfig reducedMotion={reduce ? 'always' : 'never'}>
       <SkyBackground />
-      <div className="shell" inert={modal || undefined}>
-        {wide && <nav className="side" aria-label="Sections">
-          <div className="row" style={{ padding: '0 14px 18px', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: '1.125rem' }}>LOG<span className="muted" style={{ fontWeight: 400 }}>/PLAN</span></div>
-          {tabs('side')}
-          <button type="button" className="tab" style={{ marginTop: 'auto' }} onClick={() => open('settings')}><Icon name="gear" />Settings</button>
-        </nav>}
-        <main className="main" ref={mainRef} id="main">
-          {tab === 'today' && <DayView date={date} onDate={setDate} mode="today" />}
-          {tab === 'calendar' && <Calendar />}
-          {tab === 'meals' && <Meals />}
-          {tab === 'habits' && <Habits />}
-        </main>
-        {wide && <Glance />}
-        {!wide && <nav className="nav" aria-label="Sections">{tabs('nav')}</nav>}
-        {/* Kept mounted while a sheet is open, so focus can return to it when the sheet closes. */}
-        <button type="button" className="fab" aria-label="Quick capture" style={sheet ? { display: 'none' } : undefined} onClick={() => open('capture')}><Icon name="plus" size={24} /></button>
+      <Shell locked={locked} wide={wide} />
+      <div style={{ display: 'contents' }} inert={locked || undefined}>
+        <Sheets />
+        <MealView />
+        <FocusOverlay />
+        <PhotoViewer />
+        <ToastZone />
       </div>
-      <Sheets />
-      <MealView />
-      <FocusOverlay />
-      <PhotoViewer />
-      {/* Always in the page, so screen readers announce what appears inside. */}
-      <div className="toast-zone" role="status" aria-live="polite">
-        <AnimatePresence>
-          {toast && <motion.div key={toast.id} className="toast" initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }} animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }} transition={reduce ? { duration: 0.15 } : SPRING}>
-            <span style={{ overflowWrap: 'anywhere' }}>{toast.text}</span>{toast.action && <button type="button" onClick={() => { toast.action!.run(); useApp.setState({ toast: null }); useApp.getState().announce('Undone'); }}>{toast.action.label}</button>}
-          </motion.div>}
-        </AnimatePresence>
-      </div>
-      <div className="sr" role="status" aria-live="polite">{live}</div>
+      <LiveText />
+      <LoopPause />
       {locked && <div className="lock" role="dialog" aria-modal="true" aria-label="Log/Plan is locked">
         <span className="accent"><Icon name="lock" size={40} /></span><h1>Locked</h1>
-        <button type="button" className="btn primary" onClick={async () => { if (await unlock()) setLocked(false); }}>Unlock</button>
+        <button type="button" className="btn primary" onClick={() => void askLock.current()}>Unlock</button>
       </div>}
       {fine && wide && <Cursor />}
     </MotionConfig>

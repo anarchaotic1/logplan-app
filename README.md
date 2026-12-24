@@ -25,6 +25,34 @@ completion and every delete can be undone from the notice that appears.
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
 
+### Changed in v2.4 (from v2.3)
+
+**Smoother**
+
+- Screens open on the data they last showed, then update; tab changes are immediate instead of a view transition. Everything you press answers at once.
+- One set of springs for all movement (see "Look and motion"). Long entrances play once per app start. Celebrations play only for something you just completed.
+- Pressing Back during an animation, or starting the next one, no longer waits for the first to finish.
+
+**Today**
+
+- The Today tab always opens today, and the day turns by itself at your day-start hour. Android's Back closes the hour view.
+- An empty day offers to copy the day before or start from a template. For the next block, the Now card has "+15m" to start it later, or "Now" when its time has passed.
+- Unfinished to-dos from the last seven days can be brought over together, with Undo. After 18:00 the unfinished rest of today can move to tomorrow.
+- Sleep sits at the top until it is logged.
+
+**Editing**
+
+- A block's date can be changed, and "Shift the rest too" moves the later blocks by the same amount. Repeats never appear twice. Deletes and moves have Undo.
+- Quick capture stays open for the next item and keeps a draft if you leave it.
+- A logged meal's name, time and type can be edited. Habits with a count go up one per tap.
+- Search keeps your words when you come back, and opens the item itself.
+
+**Fixes**
+
+- Switching to or from Calendar no longer draws the day card over the tab bar. 2.3 and older lifted the card into a layer of its own for the length of the switch; those layers are gone, and `e2e/layers.spec.ts` checks the frames in between.
+- The app lock could ask again right after unlocking; it now locks only after 30 seconds away.
+- If the app cannot start, it says so and offers Try again instead of a blank screen.
+
 ### Changed in v2.3 (from v2.2)
 
 - **Automatic backup** in the Android app; see "Backup" below. 2.2 had none: its only automatic copy was Google Drive sync, which is
@@ -88,11 +116,16 @@ groups and macros. The accent is a single token: change `--accent` at the top of
 every tint and glow follows. `docs/palette-options.png` shows three cyan candidates on the real Today
 screen (`npm run palette` redraws it).
 
-Motion uses one easing curve for entrances and line drawing, a small overshoot for checks and stars,
-and springs for gestures. Section changes use view transitions and the navigation pill morphs between
-tabs, as before. Nothing is drawn per frame in JavaScript except the sun's short trip along the
-horizon when the Meals header flips. `docs/perf-4x-throttle.json` has frame timings from desktop
-Chrome with the CPU slowed 4x; they show the animations are cheap to compute, not how a phone draws them.
+Motion comes from six springs in `src/motion.ts`: touch, enter, screen, fling, leave and fade. The same
+numbers are written into `src/styles.css` as `linear()` curves, and `tests/motion.test.ts` fails if the
+two differ. The values are this app's own: Claude Duet, the model Hari named, publishes no description
+of its motion, so "quick to answer, short, quiet, can be interrupted" is a reading of it and not a copy.
+With reduced motion turned on, movement becomes a short fade.
+
+`docs/perf-4x-throttle.json` has frame timings from desktop Chrome with the CPU slowed 4x. They show
+what the animations cost to compute, not how a phone draws them, and one run differs from the next. Median slowest frame on the same
+kind of test machine, four runs of 2.3 (which moves like 2.2) against six of 2.4: opening Calendar 83 to 58 ms, opening Meals 50 to
+17 ms, opening the hour view 50 to 17 ms, completing a block 25 to 17 ms, changing day 150 to 92 ms. Changing day is still the heaviest.
 
 ### Accessibility
 

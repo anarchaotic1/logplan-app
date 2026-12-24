@@ -3,9 +3,10 @@ import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { App as CapApp } from '@capacitor/app';
+import { Keyboard } from '@capacitor/keyboard';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
-import type { PlannedNotif } from './notif';
+import { notifTarget, type NotifTarget, type PlannedNotif } from './notif';
 
 export const isNative = Capacitor.isNativePlatform();
 
@@ -31,8 +32,14 @@ export async function applyNotifications(planned: PlannedNotif[]): Promise<numbe
   if ((await notifPermission(false)) !== 'granted') return 0;
   const pending = await LocalNotifications.getPending();
   if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
-  if (planned.length) await LocalNotifications.schedule({ notifications: planned.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true } })) });
+  if (planned.length) await LocalNotifications.schedule({ notifications: planned.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: n.extra, schedule: { at: n.at, allowWhileIdle: true } })) });
   return planned.length;
+}
+/** Calls the handler when a reminder is tapped, also when the tap started the app (the plugin holds the event until someone listens). */
+export function onNotificationTap(handler: (target: NotifTarget) => void) {
+  if (!isNative) return () => {};
+  const h = LocalNotifications.addListener('localNotificationActionPerformed', (e) => { const t = notifTarget(e.notification.extra); if (t) handler(t); });
+  return () => { void h.then((x) => x.remove()); };
 }
 /** Android 12+: exact alarms are a user setting. Without it reminders still fire, but may be late by several minutes. */
 export async function exactAlarms(change = false): Promise<'granted' | 'denied' | 'unsupported'> {
@@ -76,4 +83,10 @@ export function onResume(fn: () => void) {
   if (!isNative) return () => {};
   const h = CapApp.addListener('resume', fn);
   return () => { void h.then((x) => x.remove()); };
+}
+/** Tells when the on-screen keyboard opens and closes. Null outside the Android app. */
+export function onKeyboard(fn: (up: boolean) => void): (() => void) | null {
+  if (!isNative) return null;
+  const hs = [Keyboard.addListener('keyboardWillShow', () => fn(true)), Keyboard.addListener('keyboardWillHide', () => fn(false))];
+  return () => { hs.forEach((h) => void h.then((x) => x.remove())); };
 }

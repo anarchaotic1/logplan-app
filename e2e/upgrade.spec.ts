@@ -41,7 +41,8 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   expect(await readAll(page)).toEqual(sorted(V2_RECORDS));
 
   // Editing the journal line keeps the rest of that journal page (free text, mood, tags, photos).
-  // (The app is still on 13 November: changing tabs keeps the day being looked at.)
+  // (A tap on Today always opens today, so step back to 13 November again.)
+  await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('One calm block');
   await m.getByRole('textbox', { name: 'Journal' }).fill('One calm block, then gym');
   await page.waitForTimeout(900);
@@ -58,6 +59,7 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   expect(changed).toEqual(['hl:h1:2026-11-13', 'journal:2026-11-13']);
   // A meal logged before 2.2 has no plate groups or macros: it shows as such, and marking a group changes only that meal.
   await tab(page, 'Meals');
+  if (!(await m.getByRole('button', { name: /^Dal rice Lunch 13:05/ }).count())) await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(m).not.toContainText('kcal');
   const row = m.getByRole('button', { name: /^Dal rice Lunch 13:05 0 of 4 groups/ });
   await row.click();
