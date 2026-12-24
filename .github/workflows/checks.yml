@@ -1,47 +1,11 @@
-# Temporary: runs the browser tests and a real Android check on work branches, and leaves the pictures on claude/checks-output.
 name: Checks
 on:
   push:
     branches: [claude/checks-next]
-permissions:
-  contents: write
 jobs:
-  android:
+  signer:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - run: npm ci
-      - run: npm run android:sync && cd android && chmod +x gradlew && ./gradlew assembleDebug -PlpVersionCode=200100 -PlpVersionName=2.4.0 && cp app/build/outputs/apk/debug/app-debug.apk /tmp/new.apk
-      - name: The version on the phone today (2.2.0), signed with the same debug key
-        run: |
-          git worktree add /tmp/old 65b84b3 && cd /tmp/old && npm ci && npm run android:sync && cd android && chmod +x gradlew && ./gradlew assembleDebug -PlpVersionCode=200050 -PlpVersionName=2.2.0 && cp app/build/outputs/apk/debug/app-debug.apk /tmp/old.apk
-      - name: Start an Android phone
-        timeout-minutes: 12
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
-          echo $ANDROID_HOME/platform-tools >> $GITHUB_PATH
-          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
-          IMG="system-images;android-34;google_apis;x86_64"
-          (yes || true) | sdkmanager --install "$IMG" emulator platform-tools | tail -3
-          echo no | avdmanager create avd -n p -k "$IMG" -d pixel_6 --force
-          nohup emulator -avd p -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072 > /tmp/emu.log 2>&1 &
-          sleep 15; tail -20 /tmp/emu.log; adb devices
-          timeout 180 adb wait-for-device || { tail -60 /tmp/emu.log; exit 1; }
-          timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
-          adb shell settings put global window_animation_scale 1
-          # Google Play services update themselves after the first boot and take open apps down with them: wait until the phone is quiet.
-          for i in $(seq 1 24); do sleep 10; L=$(adb shell cat /proc/loadavg | cut -d' ' -f1); echo "load $L"; [ $i -ge 9 ] && [ "${L%.*}" -lt 2 ] && break; done
-          adb shell input keyevent 82
-          adb shell dumpsys package com.google.android.webview | grep versionName | head -1
-      - run: node checks/android.mjs
-        timeout-minutes: 11
-      - if: always()
-        run: mkdir -p /tmp/shots; adb logcat -d | grep -iE "logplan|Capacitor|BackupManager" | tail -200 > /tmp/shots/logcat.txt; bash checks/publish.sh next-android /tmp/shots
+      - run: |
+          curl -sSLo a.apk https://github.com/anarchaotic1/logplan-app/releases/latest/download/logplan.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs a.apk | grep digest
