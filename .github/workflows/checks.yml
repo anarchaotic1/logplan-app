@@ -2,7 +2,7 @@
 name: Checks
 on:
   push:
-    branches: [claude/checks]
+    branches: [claude/checks-next]
 permissions:
   contents: write
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - run: npm run build
       - run: npm run e2e
       - if: always()
-        run: bash checks/publish.sh web docs/screenshots
+        run: bash checks/publish.sh next-web docs/screenshots
   perf:
     runs-on: ubuntu-latest
     steps:
@@ -29,7 +29,7 @@ jobs:
       - run: npm run perf
         continue-on-error: true
       - if: always()
-        run: bash checks/publish.sh perf docs/perf-4x-throttle.json
+        run: bash checks/publish.sh next-perf docs/perf-4x-throttle.json
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
-      - run: npm run android:sync && cd android && chmod +x gradlew && ./gradlew assembleDebug -PlpVersionCode=200100 -PlpVersionName=2.3.0 && cp app/build/outputs/apk/debug/app-debug.apk /tmp/new.apk
+      - run: npm run android:sync && cd android && chmod +x gradlew && ./gradlew assembleDebug -PlpVersionCode=200100 -PlpVersionName=2.4.0 && cp app/build/outputs/apk/debug/app-debug.apk /tmp/new.apk
       - name: The version on the phone today (2.2.0), signed with the same debug key
         run: |
           git worktree add /tmp/old 65b84b3 && cd /tmp/old && npm ci && npm run android:sync && cd android && chmod +x gradlew && ./gradlew assembleDebug -PlpVersionCode=200050 -PlpVersionName=2.2.0 && cp app/build/outputs/apk/debug/app-debug.apk /tmp/old.apk
@@ -64,4 +64,4 @@ jobs:
           adb shell dumpsys package com.google.android.webview | grep versionName | head -1
       - run: node checks/android.mjs
       - if: always()
-        run: adb logcat -d | grep -iE "logplan|Capacitor|BackupManager" | tail -200 > /tmp/shots/logcat.txt; bash checks/publish.sh android /tmp/shots
+        run: adb logcat -d | grep -iE "logplan|Capacitor|BackupManager" | tail -200 > /tmp/shots/logcat.txt; bash checks/publish.sh next-android /tmp/shots
