@@ -45,7 +45,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
   await expect(m.getByRole('img', { name: /^5 of 9 blocks done/ })).toBeVisible();
   // Running late: a quarter of an hour later with one tap, and back with Undo.
-  await now.getByRole('button', { name: `Start 15 minutes later: ${nowName}` }).click();
+  await now.getByRole('button', { name: `+15m: start 15 minutes later, ${nowName}` }).click();
   await expect(now).toContainText('15:15');
   await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
   await expect(now).toContainText('15:00');

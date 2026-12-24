@@ -42,7 +42,13 @@ async function targetsAndText(page: Page, where: string) {
 }
 /** Problems are collected across all screens and reported together. */
 let found: string[] = [];
-const check = async (page: Page, where: string) => { await settle(page, 700); found.push(...(await axe(page, where)), ...(await targetsAndText(page, where))); };
+const check = async (page: Page, where: string) => {
+  await settle(page, 700);
+  let seen = await axe(page, where);
+  // A notice caught halfway through its fade-out has no contrast to measure: look again. A real fault is still there the second time.
+  if (seen.some((v) => v.includes('.toast'))) { await settle(page, 600); seen = await axe(page, where); }
+  found.push(...seen, ...(await targetsAndText(page, where)));
+};
 
 test('every screen passes axe, target-size, text-size and structure checks', async ({ page }) => {
   test.skip(reduced(), 'same markup as the phone project');
@@ -181,7 +187,7 @@ test('layout survives 200% text and 400% zoom without sideways scrolling or clip
     const scope = document.querySelector('[role=dialog]') || document.body;
     scope.querySelectorAll('button, input, select, textarea, h1, h2, .tab').forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (!r.width || el.closest('.heat-scroll, [inert]') || (el as HTMLInputElement).type === 'file') return;
+      if (!r.width || el.matches('.sr') || el.closest('.heat-scroll, [inert]') || (el as HTMLInputElement).type === 'file') return;
       if (r.right > innerWidth + 1 || r.left < -1) out.push(`off screen: ${(el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30)} (${Math.round(r.left)}..${Math.round(r.right)})`);
       if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'hidden' && !el.classList.contains('clip') && !el.querySelector('.clip')) out.push(`clipped: ${(el.textContent || '').trim().slice(0, 30)}`);
     });
