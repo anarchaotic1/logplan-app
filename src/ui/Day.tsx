@@ -252,7 +252,7 @@ function NowCard({ b, min, focusing, onFocus }: { b: Block; min: number; focusin
 }
 /** Shown only when a backup needs attention: one came back with a reinstall, this phone is empty, or backups have been failing. */
 function BackupNotice() {
-  const open = useApp((s) => s.open), say = useApp((s) => s.say);
+  const open = useApp((s) => s.open);
   const { state, offer, offerHidden } = useBackup();
   const empty = useLive(async () => (await db.rec.count()) === 0, [], false);
   if (!isNative) return null;
@@ -260,14 +260,14 @@ function BackupNotice() {
     <div className="notice" role="status">
       <span className="grow">{offer ? `Your backup is here: ${offer.records} records from ${longDate(isoDate(new Date(offer.exportedAt)))}.` : 'New phone, or reinstalled? You can restore a backup.'}</span>
       <span className="row" style={{ gap: 4 }}>
-        <button type="button" className="btn primary" onClick={() => { if (offer) void restoreReturned().then(say, (e) => say(e instanceof Error ? e.message : 'Restore failed.')); else open('settings'); }}>Restore</button>
+        <button type="button" className="btn primary" onClick={() => { if (offer) void restoreReturned(); else open('settings'); }}>Restore</button>
         <button type="button" className="btn quiet" onClick={() => void hideRestoreOffer()}>Dismiss</button>
       </span>
     </div>
   );
   if (backupStale(state)) return (
     <div className="notice" role="alert">
-      <span className="grow">{state.lastOk ? `No backup since ${longDate(isoDate(new Date(state.lastOk)))}.` : 'Backups are not working yet.'}</span>
+      <span className="grow">{state.allOk ? `No complete backup since ${longDate(isoDate(new Date(state.allOk)))}.` : 'Backups are not working yet.'}</span>
       <button type="button" className="btn primary" onClick={() => open('settings')}>See why</button>
     </div>
   );

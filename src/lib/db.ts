@@ -56,3 +56,5 @@ export async function kvSet(key: string, value: unknown) { await db.kv.put({ key
 let dirtyListeners: (() => void)[] = [];
 export function onDirty(fn: () => void) { dirtyListeners.push(fn); return () => { dirtyListeners = dirtyListeners.filter((f) => f !== fn); }; }
 async function markDirty() { dirtyListeners.forEach((f) => f()); }
+/** For writes that do not go through put/patch/remove, like a restore. */
+export const announceChange = () => dirtyListeners.forEach((f) => f());

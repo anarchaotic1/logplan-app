@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { db, kvGet } from '../lib/db';
 import { getMigrationReport, importV1Backup, type MigrationReport } from '../lib/migrate';
 import { decryptJSON, deriveKey, encryptJSON, randomBytes, b64, unb64, type Envelope } from '../lib/crypto';
-import { applyImport, BACKUP_VERSION, buildBackup, planImport, type BackupFile } from '../lib/backup';
+import { applyImport, asSource, BACKUP_VERSION, buildBackup, planImport, type Source } from '../lib/backup';
 import { backupNow, PHONE_FOLDER, restoreReturned, useBackup } from '../backupctl';
 import { checkUpdate, DOWNLOAD_URL, useUpdate } from '../update';
 import { biometricAvailable, exactAlarms, isNative, notifPermission, pendingCount, unlock } from '../lib/native';
@@ -75,7 +75,6 @@ const when = (iso: string) => { const d = new Date(iso), day = isoDate(d), t = f
 /** What is backed up, when it last worked, and what each copy is good for. The restore button is in the same place. */
 function BackupSection({ picker }: { picker: ReactNode }) {
   const { state: st, busy, android, offer } = useBackup();
-  const say = useApp((s) => s.say);
   if (!isNative) return <><p className="small muted">Backups run by themselves in the Android app. A browser cannot do that, so export a copy now and then.</p>{picker}</>;
   return <>
     <div className="row" style={{ alignItems: 'flex-start' }} role="status" data-testid="backup">
@@ -87,10 +86,10 @@ function BackupSection({ picker }: { picker: ReactNode }) {
     </div>
     {st.error && !busy && <p className="small" style={{ color: 'var(--danger)' }} role="alert">The last try{st.errorAt ? `, ${when(st.errorAt)},` : ''} did not finish. {st.error}</p>}
     <button type="button" className="btn primary block" disabled={busy} onClick={() => void backupNow(true)}>Back up now</button>
-    {offer && <button type="button" className="btn block" onClick={() => void restoreReturned().then(say, (e) => say(e instanceof Error ? e.message : 'Restore failed.'))}>Restore {offer.records} records from {when(offer.exportedAt)}</button>}
+    {offer && <button type="button" className="btn block" onClick={() => void restoreReturned()}>Restore {offer.records} records from {when(offer.exportedAt)}</button>}
     {picker}
-    <p className="small muted">Runs after you change something and when you leave the app. The last 14 days are kept, and the files stay on the phone if you uninstall. To restore, choose the newest file, and the photo files with it.</p>
-    <p className="small muted">For a lost phone, Android's own backup also takes the records, without photos, if backup is on in the phone's settings. {android ? `It last collected them ${when(android)}.` : 'It has not collected them yet.'}</p>
+    <p className="small muted">Runs after you change something and when you leave the app. The last 14 days are kept, and the files stay on the phone if you uninstall. To restore, choose the newest dated file together with the photo files.</p>
+    <p className="small muted">For a lost phone, Android's own backup also takes the records, without photos, if the phone has backup and a screen lock turned on. {android ? `It last asked for them ${when(android)}.` : 'It has not asked for them yet.'}</p>
   </>;
 }
 function VersionRow() {
@@ -114,39 +113,38 @@ export function SettingsSheet() {
   const count = useLive(() => db.rec.count(), [], 0);
   useEffect(() => { void getMigrationReport().then(setMig); void biometricAvailable().then(setBio); void notifPermission(false).then(setPerm); void pendingCount().then(setPend); void exactAlarms().then(setExact); void photoStats().then(setPhotos); }, []);
 
-  const exportAll = async (pass?: string) => {
+  const exportAll = async (pass?: string) => { try {
     const payload = await buildBackup(db);
     const name = `logplan-backup-${isoDate(new Date())}${pass ? '.encrypted' : ''}.json`;
     if (!pass) return saveFile(name, JSON.stringify(payload));
     const salt = randomBytes(16);
     const { key } = await deriveKey(pass, salt);
     await saveFile(name, JSON.stringify({ app: 'logplan', version: BACKUP_VERSION, encrypted: true, salt: b64(salt), body: await encryptJSON(key, payload, 'backup') }));
-  };
-  const importObjs = async (objs: any[]) => {
-    const v1 = objs.find((o) => !Array.isArray(o.recs) && o.data);
+  } catch (e) { say(`The export did not work: ${e instanceof Error ? e.message : 'unknown error'}`); } };
+  const importFrom = async (sources: Source[], v1?: any) => {
     if (v1) { // a backup file made by v1
+      if (sources.length > 1) throw new Error('Open the v1 backup by itself, then the newer files.');
       setPending({ text: `This is a v1 backup from ${String(v1.exportedAt).slice(0, 10)}. Import it? Nothing already here is overwritten.`, yes: 'Import', run: async () => { const r = await importV1Backup(v1); setMig(r); say(`Imported ${r.inserted} items from v1.`); } });
       return;
     }
-    const plan = await planImport(db, objs as BackupFile[]);
-    const n = plan.photos.length;
-    setPending({ text: `Import ${plan.records} records${n ? ` and ${n} photo${n === 1 ? '' : 's'}` : ''} from ${plan.exportedAt.slice(0, 10)}? ${plan.fresh.length} are new or newer than what is on this device. Nothing newer here is overwritten.`, yes: 'Import', run: async () => {
+    const plan = await planImport(db, sources);
+    const pics = (n: number) => `${n} photo${n === 1 ? '' : 's'}`;
+    setPending({ text: `Import ${plan.records} records${plan.photos ? ` and ${pics(plan.photos)}` : ''} from ${plan.exportedAt.slice(0, 10)}? ${plan.fresh} records are new or newer than what is on this device. Nothing newer here is overwritten.`, yes: 'Import', run: async () => {
       const done = await applyImport(db, plan);
       if (done.settings) await useApp.getState().load();
       void photoStats().then(setPhotos);
-      say(`Imported ${done.records} records${done.photos ? ` and ${done.photos} photo${done.photos === 1 ? '' : 's'}` : ''}.`);
+      say(`Imported ${done.records} records${done.photos ? ` and ${pics(done.photos)}` : ''}.`);
     } });
   };
   const importFiles = async (list: File[]) => {
+    const parse = async (f: File) => { try { return JSON.parse(await f.text()); } catch { throw new Error(`${f.name} is not a complete backup file. Nothing was changed.`); } };
     try {
-      const objs: any[] = [];
-      for (const f of list) {
-        let obj; try { obj = JSON.parse(await f.text()); } catch { throw new Error(`${f.name} is not a complete backup file. Nothing was changed.`); }
-        if (obj?.app !== 'logplan') throw new Error(`${f.name} is not a Log/Plan backup file.`);
-        if (obj.encrypted) { if (list.length > 1) throw new Error('Open an encrypted backup by itself.'); setLocked({ obj, pass: '' }); return; }
-        objs.push(obj);
+      if (list.length === 1) {
+        const obj = await parse(list[0]);
+        if (obj?.app === 'logplan' && obj.encrypted) { setLocked({ obj, pass: '' }); return; }
+        if (obj?.app === 'logplan' && !Array.isArray(obj.recs) && obj.data) { await importFrom([asSource(obj)], obj); return; }
       }
-      await importObjs(objs);
+      await importFrom(list.map((f) => ({ name: f.name, load: () => parse(f) })));
     } catch (e) { say(e instanceof Error ? e.message : 'Import failed.'); }
   };
   const unlockFile = async () => {
@@ -154,7 +152,7 @@ export function SettingsSheet() {
     try {
       const { key } = await deriveKey(locked.pass, unb64(locked.obj.salt));
       let obj; try { obj = await decryptJSON(key, locked.obj.body as Envelope, 'backup'); } catch { throw new Error('Wrong passphrase, or the file is damaged.'); }
-      setLocked(null); await importObjs([obj]);
+      setLocked(null); await importFrom([asSource(obj, 'This file')], !Array.isArray((obj as any).recs) && (obj as any).data ? obj : undefined);
     } catch (e) { say(e instanceof Error ? e.message : 'Import failed.'); }
   };
   const picker = <>
