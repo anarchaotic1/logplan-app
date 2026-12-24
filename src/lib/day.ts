@@ -1,6 +1,6 @@
 /** Small pure helpers about one day's records. */
 import type { Block, Sleep } from './model';
-import type { ISODate } from './dates';
+import { dayMin, type ISODate } from './dates';
 
 const planned = (b: Block) => b.title.trim().length > 0;
 /** Share of planned blocks that are done; null when nothing is planned. */
@@ -44,7 +44,26 @@ export function macroTotals(meals: { macros?: { protein: number; carbs: number; 
   return t;
 }
 /** The block the Now card shows: the one running or coming up next, else the first unfinished one of the day. */
-export function nowBlock<T extends { start: number; dur: number; done: boolean }>(list: T[], min: number | null): T | undefined {
-  const open = list.filter((b) => !b.done);
-  return (min != null ? open.find((b) => b.start + b.dur > min) : undefined) ?? open[0];
+export function nowBlock<T extends { start: number; dur: number; done: boolean }>(list: T[], min: number | null, startHour = 0): T | undefined {
+  const at = (b: T) => dayMin(b.start, startHour);
+  const open = list.filter((b) => !b.done).sort((a, b) => at(a) - at(b));
+  return (min != null ? open.find((b) => at(b) + b.dur > dayMin(min, startHour)) : undefined) ?? open[0];
 }
+/** Where the clock stands against one block: running, late (its time has passed) or still to come, minutes left or until it starts, and the share gone. */
+export function blockClock(b: { start: number; dur: number }, min: number, startHour = 0) {
+  const now = dayMin(min, startHour), start = dayMin(b.start, startHour), end = start + b.dur;
+  const running = start <= now && now < end, late = now >= end;
+  return { running, late, left: Math.max(0, end - now), until: Math.max(0, start - now), frac: running ? (now - start) / b.dur : late ? 1 : 0 };
+}
+/** Latest start the app suggests on its own: a quarter of an hour before the logical day ends. */
+const lastSlot = (startHour: number) => 1440 + startHour * 60 - 15;
+/** Where a new block starts: when the day's last block ends, else the next full hour today, else 09:00.
+ *  `min` is the clock for today and null for any other day; today never suggests a time that has already passed. */
+export function nextSlot(blocks: { start: number; dur: number }[], min: number | null, startHour = 0): number {
+  const end = blocks.length ? Math.max(...blocks.map((b) => dayMin(b.start, startHour) + b.dur)) : null;
+  const now = min == null ? null : dayMin(min, startHour);
+  const at = end != null && (now == null || end > now) ? end : now != null ? Math.ceil((now + 1) / 60) * 60 : 540;
+  return Math.min(lastSlot(startHour), at) % 1440;
+}
+/** The start after a block that was just added. */
+export const slotAfter = (start: number, dur: number, startHour = 0) => Math.min(lastSlot(startHour), dayMin(start, startHour) + dur) % 1440;

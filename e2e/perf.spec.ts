@@ -64,10 +64,10 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   // Make a few things for today so the lists and the ring have content.
   for (const [t, title] of [['09:00', 'Deep work'], ['11:00', 'Stand-up'], ['15:00', 'Study'], ['18:00', 'Gym']] as const) {
     await page.getByRole('button', { name: 'Quick capture' }).click();
-    const d = page.getByRole('dialog'); await d.getByRole('button', { name: 'Block' }).click(); await d.getByLabel('New block title').fill(title); await d.getByLabel('Start time').fill(t); await d.getByRole('button', { name: 'Add', exact: true }).click();
+    const d = page.getByRole('dialog'); await d.getByRole('button', { name: 'Block' }).click(); await d.getByLabel('New block title').fill(title); await d.getByLabel('Start time').fill(t); await d.getByRole('button', { name: 'Add', exact: true }).click(); await d.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(d).toHaveCount(0);
   }
-  for (const t of ['Send report', 'Book dentist']) { await page.getByRole('button', { name: 'Quick capture' }).click(); const d = page.getByRole('dialog'); await d.getByLabel('New to-do').fill(t); await d.getByRole('button', { name: 'Add', exact: true }).click(); await expect(d).toHaveCount(0); }
+  for (const t of ['Send report', 'Book dentist']) { await page.getByRole('button', { name: 'Quick capture' }).click(); const d = page.getByRole('dialog'); await d.getByLabel('New to-do').fill(t); await d.getByRole('button', { name: 'Add', exact: true }).click(); await d.getByRole('button', { name: 'Done', exact: true }).click(); await expect(d).toHaveCount(0); }
   await tab(page, 'Meals');
   await m.getByLabel('What did you eat?').fill('Dal rice'); await m.getByRole('button', { name: 'Add meal' }).click();
   await m.getByRole('button', { name: /^Dal rice / }).click();

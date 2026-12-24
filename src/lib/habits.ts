@@ -12,6 +12,11 @@ export function isDone(h: Pick<Habit, 'target'>, value: number | undefined): boo
   if (!value) return false;
   return h.target.kind === 'count' ? value >= (h.target.count || 1) : value > 0;
 }
+/** The value after one tap: a count goes up by one until the target, everything else switches on. A finished one goes back to 0. */
+export function tapValue(h: Pick<Habit, 'target'>, value: number | undefined): number {
+  if (isDone(h, value)) return 0;
+  return h.target.kind === 'count' ? (value || 0) + 1 : 1;
+}
 /** Forgiving streak for daily and count habits: counts completed due days going back from today.
  *  A single missed due day does not end it; two missed due days in a row do. Rest days are skipped.
  *  If today is not done yet it is not counted as a miss. */

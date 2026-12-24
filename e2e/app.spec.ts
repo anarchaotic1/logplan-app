@@ -324,6 +324,19 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await shot(page, '14-quick-capture');
   await cap.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(m.getByRole('button', { name: 'Edit to-do Captured in two taps' })).toBeVisible();
+  // The sheet stays open for the next one, says what was added, and "Done" closes it.
+  await expect(cap).toContainText('Added to today: Captured in two taps');
+  await expect(cap.getByLabel('New to-do')).toHaveValue('');
+  await expect(cap.getByLabel('New to-do')).toBeFocused();
+  // Text that was not added survives closing the sheet.
+  await cap.getByLabel('New to-do').fill('Half a thought');
+  await cap.getByRole('button', { name: 'Done', exact: true }).click();
+  await noDialog(page);
+  await page.getByRole('button', { name: 'Quick capture' }).click();
+  await expect(cap.getByLabel('New to-do')).toHaveValue('Half a thought');
+  await cap.getByLabel('New to-do').fill('');
+  await cap.getByRole('button', { name: 'Done', exact: true }).click();
+  await noDialog(page);
   await page.getByRole('button', { name: 'Quick capture' }).click();
   await cap.getByRole('button', { name: 'Meal' }).click();
   await cap.getByRole('button', { name: 'Dal rice' }).click();
