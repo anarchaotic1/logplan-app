@@ -79,14 +79,14 @@ await page.evaluate(async () => { const db = await new Promise((res) => { const 
 // 5. Android's own backup, with the test transport.
 sh('bmgr enable true'); log(sh('bmgr transport com.android.localtransport/.LocalTransport').trim()); sh("settings put secure backup_local_transport_parameters 'is_encrypted=true'");
 sh('input keyevent KEYCODE_HOME'); await sleep(2000); log(sh(`bmgr backupnow ${PKG}`).trim()); log('note left by Android backup:', sh(`run-as ${PKG} cat files/android-backup.txt`).trim());
-page = await open(); await settingsText(page); await sleep(800); await page.getByText(/last collected them|not collected/).scrollIntoViewIfNeeded(); log(await page.getByText(/last collected them|not collected/).innerText()); shot('06-settings-android-backup');
+page = await open(); await settingsText(page); await sleep(800); await page.getByText(/asked for them/).scrollIntoViewIfNeeded(); log(await page.getByText(/asked for them/).innerText()); shot('06-settings-android-backup');
 // 6. Lose the app.
 log('uninstall:', adb('uninstall', PKG).trim()); const left = sh('ls /sdcard/Documents/LogPlan'); log('still on the phone:', left.trim().replace(/\s+/g, ' ')); assert.match(left, /logplan-/);
 for (const f of left.trim().split(/\s+/)) adb('pull', `/sdcard/Documents/LogPlan/${f}`, `/tmp/${f}`);
 log(adb('install', '/tmp/new.apk').trim()); await sleep(3000); log('came back with the reinstall:', sh(`run-as ${PKG} ls -la files/backup`).trim());
 page = await open(); await sleep(1500); shot('07-after-reinstall');
 const offer = page.locator('.notice', { hasText: 'Your backup is here' }); assert.equal(await offer.count(), 1, 'restore offer is shown');
-await offer.getByRole('button', { name: 'Restore' }).click(); await sleep(2500); shot('08-restored');
+await offer.getByRole('button', { name: 'Restore' }).click(); await sleep(1500); shot('08-restored'); assert.match(await page.locator('.toast-zone').innerText(), /12 photos are in Documents\/LogPlan/);
 const back = await dump(page); assert.deepEqual(back.recs, full.recs); log('Android restore: all', back.recs.length, 'records identical; photos:', back.photos.length);
 // 7. The files bring the photos too, and a new install can write next to the old one's files.
 await settingsText(page); const files = left.trim().split(/\s+/).map((f) => `/tmp/${f}`);
