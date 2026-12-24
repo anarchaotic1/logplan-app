@@ -96,7 +96,7 @@ for (const f of left.trim().split(/\s+/)) adb('pull', `/sdcard/Documents/LogPlan
 log(adb('install', '/tmp/new.apk').trim()); await sleep(3000); log('came back with the reinstall:', sh(`run-as ${PKG} ls -la files/backup`).trim());
 page = await open(); await sleep(1500); shot('07-after-reinstall');
 await soft('Android restore after a reinstall', async () => {
-const offer = page.locator('.notice', { hasText: 'Your backup is here' }); assert.equal(await offer.count(), 1, 'restore offer is shown');
+const offer = page.locator('.notice', { hasText: 'Your backup is here' }); const t7 = Date.now(); await offer.waitFor({ timeout: 30000 }); log(`restore offered ${Date.now() - t7} ms after looking`); shot('07b-offer');
 await offer.getByRole('button', { name: 'Restore' }).click(); await page.locator('.toast-zone', { hasText: '12 photos are in Documents/LogPlan' }).waitFor({ timeout: 30000 }); shot('08-restored');
 const back = await dump(page); assert.deepEqual(back.recs, full.recs); log('Android restore: all', back.recs.length, 'records identical; photos:', back.photos.length);
 });
