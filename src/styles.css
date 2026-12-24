@@ -41,7 +41,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);f
 button,input,textarea,select{font:inherit;color:inherit}
 /* Entrances. A screen, a day or a row is there at once and settles while it can already be used. All of them are transform and opacity only. */
 @keyframes appear{from{opacity:0}}
-/* A tab replaces the last one at once: it starts partly visible, so that no frame of the switch is empty. */
+/* A tab or a screen replaces the last one at once: it starts partly visible, so that no frame of the switch is empty. */
 @keyframes show{from{opacity:.45}}
 @keyframes rise{from{transform:translateY(8px)}}
 @keyframes arrive{from{transform:translateY(8px) scale(.97)}}
@@ -52,8 +52,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 .in-tab{animation:show var(--fade) backwards,rise var(--screen) backwards}
 .in-fade{animation:appear var(--fade) backwards}
 .in-slide{animation:appear var(--fade) backwards,slide var(--screen) backwards}
-.in-grow{animation:appear var(--fade) backwards,grow var(--screen) backwards}
-.in-back{animation:appear var(--fade) backwards,back var(--screen) backwards}
+.in-grow{animation:show var(--fade) backwards,grow var(--screen) backwards}
+.in-back{animation:show var(--fade) backwards,back var(--screen) backwards}
 .arrive{animation:appear var(--fade) backwards,arrive var(--enter) backwards;transform-origin:20% 100%}
 
 /* Press: `data-press` is set in the same frame as the touch (src/motion.ts). In without a transition, out on a spring. */
