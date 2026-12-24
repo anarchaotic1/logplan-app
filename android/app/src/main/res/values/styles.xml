@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Behind the status and navigation bars on phones whose WebView does not draw there itself. Without it they are white in a light phone theme. -->
+        <item name="android:windowBackground">@color/app_background</item>
     </style>
 
 
