@@ -305,8 +305,8 @@ function NowCard({ b, min, startHour, focusing, onFocus, still }: { b: Block; mi
           <span aria-hidden="true">{!running && !late && <small>in</small>}{ringText}</span>
         </span>
       </div>
-      <div className="row wrap" style={{ gap: 10 }}>
-        <button type="button" className="btn primary grow" style={{ minWidth: 'min(9rem, 100%)' }} aria-label={`Complete now: ${name}`} onClick={(e) => done(e.currentTarget)}><Icon name="check" size={18} />Complete</button>
+      <div className="row wrap" style={{ gap: 8 }}>
+        <button type="button" className="btn primary grow" style={{ minWidth: 'min(7.5rem, 100%)' }} aria-label={`Complete now: ${name}`} onClick={(e) => done(e.currentTarget)}><Icon name="check" size={18} />Complete</button>
         <button type="button" className="btn" data-focus-btn aria-label={focusing ? `Show the focus timer for ${name}` : `Start a focus timer for ${name}`} onClick={focusing ? () => useApp.setState({ focusHidden: false }) : onFocus}>Focus</button>
         {!running && <button type="button" className="btn" aria-label={late ? `Start now: ${name}` : `+15m: start 15 minutes later, ${name}`} onClick={() => void shift()}>{late ? 'Now' : '+15m'}</button>}
       </div>
