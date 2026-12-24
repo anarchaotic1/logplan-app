@@ -3,27 +3,27 @@
   "animations": [
     {
       "name": "Open Today: stars appear, lines draw",
-      "frames": 111,
+      "frames": 113,
       "medianMs": 16.7,
       "p95Ms": 16.7,
       "worstMs": 50,
       "over33ms": 1,
-      "avgFps": 57.9
+      "avgFps": 59
     },
     {
       "name": "One-tap completion: check draws, star flares, line draws, sparks",
-      "frames": 79,
+      "frames": 80,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 33.4,
-      "over33ms": 1,
-      "avgFps": 59.3
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60
     },
     {
       "name": "Swipe right to complete (spring, rubber band)",
-      "frames": 186,
+      "frames": 184,
       "medianMs": 16.7,
-      "p95Ms": 16.8,
+      "p95Ms": 16.7,
       "worstMs": 16.8,
       "over33ms": 0,
       "avgFps": 60
@@ -32,28 +32,28 @@
       "name": "Day change: slide with parallax",
       "frames": 70,
       "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 166.6,
+      "p95Ms": 16.7,
+      "worstMs": 133.3,
       "over33ms": 1,
-      "avgFps": 53.2
+      "avgFps": 54.6
     },
     {
       "name": "Sky to hour view (shared element)",
-      "frames": 74,
+      "frames": 73,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 49.9,
+      "worstMs": 50.1,
       "over33ms": 1,
       "avgFps": 58.4
     },
     {
       "name": "Open the block sheet",
-      "frames": 64,
+      "frames": 62,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 33.3,
+      "worstMs": 16.8,
       "over33ms": 0,
-      "avgFps": 59.1
+      "avgFps": 60
     },
     {
       "name": "Sleep arc: drag the wake handle",
@@ -66,66 +66,66 @@
     },
     {
       "name": "Now card: complete, next block slides in",
-      "frames": 75,
+      "frames": 74,
       "medianMs": 16.7,
       "p95Ms": 16.7,
-      "worstMs": 33.4,
+      "worstMs": 16.8,
       "over33ms": 0,
-      "avgFps": 59.2
+      "avgFps": 60
     },
     {
       "name": "Eclipse focus opens",
-      "frames": 184,
+      "frames": 186,
       "medianMs": 16.7,
       "p95Ms": 16.7,
-      "worstMs": 33.4,
-      "over33ms": 2,
-      "avgFps": 59.4
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60
     },
     {
       "name": "Tab change to Calendar: indicator morphs, cells cascade, rings draw",
-      "frames": 91,
+      "frames": 93,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 83.4,
+      "worstMs": 66.6,
       "over33ms": 1,
-      "avgFps": 55.7
+      "avgFps": 58.1
     },
     {
       "name": "Calendar: month change, cells cascade from the side",
-      "frames": 94,
+      "frames": 93,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 50,
-      "over33ms": 1,
-      "avgFps": 58.8
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60
     },
     {
       "name": "Calendar: pick a day, its card rises",
-      "frames": 152,
+      "frames": 150,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60
+    },
+    {
+      "name": "Calendar: the card grows into the day",
+      "frames": 217,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "worstMs": 33.3,
+      "over33ms": 0,
+      "avgFps": 57.8
+    },
+    {
+      "name": "Tab change to Meals: rings draw, rows rise, satellites orbit",
+      "frames": 97,
       "medianMs": 16.7,
       "p95Ms": 16.7,
       "worstMs": 33.3,
       "over33ms": 0,
-      "avgFps": 59.2
-    },
-    {
-      "name": "Calendar: the card grows into the day",
-      "frames": 68,
-      "medianMs": 16.7,
-      "p95Ms": 33.4,
-      "worstMs": 66.8,
-      "over33ms": 3,
-      "avgFps": 53
-    },
-    {
-      "name": "Tab change to Meals: rings draw, rows rise, satellites orbit",
-      "frames": 99,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 50,
-      "over33ms": 1,
-      "avgFps": 58.8
+      "avgFps": 59.4
     },
     {
       "name": "Meals header flips to the horizon, the sun travels",
@@ -138,36 +138,36 @@
     },
     {
       "name": "Meals header flips back, rings redraw",
-      "frames": 298,
+      "frames": 96,
       "medianMs": 16.7,
-      "p95Ms": 16.8,
+      "p95Ms": 16.7,
+      "worstMs": 16.8,
+      "over33ms": 0,
+      "avgFps": 60
+    },
+    {
+      "name": "Meal opens full screen",
+      "frames": 138,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "worstMs": 16.7,
+      "over33ms": 0,
+      "avgFps": 60
+    },
+    {
+      "name": "Meal photo: thumbnail grows to full screen",
+      "frames": 211,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
       "worstMs": 16.8,
       "over33ms": 0,
       "avgFps": 60.2
     },
     {
-      "name": "Meal opens full screen",
-      "frames": 282,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
-      "worstMs": 16.8,
-      "over33ms": 0,
-      "avgFps": 60.1
-    },
-    {
-      "name": "Meal photo: thumbnail grows to full screen",
-      "frames": 358,
+      "name": "Meal photo: drag down to dismiss",
+      "frames": 366,
       "medianMs": 16.7,
       "p95Ms": 16.7,
-      "worstMs": 16.8,
-      "over33ms": 0,
-      "avgFps": 60.1
-    },
-    {
-      "name": "Meal photo: drag down to dismiss",
-      "frames": 550,
-      "medianMs": 16.7,
-      "p95Ms": 16.8,
       "worstMs": 16.8,
       "over33ms": 0,
       "avgFps": 60.1
@@ -176,14 +176,14 @@
       "name": "Tab change to Habits: orbs, rows and dots appear",
       "frames": 91,
       "medianMs": 16.7,
-      "p95Ms": 16.8,
+      "p95Ms": 16.7,
       "worstMs": 33.4,
-      "over33ms": 1,
+      "over33ms": 0,
       "avgFps": 59.3
     },
     {
       "name": "Habit orb: liquid fills, ring bursts, number rolls",
-      "frames": 178,
+      "frames": 174,
       "medianMs": 16.7,
       "p95Ms": 16.8,
       "worstMs": 16.8,
@@ -195,9 +195,9 @@
       "frames": 244,
       "medianMs": 16.7,
       "p95Ms": 16.8,
-      "worstMs": 33.3,
+      "worstMs": 16.8,
       "over33ms": 0,
-      "avgFps": 58.7
+      "avgFps": 60.1
     },
     {
       "name": "Idle Today (three stars twinkle)",
