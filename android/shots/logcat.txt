@@ -1,0 +1,200 @@
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{4471dcc com.google.android.marvin.talkbackoverlay/10077} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{5240815 com.google.android.configupdater/10129} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{c072a com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{3ca091b com.android.internal.emulation.pixel_6_pro/10018} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1ae4ab8 com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{44a1091 com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{5bb6bf6 com.android.internal.emulation.pixel_3a/10053} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1f61bf7 com.android.internal.emulation.pixel_4a/10011} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{a595a64 com.android.internal.emulation.pixel_6a/10023} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{eee24cd com.android.internal.emulation.pixel_7a/10030} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e2a5182 com.google.android.overlay.googlewebview/10049} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{9668093 com.google.android.hotspot2.osulogin/10188} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{83b8d0 com.android.simappdialog/10112} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{b4540c9 com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ab003ce com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{d6e92ef com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{cb391fc com.android.camera2/10145} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{3d82085 com.android.systemui.auto_generated_rro_vendor__/10076} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{8cc8eda com.google.android.deskclock/10154} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{93b6f0b com.android.internal.systemui.navbar.twobutton/10020} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{7a5d1e8 com.google.android.as/10127} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{8ff4001 com.google.android.gm/10146} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{bf4bea6 com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{3aff0e7 com.android.systemui.emulation.pixel_3/10015} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{6fa2494 com.android.systemui.emulation.pixel_4/10037} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e1edb3d com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{81e1f32 com.android.systemui.emulation.pixel_6/10074} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{500b483 com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{89ef600 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ea2ee39 com.android.nfc.auto_generated_rro_product__/10025} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{90afc7e com.android.printspooler/10103} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{a1015df com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{8fd722c com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{6bb34f5 com.android.dreams.basic/10104} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{256628a com.google.android.networkstack.tethering.emulator/10022} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{18a30fb com.android.providers.settings.auto_generated_rro_product__/10002} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{fe58518 com.google.android.as.oss/10120} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{bd72b71 com.android.traceur.auto_generated_rro_product__/10005} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{4401d56 com.google.android.devicelockcontroller/10171} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{7cd8289 com.google.android.dialer/10128} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ec0e1d7 com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{39dac4 com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e20dad com.android.internal.emulation.pixel_5/10012} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{138b8e2 com.android.internal.emulation.pixel_6/10038} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e47c473 com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{65bdf30 com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{23ed7a9 com.google.android.captiveportallogin/10113} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{2d812e com.android.musicfx/10088} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{c0266ea com.google.android.apps.maps/10151} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{85034cf com.google.android.modulemetadata/10147} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{157be5c com.google.android.markup/10135} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{5844565 com.android.providers.settings.auto_generated_rro_vendor__/10080} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{794823a com.google.android.rkpdapp/10179} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{f3c828e com.google.android.contacts/10155} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{cc54eeb com.android.server.telecom.auto_generated_rro_product__/10032} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{2d06448 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{8f8d2e1 com.android.bips.auto_generated_rro_product__/10035} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{d388806 com.google.android.apps.customization.pixel/10143} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{527eec7 com.google.android.tag/10082} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1ab7cf4 com.google.android.overlay.permissioncontroller/10003} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ecebc1d com.google.android.partnersetup/10124} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{6c51e92 com.google.android.apps.wallpaper.nexus/10142} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{82ab063 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{b7d7460 com.google.android.nearby.halfsheet/10190} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1ffd19 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{71291de com.google.android.safetycenter.resources/10177} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{b0defbf com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{b5768c com.android.internal.systemui.navbar.transparent/10034} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{3aa51d5 com.google.android.connectivity.resources/10189} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{431edea com.android.providers.contacts.auto_generated_rro_product__/10019} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{cbbc8db com.google.android.feedback/10162} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{7896f78 com.google.android.printservice.recommendation/10108} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{44b3651 com.google.android.apps.photos/10144} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{69d7ade com.google.android.calendar/10141} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{238feb6 com.google.android.documentsui/10098} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{6a417b7 com.android.systemui.emulation.pixel_3a_xl/10021} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1a20b24 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{33be68d com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-24 10:28:26.080   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ece5042 com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{f587853 com.google.mainline.telemetry/10152} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{86b590 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{20d5e89 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{9752e8e com.android.wallpaper.livepicker/10090} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ae846af com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{4c99abc com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{645a45 com.google.mainline.adservices/10136} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{499a59a com.android.imsserviceentitlement/10117} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{4fc9ecb com.google.android.healthconnect.controller/10175} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{3f3a6a8 com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{97555c1 com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{b5c8166 com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{b45ca7 com.android.internal.emulation.pixel_fold/10006} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1308554 com.android.bookmarkprovider/10114} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{d408cfd com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{81f4df2 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{a401c43 com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{4baa2c0 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{18dfbf9 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{7d0573e com.android.systemui.emulation.pixel_7a/10017} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{63e399f com.google.android.settings.intelligence/10118} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{93968f9 com.google.android.projection.gearhead/10123} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e072aec com.google.android.uwb.resources/10191} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{503c03e com.android.cts.ctsshim/10181} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{6a95eb5 com.google.android.wifi.resources/10186} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{5f6a94a com.google.android.wifi.dialog/10187} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ad6d0bb com.google.android.apps.wallpaper/10159} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{cb209d8 com.google.android.odad/10122} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{bde3131 com.android.settings.auto_generated_rro_product__/10026} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{d7e1016 com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{45f0aaf com.google.android.apps.youtube.music/10156} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e97bd97 com.android.bluetoothmidiservice/10107} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{c29eb84 com.android.storagemanager.auto_generated_rro_product__/10024} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{fb3af6d com.google.android.cellbroadcastreceiver/10182} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{a4317a2 com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{9109c33 android.auto_generated_rro_product__/10069} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e1c3bf0 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{7e8d569 com.google.android.inputmethod.latin/10140} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{75f0bee android.auto_generated_rro_vendor__/10075} BLOCKED
+12-24 10:28:26.081   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{12ec88f com.google.android.apps.restore/10119} BLOCKED
+12-24 10:28:26.119  3463  3463 W om.hari.logplan: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-24 10:28:26.119  3463  3463 W om.hari.logplan: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-24 10:28:26.119  3463  3463 W om.hari.logplan: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-24 10:28:26.119  3463  3463 W om.hari.logplan: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-24 10:28:26.119  3463  3463 W om.hari.logplan: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-24 10:28:26.255  3463  3598 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.hari.logplan/app_webview/variations_seed_new"
+12-24 10:28:26.255  3463  3598 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.hari.logplan/app_webview/variations_seed"
+12-24 10:28:26.625   519  3605 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.backup.BackupManagerService$Lifecycle
+12-24 10:28:26.625   519  3605 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.backup.BackupManagerService$Lifecycle took to complete: 0ms
+12-24 10:28:26.810   519   551 I ActivityManager: Start proc 3626:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.hari.logplan/org.chromium.content.app.SandboxedProcessService0:0}
+12-24 10:28:27.177  3463  3463 D Capacitor: Starting BridgeActivity
+12-24 10:28:27.220  3463  3463 D Capacitor: Registering plugin instance: CapacitorCookies
+12-24 10:28:27.225  3463  3463 D Capacitor: Registering plugin instance: WebView
+12-24 10:28:27.229  3463  3463 D Capacitor: Registering plugin instance: CapacitorHttp
+12-24 10:28:27.231  3463  3463 D Capacitor: Registering plugin instance: SystemBars
+12-24 10:28:27.232  3463  3463 W SystemBars: You should omit `Keyboard.resizeOnFullScreen` in your `capacitor.config.json`. Other values can lead to unexpected behavior.
+12-24 10:28:27.233  3463  3463 D Capacitor: Registering plugin instance: BiometricAuthNative
+12-24 10:28:27.234  3463  3463 D Capacitor: Registering plugin instance: SecureStorage
+12-24 10:28:27.235  3463  3463 D Capacitor: Registering plugin instance: App
+12-24 10:28:27.245  3463  3463 D Capacitor: Registering plugin instance: Filesystem
+12-24 10:28:27.250  3463  3463 D Capacitor: Registering plugin instance: Haptics
+12-24 10:28:27.253  3463  3463 D Capacitor: Registering plugin instance: Keyboard
+12-24 10:28:27.255  3463  3463 D Capacitor: Registering plugin instance: LocalNotifications
+12-24 10:28:27.352  3463  3463 D Capacitor: Registering plugin instance: Share
+12-24 10:28:27.477  3463  3463 D Capacitor: Registering plugin instance: SocialLogin
+12-24 10:28:27.669  3463  3463 W Capacitor: Unable to read file at path public/plugins
+12-24 10:28:27.680  3463  3463 D Capacitor: Loading app at https://localhost
+12-24 10:28:27.754  3463  3463 D Capacitor: App started
+12-24 10:28:27.784  3463  3463 D Capacitor/AppPlugin: Firing change: true
+12-24 10:28:27.784  3463  3463 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-24 10:28:27.784  3463  3463 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-24 10:28:27.784  3463  3463 D Capacitor: App resumed
+12-24 10:28:27.897  3463  3617 D Capacitor: Handling local request: https://localhost/
+12-24 10:28:28.303   519   599 D CoreBackPreview: Window{ac2fe2c u0 com.hari.logplan/com.hari.logplan.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d038768, mPriority=0, mIsAnimationCallback=false}
+12-24 10:28:28.466  3463  3620 D Capacitor: Handling local request: https://localhost/assets/dist-C1qkMJPE.js
+12-24 10:28:28.502  3463  3618 D Capacitor: Handling local request: https://localhost/assets/index-BkQGGPgk.js
+12-24 10:28:28.504  3463  3771 D Capacitor: Handling local request: https://localhost/assets/preload-helper-DclECHGd.js
+12-24 10:28:28.517  3463  3801 D Capacitor: Handling local request: https://localhost/assets/index-CCoHxzr3.css
+12-24 10:28:28.771   519   540 W ziparchive: Unable to open '/data/app/~~IrbwvipZ8WOWpRZX_mBYCQ==/com.hari.logplan-VG_fm-jqTL5QAmAV3IL1CQ==/base.dm': No such file or directory
+12-24 10:28:28.859   519   540 I ActivityTaskManager: Displayed com.hari.logplan/.MainActivity for user 0: +6s110ms
+12-24 10:28:28.989   519  2226 I ImeTracker: com.hari.logplan:a022008: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-24 10:28:28.989   519  2226 I ImeTracker: com.hari.logplan:a022008: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 10:28:29.189  1577  1577 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.hari.logplan fieldId=0 fieldName=null extras=null}, false)
+12-24 10:28:29.524  3463  3801 W om.hari.logplan: Long monitor contention with owner ThreadPoolForeg (3620) at java.lang.Object libcore.content.type.MimeMap$MemoizingSupplier.get()(MimeMap.java:475) waiters=0 in java.lang.Object libcore.content.type.MimeMap$MemoizingSupplier.get() for 1.007s
+12-24 10:28:29.525  3463  3771 W om.hari.logplan: Long monitor contention with owner ThreadPoolForeg (3620) at java.lang.Object libcore.content.type.MimeMap$MemoizingSupplier.get()(MimeMap.java:475) waiters=1 in java.lang.Object libcore.content.type.MimeMap$MemoizingSupplier.get() for 1.005s
+12-24 10:28:29.525  3463  3618 W om.hari.logplan: Long monitor contention with owner ThreadPoolForeg (3620) at java.lang.Object libcore.content.type.MimeMap$MemoizingSupplier.get()(MimeMap.java:475) waiters=2 in java.lang.Object libcore.content.type.MimeMap$MemoizingSupplier.get() for 1.005s
+12-24 10:28:29.976   519  2231 W InputManager-JNI: Input channel object 'b81cd9b Splash Screen com.hari.logplan (client)' was disposed without first being removed with the input manager!
+12-24 10:28:29.987   519  2229 D CoreBackPreview: Window{b81cd9b u0 Splash Screen com.hari.logplan EXITING}: Setting back callback null
+12-24 10:28:30.718  3463  3618 D Capacitor: Handling local request: https://localhost/icon.svg
+12-24 10:28:31.132  3463  3463 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-24 10:28:31.171  3463  3463 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 83918422, pluginId: App, methodName: addListener
+12-24 10:28:31.172  3463  3463 V Capacitor: callback: 83918422, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-24 10:28:31.440  3463  3618 D Capacitor: Handling local request: https://localhost/assets/space-mono-latin-400-normal-Rg4St2Dn.woff2
+12-24 10:28:31.442  3463  3620 D Capacitor: Handling local request: https://localhost/assets/space-grotesk-latin-600-normal-DjKNqYRj.woff2
+12-24 10:28:31.459   519   893 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{d6c589a com.google.android.gm/10146} BLOCKED
+12-24 10:28:31.467  3463  3616 D Capacitor: Handling local request: https://localhost/assets/inter-latin-400-normal-C38fXH4l.woff2
+12-24 10:28:31.472  3463  3771 D Capacitor: Handling local request: https://localhost/assets/inter-latin-600-normal-LgqL8muc.woff2
+12-24 10:28:31.511  3463  3616 D Capacitor: Handling local request: https://localhost/assets/inter-latin-500-normal-Cerq10X2.woff2
+12-24 10:28:34.472   832   832 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.hari.logplan, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-24 10:28:34.584  3463  3463 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-24 10:28:34.589  3463  3463 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 83918423, pluginId: LocalNotifications, methodName: checkPermissions
+12-24 10:28:34.590  3463  3463 V Capacitor: callback: 83918423, pluginId: LocalNotifications, methodName: checkPermissions, methodData: {}
+12-24 10:28:34.807  3463  4176 D ProfileInstaller: Installing profile for com.hari.logplan
+12-24 10:28:35.031  3463  3487 I om.hari.logplan: Background concurrent copying GC freed 55543(3314KB) AllocSpace objects, 33(1488KB) LOS objects, 49% free, 3549KB/7098KB, paused 35us,14us total 426.681ms
+12-24 10:28:36.039   519   574 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{ca5e5e9 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-24 10:28:36.039   519   574 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{9e6126e com.android.camera2/10145} BLOCKED
+12-24 10:28:36.039   519   574 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{fa78d0f com.google.android.devicelockcontroller/10171} BLOCKED
+12-24 10:28:36.039   519   574 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{febd19c com.google.android.rkpdapp/10179} BLOCKED
+12-24 10:28:36.039   519   574 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1fa20fb com.google.android.projection.gearhead/10123} BLOCKED
+12-24 10:28:37.388  3463  3463 I Capacitor/Console: File:  - Line 334 - Msg: {"display":"prompt"}
+12-24 10:28:41.282   519  2403 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{e802c48 com.google.android.settings.intelligence/10118} BLOCKED
+12-24 10:28:41.289   519   893 I AppsFilter: interaction: PackageSetting{9086442 com.hari.logplan/10192} -> PackageSetting{1c0fae1 com.google.android.settings.intelligence/10118} BLOCKED
+12-24 10:28:42.850   519  4374 E ActivityManager:   31% 3463/com.hari.logplan: 2.7% user + 28% kernel / faults: 3291 minor 60 major
+12-24 10:28:44.095   519   599 I ActivityManager: Killing 3463:com.hari.logplan/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-24 10:28:44.253   519  2230 I ImeTracker: com.hari.logplan:5f19f3c0: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-24 10:28:44.253   519  2230 I ImeTracker: com.hari.logplan:5f19f3c0: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 10:28:44.254   519  2230 I WindowManager: WIN DEATH: Window{ac2fe2c u0 com.hari.logplan/com.hari.logplan.MainActivity}
+12-24 10:28:44.254   519  2230 W InputManager-JNI: Input channel object 'ac2fe2c com.hari.logplan/com.hari.logplan.MainActivity (client)' was disposed without first being removed with the input manager!
+12-24 10:28:44.281   519  1765 W ActivityManager: Exception when unbinding service com.hari.logplan/org.chromium.content.app.SandboxedProcessService0:0
+12-24 10:28:44.287   519  1765 W ActivityTaskManager: Force removing ActivityRecord{75b1297 u0 com.hari.logplan/.MainActivity t8}: app died, no saved state
+12-24 10:28:44.288   831   864 V WindowManagerShell: Transition requested: android.os.BinderProxy@3b8fff3 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.hari.logplan/.MainActivity } baseActivity=ComponentInfo{com.hari.logplan/com.hari.logplan.MainActivity} topActivity=ComponentInfo{com.hari.logplan/com.hari.logplan.MainActivity} origActivity=null realActivity=ComponentInfo{com.hari.logplan/com.hari.logplan.MainActivity} numActivities=1 lastActiveTime=55922 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@cb334b0} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{27b3f29 com.hari.logplan.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
