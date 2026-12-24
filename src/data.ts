@@ -69,6 +69,8 @@ export const CARRY_DAYS = 7;
 const RC = /(?:^|:)rc:([^:]+):\d{4}-\d\d-\d\d/;
 const ruleIdOf = (id: string) => RC.exec(id)?.[1];
 const rootOf = (id: string): string => (id.startsWith('co:') ? rootOf(id.slice(3, -11)) : id);
+/** The live rule an item repeats by: the one that made it, or the one made from it. A copy whose own rule was stopped can start a new one. */
+const ruleOf = (id: string, live: Recurring[]) => { const named = ruleIdOf(id), root = rootOf(id); return live.find((r) => r.id === named) ?? live.find((r) => !!r.src && rootOf(r.src) === root); };
 const falls = (r: Recurring, date: ISODate) => !r.deleted && r.days.includes(dow(date)) && date >= r.from;
 
 /** Unfinished to-dos of the last seven days, each once, unless the user already handled the prompt today.
@@ -81,12 +83,12 @@ async function unfinishedBefore(today: ISODate): Promise<Todo[]> {
   const from = addDays(today, -CARRY_DAYS);
   const skip = new Set(await kvGet<string[]>('carrySkip', []));
   const live = await byType<Recurring>('recurring');
-  const rules = new Map(live.map((r) => [r.id, r])), made = new Map(live.map((r) => [r.src, r.id]));
+  const rules = new Map(live.map((r) => [r.id, r]));
   // Tombstones are read as well: a copy the user deleted must not bring its original back. A copy taken back with Undo does not count.
   const all = ((await db.rec.where('[type+date]').between(['todo', from], ['todo', '\uffff']).toArray()) as Todo[]).filter((t) => !t.undone);
   const groups = new Map<string, { rule?: string; items: Todo[] }>();
   for (const t of all) {
-    const root = rootOf(t.id), rule = ruleIdOf(t.id) ?? made.get(root), key = rule ?? root;
+    const root = rootOf(t.id), rule = ruleOf(t.id, live)?.id ?? ruleIdOf(t.id), key = rule ?? root;
     if (rule && t.date > today && t.id === `rc:${rule}:${t.date}`) continue; // a copy made in advance says nothing about the past
     const g = groups.get(key) || { rule, items: [] };
     g.items.push(t); groups.set(key, g);
@@ -97,6 +99,7 @@ async function unfinishedBefore(today: ISODate): Promise<Todo[]> {
     if (last.deleted || last.done || last.date >= today || !last.text.trim() || skip.has(last.id)) continue;
     const r = rule ? rules.get(rule) : undefined;
     if (rule ? r && falls(r, today) : items.some((t) => t.done)) continue;
+    if (live.some((q) => q.kind === 'todo' && falls(q, today) && q.title.trim() === last.text.trim())) continue; // today has the same one from a repeat
     out.push(last);
   }
   return out.sort((a, b) => (a.date === b.date ? (a.id < b.id ? -1 : 1) : a.date < b.date ? -1 : 1));
@@ -149,19 +152,25 @@ export async function ensureRecurring(date: ISODate) {
     for (const r of rules) if (!(await db.rec.get(`rc:${r.id}:${date}`))) await put(instanceOf(r, date));
   });
 }
+/** Copies that repeating items will have between two days but that are not stored yet, because their day was not opened. Nothing is written. */
+export async function comingCopies(from: ISODate, to: ISODate): Promise<(Block | Todo)[]> {
+  const out: (Block | Todo)[] = [];
+  for (const r of await byType<Recurring>('recurring')) for (let d = r.from > from ? r.from : from; d <= to; d = addDays(d, 1)) if (falls(r, d)) out.push(instanceOf(r, d));
+  const stored = await db.rec.bulkGet(out.map((x) => x.id));
+  return out.filter((_, i) => !stored[i]);
+}
 /** The rule an item repeats by: it is one of the rule's copies, or the item the rule was made from. */
 export async function ruleFor(item: Block | Todo): Promise<Recurring | undefined> {
-  const id = ruleIdOf(item.id), rules = (await byType<Recurring>('recurring')).filter((r) => r.kind === item.type);
-  if (id) return rules.find((r) => r.id === id);
+  const rules = (await byType<Recurring>('recurring')).filter((r) => r.kind === item.type), known = ruleOf(item.id, rules);
+  if (known || ruleIdOf(item.id)) return known;
   // Rules made before `src` was stored are recognised by what they were made from.
-  return rules.find((r) => r.src === rootOf(item.id))
-    ?? rules.find((r) => !r.src && r.from === addDays(item.date, 1) && r.title === (item.type === 'block' ? item.title : item.text) && (r.start ?? null) === ((item.type === 'block' ? item.start : item.time) ?? null));
+  return rules.find((r) => !r.src && r.from === addDays(item.date, 1) && r.title === (item.type === 'block' ? item.title : item.text) && (r.start ?? null) === ((item.type === 'block' ? item.start : item.time) ?? null));
 }
 /** Makes an item repeat from the next day, with its reminder and its cue or "when". Returns the rule it already has, if any. */
 export async function makeRepeat(item: Block | Todo, days: number[]): Promise<Recurring> {
   const has = await ruleFor(item);
   if (has) return has;
-  const base = { id: uid('rc'), type: 'recurring' as const, days, from: addDays(item.date, 1), src: item.id };
+  const base = { id: uid('rc'), type: 'recurring' as const, days, from: addDays(item.date, 1), src: rootOf(item.id) };
   return put<Recurring>(item.type === 'block'
     ? { ...base, kind: 'block', title: item.title, start: item.start, dur: item.dur, cat: item.cat, cue: item.cue, remindLead: item.remindLead ?? null }
     : { ...base, kind: 'todo', title: item.text, start: item.time ?? undefined, remindAt: item.remindAt ?? null, when: item.when });
@@ -177,23 +186,28 @@ export async function stopRepeating(rule: Recurring, today: ISODate): Promise<{ 
 }
 
 /** Moves a block or to-do to another day. A repeating one takes the place of that day's own copy, so it never shows up twice;
- *  if that copy is already finished or edited, it stays and only the moved one goes. Returns the id the item now has. */
+ *  if that copy is already finished or edited, it stays, and the moved one comes beside it when it holds anything of its own.
+ *  Returns the id the item now has. */
 export async function moveItem(id: string, to: ISODate): Promise<{ id: string; undo: Undo }> {
   const done = await db.transaction('rw', db.rec, async () => {
     const cur = (await db.rec.get(id)) as Block | Todo | undefined;
     if (!cur || cur.deleted || cur.date === to) return { id, undo: async () => {} };
     const rules = await byType<Recurring>('recurring');
-    const rid = ruleIdOf(id) ?? rules.find((r) => r.src === rootOf(id))?.id;
+    const rid = ruleOf(id, rules)?.id ?? ruleIdOf(id);
     const rule = rules.find((r) => r.id === rid);
     const slot = rid ? `rc:${rid}:${to}` : '';
     if (rid && slot !== id) {
       const there = (await db.rec.get(slot)) as Block | Todo | undefined;
-      const live = !!there && !there.deleted;
-      if (live || (!there && rule && falls(rule, to))) {
-        const keep = live && !(rule && untouched(there, rule));
-        if (!keep) await put({ ...cur, id: slot, date: to });
+      const live = !!there && !there.deleted, keep = live && !(rule && untouched(there, rule));
+      // Where that copy lives on another day by now, or both hold something, the item simply changes its date.
+      const free = live ? there.date === to && (!keep || (!!rule && untouched(cur, rule))) : !there && !!rule && falls(rule, to);
+      if (free) {
+        if (keep) { await remove(id); return { id: slot, undo: restore([cur]) }; }
+        await put({ ...cur, id: slot, date: to });
         await remove(id);
-        return { id: slot, undo: restore([cur, ...(live ? [there] : rule ? [instanceOf(rule, to)] : [])]) };
+        const back = live ? there : instanceOf(rule!, to);
+        // What was changed since the move goes back with it.
+        return { id: slot, undo: () => db.transaction('rw', db.rec, async () => { const now = (await db.rec.get(slot)) as Block | Todo | undefined; await restore([now && !now.deleted ? { ...now, id, date: cur.date } : cur, back])(); }) };
       }
     }
     await patch<Block | Todo>(id, { date: to });
@@ -254,6 +268,7 @@ export const applyTemplate = (t: Template, date: ISODate) => addPlanned(date, t.
 export const copyDay = async (from: ISODate, to: ISODate) => addPlanned(to, from === to ? [] : await planOf(from));
 export async function saveDayAsTemplate(name: string, date: ISODate) {
   const blocks = await planOf(date);
+  if (!blocks.length) return 0;
   await put<Template>({ id: uid('tp'), type: 'template', name, blocks: blocks.map((b) => ({ start: b.start, dur: b.dur, title: b.title, cat: b.cat, cue: b.cue, ...(b.remindLead != null ? { remindLead: b.remindLead } : {}) })) });
   return blocks.length;
 }

@@ -133,7 +133,7 @@ function BlockForm({ b, fresh }: { b: Block; fresh?: boolean }) {
   // A block left without a title and a log goes when the sheet closes: silently if it was new, with Undo if it had a name before.
   useEffect(() => () => {
     const was = opened.current;
-    void writes.then(() => dropIfEmpty(was.id)).then((x) => { if (x && (was.title.trim() || was.log.trim())) sayUndo('Empty block removed.', async () => { await put<Block>(was); }); });
+    void writes.then(() => dropIfEmpty(was.id)).then((x) => { if (x && (was.title.trim() || was.log.trim() || x.cue?.trim())) sayUndo('Empty block removed.', async () => { await put<Block>({ ...x, title: x.title.trim() ? x.title : was.title, log: x.log.trim() ? x.log : was.log }); }); });
   }, []);
   const running = focus?.blockId === b.id, named = !!(title.value.trim() || log.value.trim());
   const saved = async () => { title.flush(); cue.flush(); log.flush(); mins.flush(); await writes; };

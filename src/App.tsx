@@ -7,11 +7,11 @@ import { ENTER, FADE, LEAVE, initPress } from './motion';
 import { loadBlocks, primeTabs } from './queries';
 import { adherence } from './lib/day';
 import { planNotifications } from './lib/notif';
-import { applyNotifications, onBack, onKeyboard, onNotificationTap, onResume, unlock } from './lib/native';
+import { applyNotifications, onBack, onKeyboard, onNotificationTap, onPause, onResume, unlock } from './lib/native';
 import { checkUpdate } from './update';
 import { referencedPhotos } from './lib/sync';
 import { useLive, useMedia, useNow, useReduce } from './hooks';
-import { getFocus } from './data';
+import { comingCopies, getFocus } from './data';
 import { goToday, innerBack, TABS, useApp, type Tab } from './store';
 import { Check, Icon } from './ui/common';
 import { DayView, dateLabel } from './ui/Day';
@@ -161,18 +161,17 @@ export function App() {
   useEffect(initPress, []);
   // The other tabs are read ahead once the first one is up, so opening them does not wait for the database.
   useEffect(() => { if (ready) primeTabs(today, useApp.getState().date); }, [ready, today]);
+  const askLock = useRef<() => Promise<void>>(async () => {});
   // App lock: on start and whenever the app returns from the background.
   useEffect(() => {
     if (!ready || !lock) return;
     // The fingerprint prompt, the camera and the file picker are screens of their own, so coming back from them is a "resume" too.
-    // Only half a minute away counts as having left.
+    // Only half a minute away counts as having left. Pause and resume are the app's own events: a system dialog over it does not hide the page.
     let asking = false, left = 0;
-    const ask = async () => { if (asking) return; asking = true; setLocked(true); if (await unlock()) setLocked(false); asking = false; left = Date.now(); };
-    const hide = () => { if (document.hidden && !asking) left = Date.now(); };
+    const ask = askLock.current = async () => { if (asking) return; asking = true; setLocked(true); if (await unlock()) setLocked(false); asking = false; left = Date.now(); };
     void ask();
-    document.addEventListener('visibilitychange', hide);
-    const off = onResume(() => { if (Date.now() - left > 30000) void ask(); });
-    return () => { off(); document.removeEventListener('visibilitychange', hide); };
+    const offs = [onPause(() => { if (!asking) left = Date.now(); }), onResume(() => { if (Date.now() - left > 30000) void ask(); })];
+    return () => offs.forEach((off) => off());
   }, [ready, lock]);
   // The app often stays open overnight: whoever was looking at today still is after midnight.
   const lastToday = useRef(today);
@@ -194,7 +193,8 @@ export function App() {
       const doneToday: Record<string, number> = {};
       (await byTypeDate<HabitLog>('habitLog', today)).forEach((l) => (doneToday[l.habitId] = l.value));
       const f = await getFocus(), fb = f ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
-      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: await byTypeDate<Block>('block', today, horizon), todos: await byTypeDate<Todo>('todo', today, horizon) })).catch(() => {});
+      const coming = await comingCopies(today, horizon); // repeating items ring too on days that were not opened yet
+      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: [...(await byTypeDate<Block>('block', today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
     };
     const soon = () => { clearTimeout(t); t = setTimeout(() => void run(), 1500); };
     soon();
@@ -267,7 +267,7 @@ export function App() {
       <LoopPause />
       {locked && <div className="lock" role="dialog" aria-modal="true" aria-label="Log/Plan is locked">
         <span className="accent"><Icon name="lock" size={40} /></span><h1>Locked</h1>
-        <button type="button" className="btn primary" onClick={async () => { if (await unlock()) setLocked(false); }}>Unlock</button>
+        <button type="button" className="btn primary" onClick={() => void askLock.current()}>Unlock</button>
       </div>}
       {fine && wide && <Cursor />}
     </MotionConfig>
