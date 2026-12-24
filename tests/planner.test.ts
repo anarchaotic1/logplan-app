@@ -1,7 +1,7 @@
 /** The rules behind the day: carry-over, repeats, moving and copying, the focus timer, times around midnight, and Undo for each. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { byType, byTypeDate, db, kvGet, onDirty, patch, put, remove, useDbForTests } from '../src/lib/db';
-import { addBlock, addTodo, applyTemplate, carryCandidates, carryOver, copyDay, dismissCarry, dropIfEmpty, ensureRecurring, focusMinutes, getFocus, makeRepeat, moveItem, moveUnfinished, removeRec, ruleFor, saveDayAsTemplate, setBlockDone, shiftBlock, startFocus, stopFocus, stopRepeating, toggleHabit } from '../src/data';
+import { addBlock, addTodo, applyTemplate, carryCandidates, carryOver, comingCopies, copyDay, dismissCarry, dropIfEmpty, ensureRecurring, focusMinutes, getFocus, makeRepeat, moveItem, moveUnfinished, removeRec, ruleFor, saveDayAsTemplate, setBlockDone, shiftBlock, startFocus, stopFocus, stopRepeating, toggleHabit } from '../src/data';
 import { addDays, dayMin, momentOf, snap15 } from '../src/lib/dates';
 import { blockClock, nextSlot, nowBlock, slotAfter } from '../src/lib/day';
 import { notifTarget, planNotifications, reminderTime } from '../src/lib/notif';
@@ -157,6 +157,37 @@ describe('repeating items', () => {
     expect((await ruleFor(b))!.id).toBe('rcold');
     expect(await byType('recurring')).toHaveLength(2);
   });
+  it('a carried to-do, and a copy of a stopped repeat, can repeat once and only once', async () => {
+    const old = await addTodo(day(-1), 'Tablets');
+    await carryOver(T, [old]);
+    const co = await get<Todo>(`co:${old.id}:${T}`);
+    const r = await makeRepeat(co, ALL);
+    expect((await ruleFor(co))!.id).toBe(r.id);
+    expect((await makeRepeat(co, ALL)).id).toBe(r.id);
+    await ensureRecurring(day(1));
+    expect(await todos(day(1))).toEqual(['Tablets']);
+    expect(await carryCandidates(day(1))).toEqual([]); // the rule already made that day's copy
+    await stopRepeating(r, day(1));
+    const copy = await get<Todo>(`rc:${r.id}:${day(1)}`);
+    expect(await ruleFor(copy)).toBeUndefined();
+    const again = await makeRepeat(copy, ALL);
+    expect(again.id).not.toBe(r.id);
+    expect((await makeRepeat(copy, ALL)).id).toBe(again.id);
+    await ensureRecurring(day(2));
+    expect(await todos(day(2))).toEqual(['Tablets']);
+    expect(await carryCandidates(day(2))).toEqual([]);
+  });
+  it('reminders know the copies of days that were not opened, without storing them', async () => {
+    const r = await rule({ remindAt: 480, from: day(1) });
+    await ensureRecurring(day(2));
+    await remove(`rc:${r.id}:${day(3)}`); await ensureRecurring(day(3)); await remove(`rc:${r.id}:${day(3)}`); // deleted by the user: stays silent
+    expect((await comingCopies(T, day(4))).map((x) => [x.id, (x as Todo).remindAt])).toEqual([[`rc:${r.id}:${day(1)}`, 480], [`rc:${r.id}:${day(4)}`, 480]]);
+    expect(await todos(day(1))).toEqual([]);
+  });
+  it('a day without blocks is not saved as a template', async () => {
+    expect(await saveDayAsTemplate('Nothing', T)).toBe(0);
+    expect(await byType('template')).toHaveLength(0);
+  });
   it('stopping clears untouched future copies only, and Undo brings everything back', async () => {
     const r = await rule();
     for (const d of [0, 1, 2, 3, 4]) await ensureRecurring(day(d));
@@ -200,6 +231,28 @@ describe('moving to another day', () => {
     const mon = await moveItem(`rc:${r.id}:${day(1)}`, day(2));
     expect(mon.id).toBe(`rc:${r.id}:${day(1)}`);
     expect(await todos(day(2))).toEqual(['Water plants']);
+  });
+  it('notes are never lost: next to a finished copy the moved item stays, and so it does when that copy lives elsewhere', async () => {
+    const r = await rule();
+    await ensureRecurring(T); await ensureRecurring(day(1)); await ensureRecurring(day(3));
+    await patch<Todo>(`rc:${r.id}:${T}`, { text: 'Water plants, roses twice' });
+    await patch<Todo>(`rc:${r.id}:${day(1)}`, { done: true });
+    const m = await moveItem(`rc:${r.id}:${T}`, day(1));
+    expect(await todos(day(1))).toEqual(['Water plants', 'Water plants, roses twice']);
+    await m.undo();
+    expect([await todos(T), await todos(day(1))]).toEqual([['Water plants, roses twice'], ['Water plants']]);
+    await patch<Todo>(`rc:${r.id}:${day(3)}`, { date: day(5) });
+    await moveItem(`rc:${r.id}:${T}`, day(3));
+    expect(await todos(day(3))).toEqual(['Water plants, roses twice']);
+  });
+  it('Undo of a move keeps what was written since', async () => {
+    const r = await rule();
+    await ensureRecurring(T);
+    const m = await moveItem(`rc:${r.id}:${T}`, day(1));
+    await patch<Todo>(m.id, { when: 'after lunch' });
+    await m.undo();
+    expect((await get<Todo>(`rc:${r.id}:${T}`))).toMatchObject({ date: T, when: 'after lunch' });
+    expect((await get<Todo>(m.id)).when).toBeUndefined();
   });
   it('the item a repeat was made from is not doubled either, and a focus timer follows', async () => {
     const b = await addBlock(T, 540, 60, { title: 'Study' });

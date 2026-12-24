@@ -6,7 +6,7 @@ import type { ISODate } from '../lib/dates';
 import { haptic } from '../lib/native';
 import { celebrate } from '../fx';
 import { useApp } from '../store';
-import { applyTemplate, carryOver, copyDay, dismissCarry, moveUnfinished, removeRec, setBlockDone, stopFocus, stopRepeating, toggleHabit, type Undo } from '../data';
+import { applyTemplate, carryOver, copyDay, dismissCarry, ensureRecurring, moveUnfinished, removeRec, setBlockDone, stopFocus, stopRepeating, toggleHabit, type Undo } from '../data';
 import { tapValue } from '../lib/habits';
 
 /** Shows a short message with Undo. The undo may still be on its way: the message does not wait for the write. */
@@ -85,6 +85,7 @@ export async function openFromNotification(t: NotifTarget) {
   if (t.kind === 'topup') return;
   useApp.setState({ viewer: null, mealOpen: null, sheet: null });
   if (t.kind === 'habit') { useApp.setState({ focusHidden: true }); s.setTab('habits'); return; }
+  if (t.id && t.date && !(await db.rec.get(t.id))) await ensureRecurring(t.date); // a repeating item's day may not have been opened yet
   const r = t.id ? ((await db.rec.get(t.id)) as Block | Todo | undefined) : undefined;
   s.setTab('today');
   if (!r || r.deleted) { if (t.date) s.setDate(t.date); s.say('That item is no longer there.'); return; }
