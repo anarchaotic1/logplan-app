@@ -98,7 +98,18 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .swipe-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:14px;color:var(--accent);background:linear-gradient(90deg,var(--a22),transparent 70%);pointer-events:none}
 .swipe-fg{position:relative;display:flex;align-items:center;gap:4px;min-height:56px;touch-action:pan-y}
 .do-title{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 0;overflow-wrap:anywhere}
-.do-time{font-family:var(--f-mono);font-size:.8125rem;color:var(--accent);flex:none;min-width:3.1em}
+.do-time{font-family:var(--f-mono);font-size:.8125rem;color:var(--accent);flex:none;min-width:3.1em;margin-right:14px}
+.do-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.blocks .swipe-fg{min-height:68px}
+.blocks .do-title{gap:4px;padding:8px 0}
+/* Very narrow or very large text: the time goes above the name instead of squeezing it. */
+@container blocks (max-width:19rem){
+  .blocks .swipe-fg{display:grid;grid-template-columns:48px minmax(0,1fr)}
+  .blocks .check{grid-row:1/3}
+  .blocks .do-time{margin:10px 0 0}
+  .blocks .do-title{padding:0 0 8px;min-height:48px}
+}
+.blocks .sep{container:blocks/inline-size}
 
 /* bottom nav */
 .nav{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 14px);min-height:68px;z-index:20;max-width:520px;margin:0 auto;border-radius:var(--r-xl);border:1px solid var(--line);background:var(--bar);display:flex;align-items:stretch;justify-content:space-around;padding:6px;transition:transform .3s var(--ease)}
@@ -145,10 +156,12 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .tl-now::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff}
 
 /* sleep arc */
-.sleep-arc{width:100%;max-width:340px;display:block;margin:0 auto;touch-action:none;overflow:visible}
+.sleep-arc{width:100%;max-width:340px;display:block;margin:0 auto;touch-action:pan-y;overflow:visible}
 .sleep-fill{transition:stroke-dasharray .45s var(--ease),stroke-dashoffset .45s var(--ease)}
 .sleep-arc.drag .sleep-fill{transition:none}
-.handle{cursor:grab;outline:none}
+.handle{cursor:grab;outline:none;touch-action:none}
+.sleep-times{display:flex;justify-content:space-around;text-align:center}
+.sleep-times b{display:block;font-family:var(--f-mono);font-weight:400;font-size:1.125rem}
 .handle:focus-visible .knob{stroke:#fff;stroke-width:3}
 
 /* calendar */

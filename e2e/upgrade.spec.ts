@@ -31,7 +31,7 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   const m = main(page);
   // Walk through the app the way a first launch after the update would.
   await m.getByRole('button', { name: 'Previous day' }).click();
-  await expect(m.getByRole('textbox', { name: 'Morning intention' })).toHaveValue('One calm block');
+  await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('One calm block');
   await expect(m.getByRole('checkbox', { name: 'Completed: RTL review' })).toBeVisible();
   await expect(m.getByRole('region', { name: 'Sleep' })).toContainText('7h 25m');
   for (const t of ['Calendar', 'Meals', 'Habits', 'Today']) { await tab(page, t); await page.waitForTimeout(400); }
@@ -40,10 +40,14 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   await page.keyboard.press('Escape');
   expect(await readAll(page)).toEqual(sorted(V2_RECORDS));
 
-  // Editing the morning intention keeps the rest of that journal page (free text, mood, tags, photos).
+  // Editing the journal line keeps the rest of that journal page (free text, mood, tags, photos).
   // (The app is still on 13 November: changing tabs keeps the day being looked at.)
-  await expect(m.getByRole('textbox', { name: 'Morning intention' })).toHaveValue('One calm block');
-  await m.getByRole('textbox', { name: 'Morning intention' }).fill('One calm block, then gym');
+  await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('One calm block');
+  await m.getByRole('textbox', { name: 'Journal' }).fill('One calm block, then gym');
+  await page.waitForTimeout(900);
+  await tab(page, 'Calendar');
+  await m.getByRole('button', { name: /^Friday 13 November\./ }).click();
+  await m.getByRole('button', { name: 'Open this day' }).click();
   await m.getByRole('checkbox', { name: /^Gym ?, done/ }).click(); // un-tick: the stored habit log changes, nothing else
   await page.waitForTimeout(900);
   const after = await readAll(page);

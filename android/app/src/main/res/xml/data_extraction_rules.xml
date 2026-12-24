@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer. Google's backup allows 25 MB per app and skips the app entirely above that, which the whole
+     database with photos would reach. So it gets only the small records file the app writes for it.
+     A cable or Wi-Fi move to a new phone has no such limit and keeps the default: everything. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="backup/" />
+    </cloud-backup>
+</data-extraction-rules>

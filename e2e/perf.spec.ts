@@ -59,6 +59,7 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   await m.getByRole('button', { name: 'Back to the day overview' }).click(); await page.waitForTimeout(900);
   out.push(await measure(page, 'Open the block sheet', async () => { await m.getByRole('button', { name: /Edit block Gym/ }).first().click(); }, 1000));
   await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+  await m.getByRole('button', { name: 'Unlock sleep' }).click();
   out.push(await measure(page, 'Sleep arc: drag the wake handle', async () => {
     const h = m.getByRole('slider', { name: 'Wake time' }); await h.scrollIntoViewIfNeeded();
     const r = (await h.boundingBox())!; const x = r.x + r.width / 2, y = r.y + r.height / 2;

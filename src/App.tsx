@@ -4,7 +4,6 @@ import { addDays, fmtMin } from './lib/dates';
 import { byType, byTypeDate, db, kvGet, kvSet, onDirty } from './lib/db';
 import type { Block, Habit, HabitLog, Todo } from './lib/model';
 import { adherence } from './lib/day';
-import { isDone } from './lib/habits';
 import { planNotifications } from './lib/notif';
 import { applyNotifications, onBack, onResume, unlock } from './lib/native';
 import { referencedPhotos } from './lib/sync';
@@ -20,7 +19,7 @@ import { Sheets } from './ui/Sheets';
 import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
 import { FocusOverlay } from './ui/Focus';
-import { tickHabit, toggleBlock, toggleTodo } from './ui/act';
+import { toggleBlock, toggleTodo } from './ui/act';
 
 const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
 
@@ -42,8 +41,6 @@ function Glance() {
   const setTab = useApp((s) => s.setTab), setDate = useApp((s) => s.setDate);
   const blocks = useLive(async () => (await byTypeDate<Block>('block', today)).sort((a, b) => a.start - b.start), [today], []);
   const todos = useLive(() => byTypeDate<Todo>('todo', today), [today], []);
-  const habits = useLive(async () => (await byType<Habit>('habit')).filter((h) => !h.archived).sort((a, b) => a.order - b.order), [], []);
-  const logs = useLive(() => byTypeDate<HabitLog>('habitLog', today), [today], []);
   const adh = adherence(blocks);
   const next = blocks.filter((b) => !b.done && b.title.trim() && b.start + b.dur > min).slice(0, 4);
   const open = todos.filter((t) => !t.done).slice(0, 6);
@@ -55,11 +52,9 @@ function Glance() {
         <span className="col" style={{ gap: 0 }}><span className="big-num" style={{ fontSize: '1.625rem' }}>{adh ? `${adh.done}/${adh.n}` : '0'}</span><span className="label">blocks done · {fmtMin(min)}</span></span>
       </button>
       <h2 className="label" style={{ fontWeight: 400 }}>Up next</h2>
-      <div className="card tight sep">{next.length ? next.map((b) => <div key={b.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={b.done} label={`Complete: ${b.title}`} onToggle={(el) => toggleBlock(b, el)} /><span className="do-time">{fmtMin(b.start)}</span><span className="grow small">{b.title}</span></div>) : <p className="empty">Nothing planned next.</p>}</div>
+      <div className="card tight sep">{next.length ? next.map((b) => <div key={b.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={b.done} label={`Complete: ${b.title}`} onToggle={(el) => toggleBlock(b, el)} /><span className="do-time">{fmtMin(b.start)}</span><span className="grow small" style={{ overflowWrap: 'anywhere' }}>{b.title}</span></div>) : <p className="empty">Nothing planned next.</p>}</div>
       <h2 className="label" style={{ fontWeight: 400 }}>To-dos · {todos.filter((t) => t.done).length}/{todos.length}</h2>
       <div className="card tight sep">{open.map((t) => <div key={t.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={t.done} label={`Complete: ${t.text}`} onToggle={(el) => toggleTodo(t, el)} /><span className="grow small">{t.text}</span></div>)}{open.length === 0 && <p className="empty">All clear.</p>}</div>
-      <h2 className="label" style={{ fontWeight: 400 }}>Habits today</h2>
-      <div className="card tight sep">{habits.map((h) => { const cur = logs.find((l) => l.habitId === h.id)?.value; return <div key={h.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={isDone(h, cur)} label={`${isDone(h, cur) ? 'Completed' : 'Complete'}: ${h.name}`} onToggle={(el) => tickHabit(h, today, cur, el)} /><span className="grow small">{h.name}</span></div>; })}{habits.length === 0 && <p className="empty">No habits yet.</p>}</div>
       <p className="small muted" style={{ marginTop: 'auto', lineHeight: 2 }}><kbd>N</kbd> capture · <kbd>1</kbd>–<kbd>4</kbd> sections · <kbd>T</kbd> today · <kbd>←</kbd><kbd>→</kbd> day · <kbd>/</kbd> search · <kbd>X</kbd> complete the focused row</p>
     </aside>
   );
