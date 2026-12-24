@@ -8,11 +8,13 @@ export function searchRecs(recs: Rec[], query: string, limit = 60): Hit[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const match = (s: string) => { const t = s.toLowerCase(); return words.every((w) => t.includes(w)); };
+  /** The text to show for a match, or null. The cue (or a to-do's "when") is searched too, and shown only when it is what matched. */
+  const shown = (text: string, extra?: string) => (match(text) ? text : extra && match(`${text} ${extra}`) ? [text, extra].filter(Boolean).join(' · ') : null);
   const hits: Hit[] = [];
   for (const r of recs) {
     if (r.deleted || !r.date) continue;
-    if (r.type === 'block') { const b = r as Block; const text = [b.title, b.log].filter(Boolean).join(' — '); if (match(text)) hits.push({ id: b.id, date: b.date, kind: 'block', text, time: b.start, done: b.done }); }
-    else if (r.type === 'todo') { const t = r as Todo; if (match(t.text)) hits.push({ id: t.id, date: t.date, kind: 'todo', text: t.text, time: t.time ?? undefined, done: t.done }); }
+    if (r.type === 'block') { const b = r as Block; const text = shown([b.title, b.log].filter(Boolean).join(' — '), b.cue); if (text) hits.push({ id: b.id, date: b.date, kind: 'block', text, time: b.start, done: b.done }); }
+    else if (r.type === 'todo') { const t = r as Todo; const text = shown(t.text, t.when); if (text) hits.push({ id: t.id, date: t.date, kind: 'todo', text, time: t.time ?? undefined, done: t.done }); }
     else if (r.type === 'meal') { const m = r as Meal; if (match(`${m.name} ${m.tag}`)) hits.push({ id: m.id, date: m.date, kind: 'meal', text: m.name, time: m.time }); }
     else if (r.type === 'journal') { const j = r as Journal; if (j.intention && match(j.intention)) hits.push({ id: j.id, date: j.date, kind: 'intention', text: j.intention }); }
   }
