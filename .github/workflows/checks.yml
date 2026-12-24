@@ -64,5 +64,6 @@ jobs:
           adb shell input keyevent 82
           adb shell dumpsys package com.google.android.webview | grep versionName | head -1
       - run: node checks/android.mjs
+        timeout-minutes: 9
       - if: always()
         run: mkdir -p /tmp/shots; adb logcat -d | grep -iE "logplan|Capacitor|BackupManager" | tail -200 > /tmp/shots/logcat.txt; bash checks/publish.sh next-android /tmp/shots
