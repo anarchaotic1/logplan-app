@@ -67,6 +67,11 @@ export function onBack(handler: () => boolean) {
   const h = CapApp.addListener('backButton', () => { if (!handler()) void CapApp.minimizeApp(); });
   return () => { void h.then((x) => x.remove()); };
 }
+export function onPause(fn: () => void) {
+  if (!isNative) return () => {};
+  const h = CapApp.addListener('pause', fn);
+  return () => { void h.then((x) => x.remove()); };
+}
 export function onResume(fn: () => void) {
   if (!isNative) return () => {};
   const h = CapApp.addListener('resume', fn);
