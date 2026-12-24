@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { App as CapApp } from '@capacitor/app';
+import { Keyboard } from '@capacitor/keyboard';
 import { BiometricAuth } from '@aparajita/capacitor-biometric-auth';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import { notifTarget, type NotifTarget, type PlannedNotif } from './notif';
@@ -77,4 +78,10 @@ export function onResume(fn: () => void) {
   if (!isNative) return () => {};
   const h = CapApp.addListener('resume', fn);
   return () => { void h.then((x) => x.remove()); };
+}
+/** Tells when the on-screen keyboard opens and closes. Null outside the Android app. */
+export function onKeyboard(fn: (up: boolean) => void): (() => void) | null {
+  if (!isNative) return null;
+  const hs = [Keyboard.addListener('keyboardWillShow', () => fn(true)), Keyboard.addListener('keyboardWillHide', () => fn(false))];
+  return () => { hs.forEach((h) => void h.then((x) => x.remove())); };
 }

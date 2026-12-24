@@ -44,6 +44,11 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await noDialog(page);
   await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
   await expect(m.getByRole('img', { name: /^5 of 9 blocks done/ })).toBeVisible();
+  // Running late: a quarter of an hour later with one tap, and back with Undo.
+  await now.getByRole('button', { name: `Start 15 minutes later: ${nowName}` }).click();
+  await expect(now).toContainText('15:15');
+  await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
+  await expect(now).toContainText('15:00');
   // Eclipse focus: a real timer over the block. Escape hides it (the bar stays), and focus goes back to the button.
   await now.getByRole('button', { name: /^Start a focus timer for / }).click();
   const ecl = page.getByRole('dialog', { name: /^Focus on / });
@@ -194,8 +199,14 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await settle(page);
   await shot(page, '09-search');
   await m.getByRole('region', { name: 'Search results' }).getByRole('button').nth(6).click();
+  // A result opens its day and the item itself; going back returns to the search.
+  await expect(page.getByRole('dialog', { name: 'Block' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await noDialog(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/ (November|October)$/);
   await m.getByRole('button', { name: 'Back to the month' }).click();
+  await expect(m.getByRole('searchbox')).toHaveValue('rtl review');
+  await m.getByRole('button', { name: 'Clear search' }).click();
   // Month navigation.
   await m.getByRole('button', { name: 'Previous month' }).click();
   await expect(page.getByRole('heading', { name: 'October 2026' })).toBeVisible();
@@ -245,6 +256,13 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   });
   expect(stored).toMatchObject({ n: 1, w: 1280, h: 960, tw: 320 });
   expect(stored.bytes).toBeLessThan(400000);
+  // Name, time and type can be corrected afterwards.
+  await meal.getByLabel('Meal', { exact: true }).fill('Paneer wrap, large');
+  await meal.getByLabel('Meal', { exact: true }).blur();
+  await expect(page.getByRole('dialog', { name: /^Paneer wrap, large, / })).toBeVisible();
+  await page.getByLabel('Meal', { exact: true }).fill('Paneer wrap');
+  await page.getByLabel('Meal', { exact: true }).blur();
+  await expect(meal.getByRole('img', { name: 'Photo of Paneer wrap' })).toBeVisible();
   await settle(page);
   await shot(page, '11b-meal-open');
   await thumb.click();
@@ -368,7 +386,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await set.getByLabel('Latitude').fill('52.52'); await set.getByLabel('Longitude').fill('13.4');
   await expect(m.locator('.sky')).toContainText(/Sunset 20:[34]\d/); // Berlin in November (16:15 there), shown in the device's time zone
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.3.0');
+  await expect(set).toContainText('Log/Plan 2.4.0');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);
@@ -401,4 +419,34 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   expect(v1.keys).toBe(17);
   expect(v1.tokenInBackup).toBe(false);
   expect(errors).toEqual([]);
+});
+
+test('an empty day starts from the day before, Today always means today, and the day turns at midnight', async ({ page }) => {
+  await start(page);
+  const m = main(page);
+  await m.getByRole('button', { name: 'Next day' }).click();
+  await m.getByRole('button', { name: 'Next day' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Monday 16 November');
+  const from = m.getByRole('group', { name: 'Start this day from' });
+  await expect(from.getByRole('button', { name: 'Copy the day before' })).toBeVisible();
+  await settle(page);
+  await shot(page, '17-empty-day');
+  await from.getByRole('button', { name: 'Copy the day before' }).click();
+  await expect(m.getByRole('checkbox', { name: 'Complete: Morning run' })).toBeVisible();
+  await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
+  await expect(m.getByRole('checkbox', { name: 'Complete: Morning run' })).toHaveCount(0);
+  // From any other day, one tap on Today is today.
+  await tab(page, 'Today');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  // The app stays open past midnight.
+  await page.clock.setFixedTime(new Date('2026-11-15T07:30:00+05:30'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning');
+  await expect(m).toContainText('SUN 15 NOV');
+  await expect(m.getByRole('button', { name: 'Back to today' })).toHaveCount(0);
+  // Evening: what is left moves to tomorrow together.
+  await page.clock.setFixedTime(new Date('2026-11-15T21:30:00+05:30'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await m.getByRole('button', { name: /^Move all \d+ unfinished to tomorrow$/ }).click();
+  await expect(page.locator('.toast-zone')).toContainText('moved to tomorrow');
 });

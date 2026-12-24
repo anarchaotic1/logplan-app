@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import { db } from '../lib/db';
 import type { Block } from '../lib/model';
-import { getFocus, stopFocus } from '../data';
+import { getFocus } from '../data';
+import { endFocus } from './act';
 import { haptic } from '../lib/native';
 import { useLive, useReduce } from '../hooks';
 import { FADE } from '../motion';
@@ -53,7 +54,7 @@ function Eclipse({ startedAt, len, title }: { startedAt: number; len: number; ti
     // It fades out while the page under it can already be used; focus goes back at once.
     return () => { document.removeEventListener('keydown', key); focusSoon(() => document.querySelector<HTMLElement>('[data-focus-btn]') ?? prev); };
   }, [present]);
-  const end = (done: boolean) => { haptic(done ? 'success' : 'light'); void stopFocus(done); useApp.getState().say(done ? `Done: ${title}` : 'Focus ended.'); };
+  const end = (done: boolean) => endFocus(done, title);
   return (
     <motion.div ref={ref} className={`eclipse${total ? ' total' : ''}`} inert={!present} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={FADE} role="dialog" aria-modal="true" aria-label={`Focus on ${title}`}>
       <span className="label">Eclipse focus · {Math.round(len / 60000)} min</span>

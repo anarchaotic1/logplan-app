@@ -32,6 +32,17 @@ export function reducedNow(): boolean {
   const m = useApp.getState().settings.motion;
   return m === 'reduce' || (m === 'system' && typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
+/** What the Android back button (and a second tap on Today) closes first inside a page, like the hour view. */
+let inner: (() => void) | null = null;
+export const setInnerBack = (f: (() => void) | null) => { inner = f; };
+export const innerBack = () => { if (!inner) return false; inner(); return true; };
+/** Opens Today on today's date; when it is already there, goes back to its top. */
+export function goToday(today: ISODate) {
+  const s = useApp.getState();
+  if (s.tab === 'today' && s.date === today) { if (!innerBack()) document.getElementById('main')?.scrollTo({ top: 0, behavior: reducedNow() ? 'auto' : 'smooth' }); return; }
+  if (s.tab === 'today') innerBack();
+  useApp.setState({ tab: 'today', date: today });
+}
 const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;

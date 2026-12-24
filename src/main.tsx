@@ -50,4 +50,12 @@ async function boot() {
   void navigator.storage?.persist?.();
 }
 createRoot(document.getElementById('root')!).render(<App />);
-void boot();
+boot().catch((e) => {
+  // The phone's storage could not be opened (full, or busy after an update). Nothing is lost; say so instead of showing an empty sky.
+  console.error('start', e);
+  const box = document.createElement('div'); box.className = 'lock'; box.setAttribute('role', 'alert');
+  const h = document.createElement('h1'); h.textContent = 'Log/Plan could not open its data';
+  const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Your data has not been changed. Free some space on the phone if it is full, then try again.';
+  const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = 'Try again'; b.onclick = () => location.reload();
+  box.append(h, p, b); document.body.append(box);
+});

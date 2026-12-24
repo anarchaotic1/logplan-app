@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { addDays, DOW, mondayOf, weekDays } from '../lib/dates';
 import type { Habit } from '../lib/model';
-import { bestStreak, forgivingStreak, isDone, isDue, MILESTONES, rate, type LogMap } from '../lib/habits';
+import { bestStreak, forgivingStreak, isDone, isDue, MILESTONES, rate, tapValue, type LogMap } from '../lib/habits';
 import { useEvent, useLiveAt, useNow } from '../hooks';
 import { loadHabitInfo, loadHabits } from '../queries';
 import { nth, useFirstVisit } from '../motion';
@@ -21,19 +21,13 @@ export function Habits() {
   const [pulse, setPulse] = useState<Record<string, number>>({});
   const data = useLiveAt('habits', today, loadHabits(today)).value;
   const habits = data?.habits ?? [], first = useFirstVisit('habits', !!data);
-  const { open, say, announce } = useApp.getState();
+  const { open, say } = useApp.getState();
   const doneToday = habits.filter((h) => isDone(h, data?.logs[h.id]?.[today])).length;
   /** Tick today from the orb. A streak that reaches 7, 21, 50 or 100 gets one small flourish, once. */
   const tick = useEvent((h: Habit, el: Element | null) => {
     const L = data?.logs[h.id] ?? NONE, cur = L[today], was = isDone(h, cur);
-    if (h.target.kind === 'count') {
-      const full = h.target.count || 1, next = was ? 0 : (cur || 0) + 1;
-      haptic(next >= full ? 'success' : 'light');
-      void setHabitLog(h, today, next);
-      announce(`${h.name}: ${next} of ${full}`);
-      if (next < full) return;
-    } else tickHabit(h, today, cur, el);
-    if (was) return;
+    tickHabit(h, today, cur, el);
+    if (was || !isDone(h, tapValue(h, cur))) return;
     setPulse((p) => ({ ...p, [h.id]: (p[h.id] || 0) + 1 }));
     const n = forgivingStreak(h, { ...L, [today]: h.target.kind === 'count' ? h.target.count || 1 : 1 }, today);
     if (MILESTONES.includes(n)) void eggSeen(`streak:${h.id}:${n}`).then((seen) => { if (!seen) { haptic('medium'); say(`${n} ${unitOf(h)}s of ${h.name}.`); } });

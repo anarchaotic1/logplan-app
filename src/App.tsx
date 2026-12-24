@@ -7,11 +7,12 @@ import { ENTER, FADE, LEAVE, initPress } from './motion';
 import { loadBlocks, primeTabs } from './queries';
 import { adherence } from './lib/day';
 import { planNotifications } from './lib/notif';
-import { applyNotifications, onBack, onResume, unlock } from './lib/native';
+import { applyNotifications, onBack, onKeyboard, onNotificationTap, onResume, unlock } from './lib/native';
+import { checkUpdate } from './update';
 import { referencedPhotos } from './lib/sync';
 import { useLive, useMedia, useNow, useReduce } from './hooks';
 import { getFocus } from './data';
-import { TABS, useApp, type Tab } from './store';
+import { goToday, innerBack, TABS, useApp, type Tab } from './store';
 import { Check, Icon } from './ui/common';
 import { DayView, dateLabel } from './ui/Day';
 import { Calendar } from './ui/Calendar';
@@ -21,7 +22,7 @@ import { Sheets } from './ui/Sheets';
 import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
 import { FocusOverlay } from './ui/Focus';
-import { toggleBlock, toggleTodo } from './ui/act';
+import { openFromNotification, toggleBlock, toggleTodo } from './ui/act';
 
 const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
 
@@ -40,7 +41,6 @@ function Cursor() {
 /** Laptop only: today at a glance, with the same one-tap checks as the main pane. */
 function Glance() {
   const { today, min } = useNow();
-  const setTab = useApp((s) => s.setTab), setDate = useApp((s) => s.setDate);
   const blocks = useLive(() => loadBlocks(today), [today], null, 'glance-blocks');
   const todos = useLive(() => byTypeDate<Todo>('todo', today), [today], null, 'glance-todos');
   if (!blocks || !todos) return <aside className="glance" aria-label="Today at a glance" />;
@@ -50,7 +50,7 @@ function Glance() {
   return (
     <aside className="glance" aria-label="Today at a glance">
       <span className="label">{dateLabel(today)}</span>
-      <button type="button" className="card row" style={{ width: '100%' }} onClick={() => { setDate(today); setTab('today'); }}>
+      <button type="button" className="card row" style={{ width: '100%' }} onClick={() => goToday(today)}>
         <MiniRing value={adh?.value ?? 0} size={44} />
         <span className="col" style={{ gap: 0 }}><span className="big-num" style={{ fontSize: '1.625rem' }}>{adh ? `${adh.done}/${adh.n}` : '0'}</span><span className="label">blocks done · {fmtMin(min)}</span></span>
       </button>
@@ -65,10 +65,10 @@ function Glance() {
 
 /** Leaf components for everything that changes often, so a toast, a spoken line or a sheet never redraws the page under it. */
 function ToastZone() {
-  const toast = useApp((s) => s.toast), reduce = useReduce();
+  const toast = useApp((s) => s.toast), up = useApp((s) => !!s.sheet), reduce = useReduce();
   // Always in the page, so screen readers announce what appears inside.
   return (
-    <div className="toast-zone" role="status" aria-live="polite">
+    <div className={`toast-zone${up ? ' up' : ''}`} role="status" aria-live="polite">
       <AnimatePresence>
         {toast && <motion.div key={toast.id} className="toast" initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }} animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, ...(reduce ? {} : { y: 4 }), transition: reduce ? FADE : LEAVE }} transition={reduce ? FADE : { ...ENTER, opacity: FADE }}>
@@ -86,7 +86,7 @@ function Fab() {
 }
 /** The section buttons with one highlight that slides between them. Positions are measured when sizes change, never on a tap. */
 function Tabs({ side }: { side?: boolean }) {
-  const tab = useApp((s) => s.tab), i = TABS.indexOf(tab);
+  const tab = useApp((s) => s.tab), i = TABS.indexOf(tab), { today } = useNow();
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number; w: number; h: number }[] | null>(null);
   useLayoutEffect(() => {
@@ -102,7 +102,7 @@ function Tabs({ side }: { side?: boolean }) {
     <div className="tabs" ref={ref}>
       {p && <span className="pill" aria-hidden="true" style={{ width: p.w, height: p.h, transform: `translate(${p.x}px,${p.y}px)` }} />}
       {TABS.map((t, k) => (
-        <button type="button" key={t} className={`tab${tab === t ? ' on' : ''}`} aria-current={tab === t ? 'page' : undefined} onClick={() => useApp.getState().setTab(t)}>
+        <button type="button" key={t} className={`tab${tab === t ? ' on' : ''}`} aria-current={tab === t ? 'page' : undefined} onClick={() => (t === 'today' ? goToday(today) : useApp.getState().setTab(t))}>
           <Icon name={t} size={22} />{LABEL[t]}{side && <kbd>{k + 1}</kbd>}
         </button>
       ))}
@@ -151,7 +151,7 @@ const GlancePane = memo(Glance);
 const eclipseUp = () => !!document.querySelector('.eclipse:not([inert])');
 
 export function App() {
-  const ready = useApp((s) => s.ready), lock = useApp((s) => s.settings.lock), largeText = useApp((s) => s.settings.largeText);
+  const ready = useApp((s) => s.ready), lock = useApp((s) => s.settings.lock), largeText = useApp((s) => s.settings.largeText), startHour = useApp((s) => s.settings.startHour);
   const { today } = useNow();
   const reduce = useReduce();
   const wide = useMedia('(min-width: 860px)'), fine = useMedia('(pointer: fine)');
@@ -164,10 +164,26 @@ export function App() {
   // App lock: on start and whenever the app returns from the background.
   useEffect(() => {
     if (!ready || !lock) return;
-    const ask = async () => { setLocked(true); if (await unlock()) setLocked(false); };
+    // The fingerprint prompt, the camera and the file picker are screens of their own, so coming back from them is a "resume" too.
+    // Only half a minute away counts as having left.
+    let asking = false, left = 0;
+    const ask = async () => { if (asking) return; asking = true; setLocked(true); if (await unlock()) setLocked(false); asking = false; left = Date.now(); };
+    const hide = () => { if (document.hidden && !asking) left = Date.now(); };
     void ask();
-    return onResume(() => void ask());
+    document.addEventListener('visibilitychange', hide);
+    const off = onResume(() => { if (Date.now() - left > 30000) void ask(); });
+    return () => { off(); document.removeEventListener('visibilitychange', hide); };
   }, [ready, lock]);
+  // The app often stays open overnight: whoever was looking at today still is after midnight.
+  const lastToday = useRef(today);
+  useEffect(() => {
+    const was = lastToday.current; lastToday.current = today;
+    if (was === today) return;
+    useApp.setState((s) => ({ ...(s.date === was ? { date: today } : {}), ...(s.calMonth === `${was.slice(0, 7)}-01` && !s.calDay ? { calMonth: `${today.slice(0, 7)}-01` } : {}) }));
+  }, [today]);
+  // A tapped reminder opens its day and item.
+  useEffect(() => { if (ready) return onNotificationTap((t) => void openFromNotification(t)); }, [ready]);
+  useEffect(() => onResume(() => void checkUpdate()), []);
   // Keep scheduled notifications in step with the data (debounced; looks ahead only).
   useEffect(() => {
     if (!ready) return;
@@ -177,13 +193,14 @@ export function App() {
       const habits = await byType<Habit>('habit');
       const doneToday: Record<string, number> = {};
       (await byTypeDate<HabitLog>('habitLog', today)).forEach((l) => (doneToday[l.habitId] = l.value));
-      await applyNotifications(planNotifications({ now, today, habits, doneToday, blocks: await byTypeDate<Block>('block', today, horizon), todos: await byTypeDate<Todo>('todo', today, horizon) })).catch(() => {});
+      const f = await getFocus(), fb = f ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
+      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: await byTypeDate<Block>('block', today, horizon), todos: await byTypeDate<Todo>('todo', today, horizon) })).catch(() => {});
     };
     const soon = () => { clearTimeout(t); t = setTimeout(() => void run(), 1500); };
     soon();
     const off = onDirty(soon);
     return () => { clearTimeout(t); off(); };
-  }, [ready, today]);
+  }, [ready, today, startHour]);
   // Photos removed by the user in an earlier session: drop the bytes now (sync, when connected, also clears the remote copy).
   useEffect(() => {
     if (!ready) return;
@@ -202,14 +219,17 @@ export function App() {
     if (eclipseUp()) { useApp.setState({ focusHidden: true }); return true; }
     if (s.mealOpen) { useApp.setState({ mealOpen: null }); return true; }
     if (s.sheet) { s.close(); return true; }
+    if (innerBack()) return true;
     if (s.tab === 'calendar' && s.calDay) { s.setCalDay(null); return true; }
-    if (s.tab !== 'today') { s.setTab('today'); return true; }
+    if (s.tab !== 'today' || s.date !== today) { goToday(today); return true; }
     return false;
-  }), []);
+  }), [today]);
   // Hide the bottom bar while the on-screen keyboard is open.
   useEffect(() => {
-    const vv = window.visualViewport; if (!vv) return;
-    const h = () => document.body.classList.toggle('kb', window.innerHeight - vv.height > 140);
+    const set = (up: boolean) => document.body.classList.toggle('kb', up);
+    const native = onKeyboard(set); // in the Android app the window itself shrinks, so the sizes below never differ
+    const vv = window.visualViewport; if (native || !vv) return native || undefined;
+    const h = () => set(window.innerHeight - vv.height > 140);
     vv.addEventListener('resize', h); return () => vv.removeEventListener('resize', h);
   }, []);
   // Keyboard shortcuts (laptop). Never while typing.
@@ -222,8 +242,8 @@ export function App() {
       const k = e.key.toLowerCase();
       const stepDay = (n: number) => { if (s.tab === 'calendar' && s.calDay) s.setCalDay(addDays(s.calDay, n)); else if (s.tab !== 'calendar') s.setDate(addDays(s.date, n)); };
       if (k === 'n') { e.preventDefault(); s.open('capture'); }
-      else if (k >= '1' && k <= '4') s.setTab(TABS[+k - 1]);
-      else if (k === 't') { s.setDate(today); s.setTab('today'); }
+      else if (k === '1' || k === 't') goToday(today);
+      else if (k >= '2' && k <= '4') s.setTab(TABS[+k - 1]);
       else if (k === '/') { e.preventDefault(); s.setCalDay(null); s.setTab('calendar'); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus()); }
       else if (k === 'arrowleft') stepDay(-1);
       else if (k === 'arrowright') stepDay(1);
@@ -236,11 +256,13 @@ export function App() {
     <MotionConfig reducedMotion={reduce ? 'always' : 'never'}>
       <SkyBackground />
       <Shell locked={locked} wide={wide} />
-      <Sheets />
-      <MealView />
-      <FocusOverlay />
-      <PhotoViewer />
-      <ToastZone />
+      <div style={{ display: 'contents' }} inert={locked || undefined}>
+        <Sheets />
+        <MealView />
+        <FocusOverlay />
+        <PhotoViewer />
+        <ToastZone />
+      </div>
       <LiveText />
       <LoopPause />
       {locked && <div className="lock" role="dialog" aria-modal="true" aria-label="Log/Plan is locked">

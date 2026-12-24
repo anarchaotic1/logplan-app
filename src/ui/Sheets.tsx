@@ -25,7 +25,7 @@ const track = (p: Promise<unknown>) => { writes = Promise.all([writes, p]).catch
 /** A text field that owns what is typed, so a save never moves the cursor. It saves after a pause (`ms`; 0 = at once, null = no pause),
  *  on blur, on Enter, when the app goes to the background and when the sheet closes. Text that is not `ok` is never saved, and on blur
  *  the field goes back to what is stored. `save` may return the text to show instead. */
-function useDraft(stored: string, save: (v: string) => string | void, ms: number | null = 400, ok: (v: string) => boolean = () => true) {
+export function useDraft(stored: string, save: (v: string) => string | void, ms: number | null = 400, ok: (v: string) => boolean = () => true) {
   const [value, setValue] = useState(stored);
   const st = useRef({ v: stored, dirty: false, typing: false, stored, save, ok, t: undefined as ReturnType<typeof setTimeout> | undefined }).current;
   st.save = save; st.stored = stored; st.ok = ok;

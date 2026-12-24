@@ -1,3 +1,4 @@
+import { useDraft } from './Sheets';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTransform } from 'motion/react';
 import { addDays, fmtMin, nowMin, parseHM, snap15 } from '../lib/dates';
@@ -162,7 +163,8 @@ export function Meals() {
   const theTag = tag ?? tagFor(time);
   const add = async (n: string, t = theTag) => {
     if (!n.trim()) return; haptic('success');
-    await addMeal(date, time, n.trim(), t, groups.some(Boolean) ? { groups } : {});
+    const made = await addMeal(date, time, n.trim(), t, groups.some(Boolean) ? { groups } : {});
+    useApp.getState().say(`${n.trim()} added.`, { label: 'Add photo', run: () => { plateAt(document.querySelector(`[data-meal="${made.id}"] .plate`)); useApp.setState({ mealOpen: made.id }); } });
     setName(''); setTag(null); setGroups([false, false, false, false]); setAdding(false); announce(`${n.trim()} added to ${t}`);
   };
   const isNew = name.trim() && !cat.some((c) => c.name.toLowerCase() === name.trim().toLowerCase());
@@ -245,6 +247,19 @@ export function MealView() {
 /** The middle of the tapped plate, on the screen: the meal grows from there and goes back there. */
 let plate = '20% 45%';
 const plateAt = (el: Element | null) => { const r = el?.getBoundingClientRect(); if (r) plate = `${Math.round(r.left + r.width / 2 - Math.max(0, (innerWidth - 560) / 2))}px ${Math.round(r.top + r.height / 2)}px`; };
+/** Name, time and type, changed in place. An emptied name goes back to what it was. */
+function MealBasics({ meal }: { meal: Meal }) {
+  const name = useDraft(meal.name, (v) => void patch<Meal>(meal.id, { name: v.trim() }), 500, (v) => !!v.trim());
+  const time = useDraft(fmtMin(meal.time), (v) => void patch<Meal>(meal.id, { time: parseHM(v) }), null, (v) => !!v);
+  return <>
+    <h2 className="sr">{meal.name}</h2>
+    <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+      <label className="field" style={{ flex: '1 1 9rem', minWidth: 0 }}><span>Meal</span><input className="input" style={{ fontFamily: 'var(--f-head)', fontSize: '1.125rem' }} {...name.input} /></label>
+      <label className="field" style={{ width: 'min(8.75rem, 100%)', flex: 'none' }}><span>Time</span><input className="input" type="time" {...time.input} /></label>
+    </div>
+    <div className="chips" role="group" aria-label="Meal type">{TAGS.map((t) => <button type="button" key={t} className={`chip${meal.tag === t ? ' on' : ''}`} aria-pressed={meal.tag === t} onClick={() => { haptic(); void patch<Meal>(meal.id, { tag: t }); }}>{t}</button>)}</div>
+  </>;
+}
 function MealBody({ id }: { id: string }) {
   const got = useLive(async () => { const m = (await db.rec.get(id)) as Meal | undefined; return m && !m.deleted ? m : null; }, [id], undefined as Meal | null | undefined, 'meal');
   const kept = useRef(got); if (got) kept.current = got; // a deleted meal is still drawn while it leaves
@@ -285,8 +300,7 @@ function MealBody({ id }: { id: string }) {
         <button type="button" className="icon-btn" aria-label={`Delete ${meal.name}`} onClick={() => { close(); void removeWithUndo(meal, 'Meal'); }}><Icon name="trash" /></button>
       </div>
       <div className="meal-panel">
-        <span className="label">{meal.tag} {fmtMin(meal.time)}</span>
-        <h2 style={{ fontSize: '1.625rem' }}>{meal.name}</h2>
+        <MealBasics meal={meal} />
         <GroupChips value={g} onChange={(v) => void patch<Meal>(meal.id, { groups: v })} />
         <div className="field"><span>Macros in grams (optional)</span>
           {MACROS.map((k) => (
