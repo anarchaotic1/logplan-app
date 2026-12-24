@@ -122,8 +122,9 @@ of its motion, so "quick to answer, short, quiet, can be interrupted" is a readi
 With reduced motion turned on, movement becomes a short fade.
 
 `docs/perf-4x-throttle.json` has frame timings from desktop Chrome with the CPU slowed 4x. They show
-what the animations cost to compute, not how a phone draws them. Slowest single frame, 2.2 to 2.4:
-opening Calendar 233 to 33 ms, changing day 183 to 67 ms, completing a block 133 to 17 ms.
+what the animations cost to compute, not how a phone draws them, and one run differs from the next. Median slowest frame on the same
+kind of test machine, four runs of 2.3 (which moves like 2.2) against six of 2.4: opening Calendar 83 to 58 ms, opening Meals 50 to
+17 ms, opening the hour view 50 to 17 ms, completing a block 25 to 17 ms, changing day 150 to 92 ms. Changing day is still the heaviest.
 
 ### Accessibility
 
