@@ -92,17 +92,17 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
     await noDialog(page);
   }
 
-  // Morning intention saves as you type and survives leaving the day.
-  await m.getByRole('textbox', { name: 'Morning intention' }).fill('Ship the review calmly');
+  // The journal line saves as you type and survives leaving the day.
+  await m.getByRole('textbox', { name: 'Journal' }).fill('Ship the review calmly');
   await page.waitForTimeout(800);
   // Past days: one step with the arrow (or a swipe on the date).
   await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday 13 November');
-  await expect(m.getByRole('textbox', { name: 'Morning intention' })).toHaveValue('');
+  await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('');
   await settle(page);
   await shot(page, '03-yesterday');
   await m.getByRole('button', { name: 'Back to today' }).click();
-  await expect(m.getByRole('textbox', { name: 'Morning intention' })).toHaveValue('Ship the review calmly');
+  await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('Ship the review calmly');
 
   // Sleep: log, then adjust with the typed field and with the keyboard slider.
   await m.getByRole('button', { name: 'Log sleep' }).click();
@@ -116,10 +116,28 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(sleep.getByLabel('Woke up')).toHaveValue('06:50');
   await expect(page.locator('.sr[role=status]')).toContainText('Sleep saved: 7h 20m');
   await sleep.scrollIntoViewIfNeeded(); await settle(page);
-  await shot(page, '04-sleep-and-habits');
-  // Habit for today from the Today page.
-  await m.getByRole('checkbox', { name: /^Gym ?, not done/ }).click();
-  await expect(m.getByRole('checkbox', { name: /^Gym ?, done/ })).toBeVisible();
+  await shot(page, '04-sleep-unlocked');
+  // Done locks the night: no handles, no fields, no Clear, and dragging or typing on it changes nothing.
+  await sleep.getByRole('button', { name: 'Done, lock sleep' }).click();
+  await expect(sleep.getByRole('slider')).toHaveCount(0);
+  await expect(sleep.locator('input')).toHaveCount(0);
+  await expect(sleep.getByRole('button', { name: 'Clear' })).toHaveCount(0);
+  const knob = (await sleep.locator('.knob').last().boundingBox())!;
+  await page.mouse.move(knob.x + 8, knob.y + 8); await page.mouse.down(); await page.mouse.move(knob.x - 60, knob.y - 40, { steps: 6 }); await page.mouse.up();
+  await expect(sleep).toContainText('7h 20m');
+  await settle(page);
+  await shot(page, '04b-sleep-locked');
+  // One tap unlocks it; leaving the day locks it again.
+  await sleep.getByRole('button', { name: 'Unlock sleep' }).click();
+  await expect(sleep.getByRole('slider', { name: 'Wake time' })).toBeVisible();
+  await m.getByRole('button', { name: 'Previous day' }).click();
+  await m.getByRole('button', { name: 'Back to today' }).click();
+  await expect(sleep.getByRole('button', { name: 'Unlock sleep' })).toBeVisible();
+  await expect(sleep.getByRole('slider')).toHaveCount(0);
+  // Meals and habits have their own tabs; Today does not repeat them.
+  await expect(m.getByRole('region', { name: 'Habits' })).toHaveCount(0);
+  await expect(m.getByRole('button', { name: /^Meals/ })).toHaveCount(0);
+  if (!isPhone()) await expect(page.getByRole('complementary', { name: 'Today at a glance' })).not.toContainText('Habits');
 
   // Hour view: every block has its own check there too.
   await m.evaluate((el) => el.scrollTo({ top: 0 }));
@@ -160,6 +178,9 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday 13 November');
   await settle(page);
   await shot(page, '08-calendar-day');
+  // A day opened from the Calendar still has its habits and meals, so older days can be corrected.
+  await expect(m.getByRole('checkbox', { name: /^Gym ?, (not )?done/ })).toBeVisible();
+  await expect(m.getByRole('button', { name: /^Meals/ })).toBeVisible();
   const past = m.getByRole('region', { name: 'To-dos' });
   await past.getByRole('checkbox', { name: 'Complete: Email professor' }).click();
   await expect(past.getByRole('checkbox', { name: 'Completed: Email professor' })).toBeVisible();
@@ -269,6 +290,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   // ---- Habits ----
   await tab(page, 'Habits');
   const orb = m.getByRole('group', { name: 'Habits today' });
+  await orb.getByRole('checkbox', { name: 'Complete today: Gym' }).click();
   await expect(orb.getByRole('checkbox', { name: 'Completed today: Gym' })).toBeVisible();
   await settle(page, 1200);
   await shot(page, '13-habits');
@@ -333,7 +355,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await set.getByLabel('Latitude').fill('52.52'); await set.getByLabel('Longitude').fill('13.4');
   await expect(m.locator('.sky')).toContainText(/Sunset 20:[34]\d/); // Berlin in November (16:15 there), shown in the device's time zone
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.2.0');
+  await expect(set).toContainText('Log/Plan 2.3.0');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);

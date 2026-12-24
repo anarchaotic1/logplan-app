@@ -14,11 +14,18 @@ const W = 300, H = 158, CX = 150, CY = 146, R = 118, LEN = Math.PI * R;
 const pt = (p: number) => { const a = Math.PI * (1 - p); return { x: CX + R * Math.cos(a), y: CY - R * Math.sin(a) }; };
 const GAP = 30 / (18 * 60); // bedtime and wake time stay at least 30 minutes apart on the arc
 
-/** Sleep for the night that ended on `date`: an arc from evening (moon) to midday (sun) with two draggable handles.
- *  The two time fields below it do the same job without dragging, and each handle is also a keyboard slider. */
+/** Sleep for the night that ended on `date`: an arc from evening (moon) to midday (sun).
+ *  A saved night is locked: nothing on the card changes it until the lock is tapped. Unlocked, it has two draggable handles that are
+ *  also keyboard sliders, two time fields that do the same job, and Clear. It locks again with Done, when the day or tab is left,
+ *  and when the app goes to the background. */
 export function SleepCard({ date, isToday }: { date: ISODate; isToday: boolean }) {
   const rec = useLive(async () => { const r = (await db.rec.get(`sleep:${date}`)) as Sleep | undefined; return r && !r.deleted ? r : null; }, [date], null);
   const announce = useApp((s) => s.announce);
+  const [unlocked, setUnlocked] = useState(false);
+  useEffect(() => {
+    const relock = () => { if (document.hidden) { setDrag(null); setUnlocked(false); } };
+    document.addEventListener('visibilitychange', relock); return () => document.removeEventListener('visibilitychange', relock);
+  }, []);
   const [drag, setDrag] = useState<{ which: 'bed' | 'wake'; bed: number; wake: number } | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const bed = drag ? drag.bed : rec?.bed ?? 23 * 60, wake = drag ? drag.wake : rec?.wake ?? 7 * 60;
@@ -31,7 +38,7 @@ export function SleepCard({ date, isToday }: { date: ISODate; isToday: boolean }
     const x = ((e.clientX - r.left) / r.width) * W - CX, y = CY - ((e.clientY - r.top) / r.height) * H;
     return 1 - Math.max(0, Math.min(Math.PI, Math.atan2(Math.max(y, 0), x))) / Math.PI;
   };
-  const down = (which: 'bed' | 'wake') => (e: PointerEvent) => { (e.currentTarget as Element).setPointerCapture(e.pointerId); haptic(); setDrag({ which, bed, wake }); };
+  const down = (which: 'bed' | 'wake') => (e: PointerEvent) => { if (!unlocked) return; (e.currentTarget as Element).setPointerCapture(e.pointerId); haptic(); setDrag({ which, bed, wake }); };
   const move = (e: PointerEvent) => {
     if (!drag) return;
     const p = posOf(e);
@@ -52,40 +59,47 @@ export function SleepCard({ date, isToday }: { date: ISODate; isToday: boolean }
     void save(latest.current.bed, latest.current.wake);
   };
   const B = pt(pb), Wk = pt(pw);
-  const handle = (which: 'bed' | 'wake', P: { x: number; y: number }, v: number) => (
-    <g className="handle" role="slider" tabIndex={0} aria-label={which === 'bed' ? 'Bedtime' : 'Wake time'} aria-valuemin={0} aria-valuemax={1080} aria-valuenow={Math.round((which === 'bed' ? pb : pw) * 1080)} aria-valuetext={fmtMin(v)}
-      onPointerDown={down(which)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key(which)}>
-      <circle cx={P.x} cy={P.y} r="30" fill="transparent" />
-      <circle className="knob" cx={P.x} cy={P.y} r="13" fill="var(--bg)" stroke="var(--accent)" strokeWidth="2" />
+  const face = (which: 'bed' | 'wake', P: { x: number; y: number }) => <>
+      <circle className="knob" cx={P.x} cy={P.y} r={unlocked ? 13 : 11} fill="var(--bg)" stroke="var(--accent)" strokeWidth="2" />
       <g transform={`translate(${P.x - 7} ${P.y - 7}) scale(.58)`} fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
         {which === 'bed' ? <path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z" /> : <><circle cx="12" cy="12" r="4" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" /></>}
       </g>
+    </>;
+  const handle = (which: 'bed' | 'wake', P: { x: number; y: number }, v: number) => (
+    <g className="handle" role="slider" tabIndex={0} aria-label={which === 'bed' ? 'Bedtime' : 'Wake time'} aria-valuemin={0} aria-valuemax={1080} aria-valuenow={Math.round((which === 'bed' ? pb : pw) * 1080)} aria-valuetext={fmtMin(v)}
+      onPointerDown={down(which)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)} onKeyDown={key(which)}>
+      <circle cx={P.x} cy={P.y} r="30" fill="transparent" />
+      {face(which, P)}
     </g>
   );
-  if (!rec && !drag) return <EmptySleep date={date} isToday={isToday} onLog={(b, w) => void save(b, w)} />;
+  if (!rec && !drag) return <EmptySleep date={date} isToday={isToday} onLog={(b, w) => { setUnlocked(true); void save(b, w); }} />;
   return (
     <section className="card col" aria-label="Sleep" style={{ gap: 6 }}>
       <div className="head"><h2 className="label" style={{ fontWeight: 400 }}>Sleep · {isToday ? 'last night' : 'the night before'}</h2>
-        {rec && <button type="button" className="btn quiet small muted" style={{ minHeight: 48 }} onClick={() => void removeWithUndo(rec, 'Sleep entry')}>Clear</button>}</div>
+        <span className="row" style={{ gap: 0 }}>
+          {unlocked && rec && <button type="button" className="btn quiet small muted" onClick={() => { setUnlocked(false); void removeWithUndo(rec, 'Sleep entry'); }}>Clear</button>}
+          <button type="button" className={`btn quiet small${unlocked ? ' accent' : ''}`} aria-label={unlocked ? 'Done, lock sleep' : 'Unlock sleep'} onClick={() => { haptic(); announce(unlocked ? 'Sleep locked' : 'Sleep unlocked'); setUnlocked(!unlocked); }}><Icon name={unlocked ? 'check' : 'lock'} size={16} />{unlocked ? 'Done' : 'Unlock'}</button>
+        </span></div>
       <div style={{ position: 'relative' }}>
-        <svg ref={svg} className={`sleep-arc${drag ? ' drag' : ''}`} viewBox={`0 0 ${W} ${H}`}>
+        <svg ref={svg} className={`sleep-arc${drag ? ' drag' : ''}`} viewBox={`0 0 ${W} ${H}`} {...(unlocked ? {} : { role: 'img', 'aria-label': `Slept ${fmtDur(dur)}, ${fmtMin(bed)} to ${fmtMin(wake)}` })}>
           <path d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="8" strokeLinecap="round" />
           <path className="sleep-fill" d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round"
             strokeDasharray={`${Math.max(0.1, (pw - pb) * LEN)} ${LEN * 2}`} strokeDashoffset={-pb * LEN} />
           <g fontFamily="Space Mono, monospace" fontSize="12" fill="var(--muted)" textAnchor="middle" aria-hidden="true">
             <text x={CX - R + 22} y={CY + 4}>18</text><text x={pt(1 / 3).x + 20} y={pt(1 / 3).y + 16}>00</text><text x={pt(2 / 3).x - 20} y={pt(2 / 3).y + 16}>06</text><text x={CX + R - 22} y={CY + 4}>12</text>
           </g>
-          {handle('bed', B, bed)}{handle('wake', Wk, wake)}
+          {unlocked ? <>{handle('bed', B, bed)}{handle('wake', Wk, wake)}</> : <g aria-hidden="true">{face('bed', B)}{face('wake', Wk)}</g>}
         </svg>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 4, textAlign: 'center', pointerEvents: 'none' }}>
           <div className="big-num" style={{ fontSize: 'min(2rem,40px)' }}>{fmtDur(dur)}</div>
           <div className="muted small">asleep</div>
         </div>
       </div>
-      <div className="row">
-        <label className="field grow"><span>Bedtime</span><input className="input" type="time" value={fmtMin(bed)} onChange={(e) => e.target.value && void save(parseHM(e.target.value), wake)} /></label>
-        <label className="field grow"><span>Woke up</span><input className="input" type="time" value={fmtMin(wake)} onChange={(e) => e.target.value && void save(bed, parseHM(e.target.value))} /></label>
-      </div>
+      {unlocked ? <div className="row">
+          <label className="field grow"><span>Bedtime</span><input className="input" type="time" value={fmtMin(bed)} onChange={(e) => e.target.value && void save(parseHM(e.target.value), wake)} /></label>
+          <label className="field grow"><span>Woke up</span><input className="input" type="time" value={fmtMin(wake)} onChange={(e) => e.target.value && void save(bed, parseHM(e.target.value))} /></label>
+        </div>
+        : <div className="sleep-times"><span><span className="label">Bedtime</span><b>{fmtMin(bed)}</b></span><span><span className="label">Woke up</span><b>{fmtMin(wake)}</b></span></div>}
     </section>
   );
 }

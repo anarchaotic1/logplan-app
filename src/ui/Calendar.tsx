@@ -16,7 +16,7 @@ import { DayView, longDate } from './Day';
 const RR = 16, RC = 2 * Math.PI * RR;
 const monthName = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 let lastPicked: ISODate | null = null;
-const KIND: Record<Hit['kind'], string> = { block: 'Block', todo: 'To-do', meal: 'Meal', intention: 'Intention' };
+const KIND: Record<Hit['kind'], string> = { block: 'Block', todo: 'To-do', meal: 'Meal', intention: 'Journal' };
 
 export function Calendar() {
   const calDay = useApp((s) => s.calDay), setCalDay = useApp((s) => s.setCalDay);
@@ -126,7 +126,7 @@ function Month() {
   </>;
 }
 
-/** One search box over everything logged by day: blocks, to-dos, meals and morning intentions. */
+/** One search box over everything logged by day: blocks, to-dos, meals and the journal line. */
 function Search({ q, setQ }: { q: string; setQ: (v: string) => void }) {
   const setCalDay = useApp((s) => s.setCalDay);
   const [hits, setHits] = useState<Hit[] | null>(null);
@@ -139,7 +139,7 @@ function Search({ q, setQ }: { q: string; setQ: (v: string) => void }) {
   return <>
     <div role="search" style={{ position: 'relative' }}>
       <span className="muted" style={{ position: 'absolute', left: 14, top: 14, display: 'flex', pointerEvents: 'none' }}><Icon name="search" /></span>
-      <input className="input" type="search" enterKeyHint="search" aria-label="Search all days" placeholder="Search blocks, to-dos, meals, intentions" value={q} onChange={(e) => setQ(e.target.value)} style={{ paddingLeft: 44, paddingRight: q ? 52 : 12, borderRadius: 24 }} />
+      <input className="input" type="search" enterKeyHint="search" aria-label="Search all days" placeholder="Search blocks, to-dos, meals, journal" value={q} onChange={(e) => setQ(e.target.value)} style={{ paddingLeft: 44, paddingRight: q ? 52 : 12, borderRadius: 24 }} />
       {q && <button type="button" className="icon-btn bare" aria-label="Clear search" style={{ position: 'absolute', right: 0, top: 0 }} onClick={() => setQ('')}><Icon name="close" size={18} /></button>}
     </div>
     {q.trim() && <section aria-label="Search results" className="col" style={{ gap: 8 }}>

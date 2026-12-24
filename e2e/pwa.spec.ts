@@ -10,11 +10,11 @@ test('installable and works offline after the first visit', async ({ page, conte
   expect(manifest.icons.some((i: { sizes: string }) => i.sizes === '512x512')).toBe(true);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller || navigator.serviceWorker.getRegistration().then((r) => !!r?.active));
-  await page.getByRole('textbox', { name: 'Morning intention' }).fill('Works offline');
+  await page.getByRole('textbox', { name: 'Journal' }).fill('Works offline');
   await page.waitForTimeout(900);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('textbox', { name: 'Morning intention' })).toHaveValue('Works offline');
+  await expect(page.getByRole('textbox', { name: 'Journal' })).toHaveValue('Works offline');
   await expect(page.locator('.sky-bg')).toBeAttached(); // the background needs no network either
   const fonts = await page.evaluate(() => document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family)));
   expect(fonts.join()).toContain('Inter'); // bundled fonts, no network needed

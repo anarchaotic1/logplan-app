@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the phone's own backup collects only the small records file the app writes for it, and only when
+     that backup is end-to-end encrypted, which needs a screen lock on the phone. -->
+<full-backup-content>
+    <include domain="file" path="backup/" requireFlags="clientSideEncryption" />
+</full-backup-content>

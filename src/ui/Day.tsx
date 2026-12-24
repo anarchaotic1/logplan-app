@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { addDays, daysBetween, DOW, dow, fmtDur, fmtMin, isoWeek, MONTHS, mondayOf, parseISO, weekDays, type ISODate } from '../lib/dates';
+import { addDays, daysBetween, DOW, dow, fmtDur, fmtMin, isoDate, isoWeek, MONTHS, mondayOf, parseISO, weekDays, type ISODate } from '../lib/dates';
 import { byType, byTypeDate, db } from '../lib/db';
 import type { Block, Countdown, Habit, HabitLog, Journal, Meal, Todo } from '../lib/model';
 import { useDebounced, useLive, useNow, useReduce } from '../hooks';
@@ -8,7 +8,8 @@ import { transition, useApp } from '../store';
 import { addBlock, carryCandidates, carryOver, dismissCarry, ensureRecurring, getFocus, saveJournal, startFocus, stopFocus } from '../data';
 import { nowBlock } from '../lib/day';
 import { isDone } from '../lib/habits';
-import { haptic } from '../lib/native';
+import { haptic, isNative } from '../lib/native';
+import { backupStale, hideRestoreOffer, restoreReturned, useBackup } from '../backupctl';
 import { tickHabit, toggleBlock, toggleTodo } from './act';
 import { AutoText, Check, Icon, SPRING, SwipeRow } from './common';
 import { MiniRing, Ring } from './Ring';
@@ -40,16 +41,13 @@ function SwipeDay({ children, onStep, style }: { children: ReactNode; onStep: (n
 /** One day, in full and editable. The Today tab shows it for the selected date; the Calendar opens any day in it. */
 export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate: (d: ISODate) => void; mode: 'today' | 'calendar'; onBack?: () => void }) {
   const { today, min } = useNow();
-  const open = useApp((s) => s.open), setTab = useApp((s) => s.setTab), setDate = useApp((s) => s.setDate), dir = useApp((s) => s.dir);
+  const open = useApp((s) => s.open), dir = useApp((s) => s.dir);
   const name = useApp((s) => s.settings.name), startHour = useApp((s) => s.settings.startHour), sky = useApp((s) => s.settings.sky), focusLen = useApp((s) => s.settings.focusLen);
   const reduce = useReduce();
   const [view, setView] = useState<'home' | 'timeline'>('home');
   const isToday = date === today;
   const blocks = useLive(async () => (await byTypeDate<Block>('block', date)).sort((a, b) => a.start - b.start), [date], []);
   const todos = useLive(() => byTypeDate<Todo>('todo', date), [date], []);
-  const habits = useLive(async () => (await byType<Habit>('habit')).filter((h) => !h.archived).sort((a, b) => a.order - b.order), [], []);
-  const logs = useLive(() => byTypeDate<HabitLog>('habitLog', mondayOf(date), addDays(mondayOf(date), 6)), [date], []);
-  const meals = useLive(async () => (await byTypeDate<Meal>('meal', date)).sort((a, b) => a.time - b.time), [date], []);
   const carry = useLive(() => (isToday ? carryCandidates(today) : Promise.resolve([])), [today, isToday], []);
   const countdowns = useLive(() => byType<Countdown>('countdown'), [], []);
   const focus = useLive(getFocus, [], null);
@@ -84,6 +82,7 @@ export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate:
       </header>
 
       {!isToday && mode === 'today' && <button type="button" className="chip on plain" style={{ alignSelf: 'flex-start' }} onClick={() => onDate(today)}>Back to today</button>}
+      {mode === 'today' && <BackupNotice />}
       {carry.length > 0 && (
         <div className="notice" role="status">
           <span>{carry.length} unfinished from yesterday</span>
@@ -110,9 +109,9 @@ export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate:
       <motion.div key={`c${date}`} className="col" style={{ gap: 14 }} {...enter(64)} transition={SPRING}>
         {urgent.length > 0 && <ul className="chips" aria-label="Countdowns" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{urgent.map(({ c, n }) => <li key={c.id} className="tag" style={{ padding: '6px 10px' }}>{c.label} · {n === 0 ? 'today' : `${n}d`}</li>)}</ul>}
 
-        <Intention date={date} />
+        <JournalCard date={date} />
 
-        <section className="card tight" aria-label="Blocks">
+        <section className="card tight blocks" aria-label="Blocks">
           <div className="head" style={{ paddingLeft: 12 }}>
             <h2 className="label" style={{ fontWeight: 400 }}>Blocks{list.length ? ` · ${list.filter((b) => b.done).length}/${list.length}` : ''}</h2>
             <button type="button" className="btn quiet small" onClick={() => transition(() => setView('timeline'))}><Icon name="hours" size={16} />Hour view</button>
@@ -124,9 +123,8 @@ export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate:
                 <span className="do-time">{fmtMin(b.start)}</span>
                 <button type="button" className="do-title" onClick={() => open('block', { id: b.id })}>
                   <span className={b.done ? 'struck' : ''} style={{ fontWeight: 500 }}><span className="sr">Edit block </span>{b.title || b.log}</span>
-                  <span className="muted small">{[fmtDur(b.dur), b.cat, b.cue].filter(Boolean).join(' · ')}</span>
+                  <span className="muted small do-meta"><span>{[fmtDur(b.dur), b.cat, b.cue].filter(Boolean).join(' · ')}</span>{next?.id === b.id && <span className="tag">{b.start > min ? `next · ${fmtDur(b.start - min)}` : 'now'}</span>}</span>
                 </button>
-                {next?.id === b.id && <span className="tag">{b.start > min ? `next · ${fmtDur(b.start - min)}` : 'now'}</span>}
               </SwipeRow>
             ))}
             <button type="button" className="row muted" style={{ width: '100%', minHeight: 52, paddingLeft: 12 }} onClick={() => void newBlock()}>
@@ -155,39 +153,55 @@ export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate:
           </div>
         </section>
 
-        {habits.length > 0 && (
-          <section aria-label="Habits" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 8 }}>
-            {habits.map((h) => {
-              const { done, need } = weekProgress(h, logs, date);
-              const cur = logs.find((l) => l.habitId === h.id && l.date === date)?.value;
-              const on = isDone(h, cur);
-              return (
-                <button type="button" key={h.id} className="card row" style={{ padding: '8px 12px', gap: 10, minHeight: 56, borderColor: on ? 'var(--a50)' : undefined, background: on ? 'var(--a08)' : undefined }} role="checkbox" aria-checked={on} onClick={(e) => tickHabit(h, date, cur, e.currentTarget.querySelector('svg'))}>
-                  <MiniRing value={done / need} />
-                  <span className="col grow" style={{ gap: 0 }}>
-                    <span className="clip small" style={{ fontWeight: 500 }}>{h.name}<span className="sr">, {on ? 'done' : 'not done'} for this day,</span></span>
-                    <span className="mono muted tiny"><span aria-hidden="true">{on ? '✓ ' : ''}</span>{done}/{need}<span className="sr"> this week</span></span>
-                  </span>
-                </button>
-              );
-            })}
-          </section>
-        )}
+        {mode === 'calendar' && <DayHabits date={date} />}
 
         {date <= today && <SleepCard date={date} isToday={isToday} />}
 
-        <button type="button" className="card row" style={{ width: '100%', minHeight: 56 }} onClick={() => { setDate(date); setTab('meals'); }}>
-          <span className="accent" style={{ display: 'inline-flex' }}><Icon name="meals" size={22} /></span>
-          <span className="col grow" style={{ gap: 0 }}><span>Meals{meals.length ? ` · ${meals.length}` : ''}</span><span className="muted small clip">{meals.length ? meals.map((m) => m.name).join(', ') : 'Nothing logged for this day.'}</span></span>
-          <Icon name="right" size={18} />
-        </button>
+        {mode === 'calendar' && <DayMeals date={date} />}
       </motion.div>
     </div>
   );
 }
 
-/** The morning intention: one short line for the day, saved as you type. It is the only part of the old journal that is still shown. */
-function Intention({ date }: { date: ISODate }) {
+/** Habits and meals of one day. Only a day opened from the Calendar shows them: Today leaves them to their own tabs, and this is
+ *  the one place where habits from before this week can still be corrected. */
+function DayHabits({ date }: { date: ISODate }) {
+  const habits = useLive(async () => (await byType<Habit>('habit')).filter((h) => !h.archived).sort((a, b) => a.order - b.order), [], []);
+  const logs = useLive(() => byTypeDate<HabitLog>('habitLog', mondayOf(date), addDays(mondayOf(date), 6)), [date], []);
+  if (!habits.length) return null;
+  return (
+    <section aria-label="Habits" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 8 }}>
+      {habits.map((h) => {
+        const { done, need } = weekProgress(h, logs, date);
+        const cur = logs.find((l) => l.habitId === h.id && l.date === date)?.value;
+        const on = isDone(h, cur);
+        return (
+          <button type="button" key={h.id} className="card row" style={{ padding: '8px 12px', gap: 10, minHeight: 56, borderColor: on ? 'var(--a50)' : undefined, background: on ? 'var(--a08)' : undefined }} role="checkbox" aria-checked={on} onClick={(e) => tickHabit(h, date, cur, e.currentTarget.querySelector('svg'))}>
+            <MiniRing value={done / need} />
+            <span className="col grow" style={{ gap: 0 }}>
+              <span className="clip small" style={{ fontWeight: 500 }}>{h.name}<span className="sr">, {on ? 'done' : 'not done'} for this day,</span></span>
+              <span className="mono muted tiny"><span aria-hidden="true">{on ? '✓ ' : ''}</span>{done}/{need}<span className="sr"> this week</span></span>
+            </span>
+          </button>
+        );
+      })}
+    </section>
+  );
+}
+function DayMeals({ date }: { date: ISODate }) {
+  const setTab = useApp((s) => s.setTab), setDate = useApp((s) => s.setDate);
+  const meals = useLive(async () => (await byTypeDate<Meal>('meal', date)).sort((a, b) => a.time - b.time), [date], []);
+  return (
+    <button type="button" className="card row" style={{ width: '100%', minHeight: 56 }} onClick={() => { setDate(date); setTab('meals'); }}>
+      <span className="accent" style={{ display: 'inline-flex' }}><Icon name="meals" size={22} /></span>
+      <span className="col grow" style={{ gap: 0 }}><span>Meals{meals.length ? ` · ${meals.length}` : ''}</span><span className="muted small clip">{meals.length ? meals.map((m) => m.name).join(', ') : 'Nothing logged for this day.'}</span></span>
+      <Icon name="right" size={18} />
+    </button>
+  );
+}
+
+/** The day's journal line, saved as you type. Stored in the `intention` field of the day's journal record, as before it was renamed. */
+function JournalCard({ date }: { date: ISODate }) {
   const stored = useLive(async () => { const j = (await db.rec.get(`journal:${date}`)) as Journal | undefined; return j && !j.deleted ? j.intention : ''; }, [date], null as string | null);
   const [v, setV] = useState<string | null>(null);
   const dirty = useRef(false);
@@ -195,9 +209,9 @@ function Intention({ date }: { date: ISODate }) {
   useEffect(() => { if (!dirty.current && stored != null) setV(stored); }, [stored]);
   const save = useDebounced((text: string) => { void saveJournal(date, { intention: text }); }, 500);
   return (
-    <section className="card col" aria-label="Morning intention" style={{ gap: 4 }}>
-      <h2 className="label accent" style={{ fontWeight: 400 }}>Morning intention</h2>
-      <AutoText className="bare-input" label="Morning intention" placeholder="What matters most today?" value={v ?? ''} onChange={(t) => { dirty.current = true; setV(t); save(t); }}
+    <section className="card col" aria-label="Journal" style={{ gap: 4 }}>
+      <h2 className="label accent" style={{ fontWeight: 400 }}>Journal</h2>
+      <AutoText className="bare-input" label="Journal" placeholder="What matters most today?" value={v ?? ''} onChange={(t) => { dirty.current = true; setV(t); save(t); }}
         onBlur={() => { if (dirty.current && v != null) { void saveJournal(date, { intention: v.trim() }); dirty.current = false; } }} />
     </section>
   );
@@ -235,6 +249,29 @@ function NowCard({ b, min, focusing, onFocus }: { b: Block; min: number; focusin
       </div>
     </motion.section>
   );
+}
+/** Shown only when a backup needs attention: one came back with a reinstall, this phone is empty, or backups have been failing. */
+function BackupNotice() {
+  const open = useApp((s) => s.open);
+  const { state, offer, offerHidden, restoring, looked } = useBackup();
+  const empty = useLive(async () => (await db.rec.count()) === 0, [], false);
+  if (!isNative) return null;
+  if ((offer || (empty && looked)) && !offerHidden) return (
+    <div className="notice" role="status">
+      <span className="grow">{offer ? `Your backup is here: ${offer.records} records from ${longDate(isoDate(new Date(offer.exportedAt)))}.` : 'New phone, or reinstalled? You can restore a backup.'}</span>
+      <span className="row" style={{ gap: 4 }}>
+        <button type="button" className="btn primary" disabled={restoring} onClick={() => { if (offer) void restoreReturned(); else open('settings'); }}>{restoring ? 'Restoring…' : 'Restore'}</button>
+        <button type="button" className="btn quiet" disabled={restoring} onClick={() => void hideRestoreOffer()}>Dismiss</button>
+      </span>
+    </div>
+  );
+  if (backupStale(state)) return (
+    <div className="notice" role="alert">
+      <span className="grow">{state.allOk ? `No complete backup since ${longDate(isoDate(new Date(state.allOk)))}.` : 'Backups are not working yet.'}</span>
+      <button type="button" className="btn primary" onClick={() => open('settings')}>See why</button>
+    </div>
+  );
+  return null;
 }
 function FocusBar({ title, startedAt }: { title: string; startedAt: number }) {
   const [, force] = useState(0);

@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react';
-import { db, kvGet, type Photo } from '../lib/db';
+import { useEffect, useState, type ReactNode } from 'react';
+import { db, kvGet } from '../lib/db';
 import { getMigrationReport, importV1Backup, type MigrationReport } from '../lib/migrate';
 import { decryptJSON, deriveKey, encryptJSON, randomBytes, b64, unb64, type Envelope } from '../lib/crypto';
-import type { Rec } from '../lib/model';
-import { mergeRecords } from '../lib/merge';
+import { applyImport, asSource, BACKUP_VERSION, buildBackup, planImport, type Source } from '../lib/backup';
+import { backupNow, PHONE_FOLDER, restoreReturned, settleOffer, useBackup } from '../backupctl';
+import { checkUpdate, DOWNLOAD_URL, useUpdate } from '../update';
 import { biometricAvailable, exactAlarms, isNative, notifPermission, pendingCount, unlock } from '../lib/native';
 import { useLive } from '../hooks';
 import { useApp } from '../store';
 import { connectGoogle, disconnectSync, syncConfigured, syncNow, unlockSync, useSync } from '../syncctl';
 import { Confirm, Icon, Seg, Switch } from './common';
-import { fmtBytes, photoBytes, photoStats } from '../lib/photos';
-import { isoDate } from '../lib/dates';
+import { fmtBytes, photoStats } from '../lib/photos';
+import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
 
-const buf64 = (b: ArrayBuffer) => b64(new Uint8Array(b));
-const un64 = (s: string) => { const u = unb64(s); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength) as ArrayBuffer; };
 const TYPE_LABEL: Record<string, string> = { block: 'blocks', todo: 'to-dos', meal: 'meals', habit: 'habits', habitLog: 'habit ticks', countdown: 'countdowns', mealCat: 'saved meals', weekReview: 'weekly reviews' };
 function download(name: string, text: string) {
   const a = document.createElement('a');
@@ -37,7 +36,7 @@ function SyncSection() {
   const [pass, setPass] = useState(''), [pass2, setPass2] = useState(''), [useRec, setUseRec] = useState(false);
   const [recovery, setRecovery] = useState(''), [busy, setBusy] = useState(false), [err, setErr] = useState(''), [askOff, setAskOff] = useState(false);
   const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(''); try { await fn(); } catch (e) { setErr(e instanceof Error ? e.message : 'Something went wrong.'); } finally { setBusy(false); } };
-  if (!syncConfigured) return <p className="small muted">Sync is not set up in this build. It needs a Google OAuth client ID (see the README, "Google Drive sync"). Everything else works without it.</p>;
+  if (!syncConfigured) return <p className="small muted">Off in this version of the app. It needs a one-time setup in Google Cloud (README, "Google Drive sync"). {isNative ? 'Automatic backup above works without it.' : 'Until then, export a backup now and then.'}</p>;
   if (step === 'recovery') return <>
     <p><b>Save your recovery key now.</b> It is shown only once.</p>
     <p className="mono" style={{ wordBreak: 'break-all', fontSize: '.875rem', background: 'rgba(255,255,255,.05)', padding: 12, borderRadius: 12 }} data-testid="recovery">{recovery}</p>
@@ -72,6 +71,37 @@ function SyncSection() {
   </>;
 }
 
+const when = (iso: string) => { const d = new Date(iso), day = isoDate(d), t = fmtMin(nowMin(d)); return day === isoDate(new Date()) ? `today ${t}` : `${d.getDate()} ${MONTHS[d.getMonth()]} ${t}`; };
+/** What is backed up, when it last worked, and what each copy is good for. The restore button is in the same place. */
+function BackupSection({ picker }: { picker: ReactNode }) {
+  const { state: st, busy, android, offer } = useBackup();
+  if (!isNative) return <><p className="small muted">Backups run by themselves in the Android app. A browser cannot do that, so export a copy now and then.</p>{picker}</>;
+  return <>
+    <div className="row" style={{ alignItems: 'flex-start' }} role="status" data-testid="backup">
+      <span className="accent" style={{ paddingTop: 2 }}><Icon name={st.lastOk ? 'check' : 'cloud'} /></span>
+      <span className="col grow" style={{ gap: 2 }}>
+        <span>{busy ? 'Backing up…' : st.lastOk ? `Last backup ${when(st.lastOk)}` : 'No backup yet'}</span>
+        {st.lastOk && <span className="small muted">{st.records} records{st.photos ? ` and ${st.photos} photo${st.photos === 1 ? '' : 's'}` : ''} in {PHONE_FOLDER}</span>}
+      </span>
+    </div>
+    {st.error && !busy && <p className="small" style={{ color: 'var(--danger)' }} role="alert">The last try{st.errorAt ? `, ${when(st.errorAt)},` : ''} did not finish. {st.error}</p>}
+    <button type="button" className="btn primary block" disabled={busy} onClick={() => void backupNow(true)}>Back up now</button>
+    {offer && <button type="button" className="btn block" onClick={() => void restoreReturned()}>Restore {offer.records} records from {when(offer.exportedAt)}</button>}
+    {picker}
+    <p className="small muted">Runs after you change something and when you leave the app. The last 14 days are kept, and the files stay on the phone if you uninstall. To restore, choose the newest dated file together with the photo files.</p>
+    <p className="small muted">For a lost phone, Android's own backup also takes the records, without photos, if the phone has backup and a screen lock turned on. {android ? `It last asked for them ${when(android)}.` : 'It has not asked for them yet.'}</p>
+  </>;
+}
+function VersionRow() {
+  const { build, newer, status } = useUpdate();
+  if (!isNative) return <p className="mono muted tiny" style={{ textAlign: 'center' }}>Log/Plan {__APP_VERSION__}</p>;
+  return <section className="col" aria-label="App version" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>App version</h3>
+    <div className="row between"><span className="col" style={{ gap: 0 }}><span>Log/Plan {__APP_VERSION__}</span><span className="small muted" role="status">{newer ? `Version ${newer.version} is ready` : status === 'checking' ? 'Checking…' : status === 'failed' ? 'Could not check for updates' : status === 'current' ? 'Up to date' : `Build ${build}`}</span></span>
+      {newer ? <a className="btn primary" href={DOWNLOAD_URL} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>Download</a> : <button type="button" className="btn" disabled={status === 'checking'} onClick={() => void checkUpdate(true)}>Check</button>}</div>
+    {newer && <p className="small muted">It downloads in your browser. Open the file and tap Update. Your data stays.</p>}
+  </section>;
+}
+
 export function SettingsSheet() {
   const s = useApp((x) => x.settings), set = useApp((x) => x.setSetting), say = useApp((x) => x.say);
   const [mig, setMig] = useState<MigrationReport | null>(null);
@@ -83,40 +113,38 @@ export function SettingsSheet() {
   const count = useLive(() => db.rec.count(), [], 0);
   useEffect(() => { void getMigrationReport().then(setMig); void biometricAvailable().then(setBio); void notifPermission(false).then(setPerm); void pendingCount().then(setPend); void exactAlarms().then(setExact); void photoStats().then(setPhotos); }, []);
 
-  const exportAll = async (pass?: string) => {
-    const recs = await db.rec.toArray();
-    const pics: object[] = [];
-    await db.photos.each((p) => { pics.push(p); });
-    for (let i = 0; i < pics.length; i++) { const p = pics[i] as Photo; const full = p.buf || (await (await photoBytes(p))?.arrayBuffer()); pics[i] = { id: p.id, createdAt: p.createdAt, mime: p.mime || p.blob?.type || 'image/jpeg', buf: full ? buf64(full) : null, thumb: p.thumb ? buf64(p.thumb) : null }; }
-    const payload = { app: 'logplan', version: 6, exportedAt: new Date().toISOString(), records: recs.length, recs, photos: pics };
+  const exportAll = async (pass?: string) => { try {
+    const payload = await buildBackup(db);
     const name = `logplan-backup-${isoDate(new Date())}${pass ? '.encrypted' : ''}.json`;
     if (!pass) return saveFile(name, JSON.stringify(payload));
     const salt = randomBytes(16);
     const { key } = await deriveKey(pass, salt);
-    await saveFile(name, JSON.stringify({ app: 'logplan', version: 6, encrypted: true, salt: b64(salt), body: await encryptJSON(key, payload, 'backup') }));
-  };
-  const importObj = async (obj: any) => {
-    if (!Array.isArray(obj.recs) && obj.data) { // a backup file made by v1
-      setPending({ text: `This is a v1 backup from ${String(obj.exportedAt).slice(0, 10)}. Import it? Nothing already here is overwritten.`, yes: 'Import', run: async () => { const r = await importV1Backup(obj); setMig(r); say(`Imported ${r.inserted} items from v1.`); } });
+    await saveFile(name, JSON.stringify({ app: 'logplan', version: BACKUP_VERSION, encrypted: true, salt: b64(salt), body: await encryptJSON(key, payload, 'backup') }));
+  } catch (e) { say(`The export did not work: ${e instanceof Error ? e.message : 'unknown error'}`); } };
+  const importFrom = async (sources: Source[], v1?: any) => {
+    if (v1) { // a backup file made by v1
+      if (sources.length > 1) throw new Error('Open the v1 backup by itself, then the newer files.');
+      setPending({ text: `This is a v1 backup from ${String(v1.exportedAt).slice(0, 10)}. Import it? Nothing already here is overwritten.`, yes: 'Import', run: async () => { const r = await importV1Backup(v1); setMig(r); say(`Imported ${r.inserted} items from v1.`); } });
       return;
     }
-    if (!Array.isArray(obj.recs)) throw new Error('Backup contains no records.');
-    const m = mergeRecords(await db.rec.toArray(), obj.recs as Rec[]);
-    const pics = (Array.isArray(obj.photos) ? obj.photos : []) as { id: string; createdAt: number; mime: string; buf: string | null; thumb: string | null }[];
-    setPending({ text: `Import ${obj.recs.length} records${pics.length ? ` and ${pics.length} photos` : ''} from ${String(obj.exportedAt).slice(0, 10)}? ${m.toLocal.length} are new or newer than what is on this device. Nothing newer here is overwritten.`, yes: 'Import', run: async () => {
-      await db.rec.bulkPut(m.toLocal);
-      let added = 0;
-      for (const p of pics) if (p.buf && !(await db.photos.get(p.id))) { await db.photos.put({ id: p.id, createdAt: p.createdAt, mime: p.mime, buf: un64(p.buf), thumb: p.thumb ? un64(p.thumb) : undefined }); added++; }
-      void photoStats().then(setPhotos);
-      say(`Imported ${m.toLocal.length} records${added ? ` and ${added} photos` : ''}.`);
+    const plan = await planImport(db, sources);
+    const pics = (n: number) => `${n} photo${n === 1 ? '' : 's'}`;
+    setPending({ text: `Import ${plan.records} records${plan.photos ? ` and ${pics(plan.photos)}` : ''} from ${plan.exportedAt.slice(0, 10)}? ${plan.fresh} records are new or newer than what is on this device. Nothing newer here is overwritten.`, yes: 'Import', run: async () => {
+      const done = await applyImport(db, plan);
+      if (done.settings) await useApp.getState().load();
+      void photoStats().then(setPhotos); void settleOffer();
+      say(`Imported ${done.records} records${done.photos ? ` and ${pics(done.photos)}` : ''}.`);
     } });
   };
-  const importFile = async (f: File) => {
+  const importFiles = async (list: File[]) => {
+    const parse = async (f: File) => { try { return JSON.parse(await f.text()); } catch { throw new Error(`${f.name} is not a complete backup file. Nothing was changed.`); } };
     try {
-      const obj = JSON.parse(await f.text());
-      if (obj.app !== 'logplan') throw new Error('Not a Log/Plan backup file.');
-      if (obj.encrypted) { setLocked({ obj, pass: '' }); return; }
-      await importObj(obj);
+      if (list.length === 1) {
+        const obj = await parse(list[0]);
+        if (obj?.app === 'logplan' && obj.encrypted) { setLocked({ obj, pass: '' }); return; }
+        if (obj?.app === 'logplan' && !Array.isArray(obj.recs) && obj.data) { await importFrom([asSource(obj)], obj); return; }
+      }
+      await importFrom(list.map((f) => ({ name: f.name, load: () => parse(f) })));
     } catch (e) { say(e instanceof Error ? e.message : 'Import failed.'); }
   };
   const unlockFile = async () => {
@@ -124,10 +152,19 @@ export function SettingsSheet() {
     try {
       const { key } = await deriveKey(locked.pass, unb64(locked.obj.salt));
       let obj; try { obj = await decryptJSON(key, locked.obj.body as Envelope, 'backup'); } catch { throw new Error('Wrong passphrase, or the file is damaged.'); }
-      setLocked(null); await importObj(obj);
+      setLocked(null); await importFrom([asSource(obj, 'This file')], !Array.isArray((obj as any).recs) && (obj as any).data ? obj : undefined);
     } catch (e) { say(e instanceof Error ? e.message : 'Import failed.'); }
   };
+  const picker = <>
+    <label className="btn block" style={{ cursor: 'pointer', position: 'relative' }}>{isNative ? 'Restore from backup files' : 'Import backup'}<input type="file" multiple accept=".json,application/json" style={{ position: 'absolute', inset: 0, opacity: 0, width: '100%', cursor: 'pointer' }} onChange={(e) => { const f = [...(e.target.files || [])]; e.target.value = ''; if (f.length) void importFiles(f); }} /></label>
+    {locked && <form className="row" style={{ alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); void unlockFile(); }}>
+      <label className="field grow"><span>Passphrase for this backup</span><input className="input" type="password" autoComplete="current-password" value={locked.pass} onChange={(e) => setLocked({ ...locked, pass: e.target.value })} /></label>
+      <button type="submit" className="btn primary" disabled={!locked.pass}>Open</button>
+    </form>}
+    {pending && <Confirm text={pending.text} yes={pending.yes} onYes={() => { const p = pending; setPending(null); void p.run().catch((e) => say(e instanceof Error ? e.message : 'Import failed.')); }} onNo={() => setPending(null)} />}
+  </>;
   return <>
+    <section className="col" aria-label="Backup" style={{ gap: 10 }}><h3 className="label" style={{ fontWeight: 400 }}>Backup</h3><BackupSection picker={picker} /></section>
     <section className="col" aria-label="You"><h3 className="label" style={{ fontWeight: 400 }}>You</h3>
       <label className="field"><span>Name (for the greeting)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
     </section>
@@ -160,7 +197,7 @@ export function SettingsSheet() {
         <label key={k} className="field grow"><span>{k} g</span><input className="input" type="number" inputMode="numeric" min={1} max={999} value={s.macroTargets[k] || ''} onChange={(e) => set('macroTargets', { ...s.macroTargets, [k]: Math.max(0, Math.min(999, Math.round(+e.target.value) || 0)) })} /></label>))}</div>
       <p className="small muted">Daily macro targets for the rings on Meals. Macros and calories are optional on every meal.</p>
     </section>
-    <section className="col" aria-label="Sync"><h3 className="label" style={{ fontWeight: 400 }}>Sync</h3><SyncSection /></section>
+    <section className="col" aria-label="Sync"><h3 className="label" style={{ fontWeight: 400 }}>Google Drive sync</h3><SyncSection /></section>
     <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>Privacy</h3>
       <Switch label={<span className="row" style={{ gap: 8 }}><Icon name="lock" size={18} />Lock the app with fingerprint or screen lock</span>} checked={s.lock} disabled={!bio} onChange={async (on) => { if (await unlock(on ? 'Turn on app lock' : 'Turn off app lock')) set('lock', on); }} />
       {!bio && <p className="small muted">Available in the installed Android app on a device with a screen lock.</p>}
@@ -173,25 +210,19 @@ export function SettingsSheet() {
         <button type="button" className="btn" onClick={async () => setExact(await exactAlarms(true))}>Allow on-time reminders</button></>}
     </section>
     <section className="col" aria-label="Data"><h3 className="label" style={{ fontWeight: 400 }}>Data on this device</h3>
-      <p className="small muted" data-testid="storage">{count} records · {photos.count} photo{photos.count === 1 ? '' : 's'}{photos.count ? `, ${fmtBytes(photos.bytes)}` : ''}. Backups include the photos.</p>
+      <p className="small muted" data-testid="storage">{count} records · {photos.count} photo{photos.count === 1 ? '' : 's'}{photos.count ? `, ${fmtBytes(photos.bytes)}` : ''}. Exports include the photos.</p>
       <div className="row wrap"><button type="button" className="btn grow" onClick={() => void exportAll()}>Export backup</button><button type="button" className="btn grow" aria-expanded={encPass != null} onClick={() => setEncPass(encPass == null ? '' : null)}>Export encrypted</button></div>
       {encPass != null && <form className="row" style={{ alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); if (encPass) { void exportAll(encPass); setEncPass(null); } }}>
         <label className="field grow"><span>Passphrase for this file</span><input className="input" type="password" autoComplete="new-password" value={encPass} onChange={(e) => setEncPass(e.target.value)} /></label>
         <button type="submit" className="btn primary" disabled={encPass.length < 4}>Export</button>
       </form>}
-      <label className="btn block" style={{ cursor: 'pointer', position: 'relative' }}>Import backup<input type="file" accept=".json,application/json" style={{ position: 'absolute', inset: 0, opacity: 0, width: '100%', cursor: 'pointer' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importFile(f); }} /></label>
-      {locked && <form className="row" style={{ alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); void unlockFile(); }}>
-        <label className="field grow"><span>Passphrase for this backup</span><input className="input" type="password" autoComplete="current-password" value={locked.pass} onChange={(e) => setLocked({ ...locked, pass: e.target.value })} /></label>
-        <button type="submit" className="btn primary" disabled={!locked.pass}>Open</button>
-      </form>}
-      {pending && <Confirm text={pending.text} yes={pending.yes} onYes={() => { const p = pending; setPending(null); void p.run().catch((e) => say(e instanceof Error ? e.message : 'Import failed.')); }} onNo={() => setPending(null)} />}
-      <p className="small muted">Records from earlier versions that no longer have a screen (journal pages, weekly reviews, study topics) are still stored, exported and synced.</p>
+      <p className="small muted">Records from earlier versions that no longer have a screen (older free-text journal pages, weekly reviews, study topics) are still stored, exported and synced.</p>
       {mig?.status === 'done' && <div className="note" data-testid="migration">
         <p><b style={{ color: 'var(--text)', fontWeight: 500 }}>Moved from v1</b> on {mig.at?.slice(0, 10)}: {Object.entries(mig.byType).map(([k, v]) => `${v} ${TYPE_LABEL[k] || k}`).join(', ')}.{mig.orphanHabitLogs ? ` ${mig.orphanHabitLogs} ticks of deleted habits were left in the backup only.` : ''}{mig.warnings.length ? ` ${mig.warnings.length} unreadable item(s) skipped.` : ''}</p>
         <p style={{ marginTop: 6 }}>Your v1 data is untouched on this device, and a copy is kept here.</p>
         <button type="button" className="chip plain" style={{ marginTop: 8 }} onClick={async () => { const b = await kvGet<object | null>('v1-backup', null); if (b) await saveFile('logplan-v1-backup.json', JSON.stringify(b)); }}>Save the v1 backup file</button>
       </div>}
     </section>
-    <p className="mono muted tiny" style={{ textAlign: 'center' }}>Log/Plan {__APP_VERSION__}</p>
+    <VersionRow />
   </>;
 }

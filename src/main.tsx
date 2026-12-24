@@ -13,6 +13,8 @@ import { setNode } from './lib/hlc';
 import { kvGet, kvSet } from './lib/db';
 import { uid } from './lib/model';
 import { initSync } from './syncctl';
+import { initBackup } from './backupctl';
+import { checkUpdate } from './update';
 import { isNative } from './lib/native';
 
 /** Browser: keep the installable, offline copy up to date and reload when a new version is ready.
@@ -42,6 +44,8 @@ async function boot() {
   } catch (e) { console.error('migration', e); setTimeout(() => useApp.getState().say('Could not read your v1 data. It is untouched; see Settings.'), 1200); }
   await useApp.getState().load();
   void initSync();
+  void initBackup();
+  void checkUpdate();
   // Ask the browser not to evict our storage under pressure.
   void navigator.storage?.persist?.();
 }

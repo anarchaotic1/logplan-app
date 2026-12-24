@@ -27,6 +27,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: logplan-web, path: dist }
 
+  # Pull requests: compile the Android app (unsigned key-free debug build), so native mistakes show before a merge.
+  android-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run android:sync
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
   apk:
     needs: test
     if: github.event_name != 'pull_request'
@@ -67,3 +81,31 @@ jobs:
         with:
           name: logplan-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+
+  # One fixed link always gives the newest build:
+  #   https://github.com/anarchaotic1/logplan-app/releases/latest/download/logplan.apk
+  # The app reads the tag (v<version>-<version code>) to tell when it is out of date. Only merged code gets here: pushes to the two
+  # release branches, after the tests passed. This job has the write access and runs none of the project's own code.
+  publish:
+    needs: apk
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/v2-redesign' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    concurrency: { group: publish-apk, cancel-in-progress: false }
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: logplan-release-apk }
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          VERSION_NAME=$(gh api "repos/$GH_REPO/contents/package.json?ref=$GITHUB_SHA" --jq '.content' | base64 -d | jq -r .version)
+          CODE=$((200000 + GITHUB_RUN_NUMBER))
+          NEWEST=$(gh api "repos/$GH_REPO/releases/latest" --jq '.tag_name' 2>/dev/null | sed -nE 's/^v.*-([0-9]+)$/\1/p' || true)
+          LATEST=true; if [ -n "$NEWEST" ] && [ "$NEWEST" -gt "$CODE" ]; then LATEST=false; fi # an older run that finished late
+          mv app-release.apk logplan.apk
+          gh release create "v$VERSION_NAME-$CODE" logplan.apk --target "$GITHUB_SHA" --latest=$LATEST \
+            --title "Log/Plan $VERSION_NAME" \
+            --notes "Android app, build $CODE. Download logplan.apk on the phone, open it and tap Update. It installs over the current app and keeps the data."

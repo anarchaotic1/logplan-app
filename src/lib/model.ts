@@ -1,6 +1,6 @@
 import type { ISODate } from './dates';
 
-/** Record types. Journal (beyond the morning intention), weekReview and topic no longer have screens in v2.1,
+/** Record types. Journal (beyond `intention`, the line shown as "Journal" on Today), weekReview and topic no longer have screens in v2.1,
  *  but the types stay: their stored records are kept, exported and synced untouched.
  *  Every synced entity is one record: stable id, HLC stamp, optional tombstone. */
 export interface Base { id: string; type: RecType; updatedAt: string; deleted?: boolean; date?: ISODate }
