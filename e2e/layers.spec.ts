@@ -28,9 +28,9 @@ test('the tab bar and the + button stay in front in every frame of a switch', as
   }, { b64: png.toString('base64'), boxes });
   const during = async (name: string, act: () => Promise<unknown>, covered = false) => {
     const k = String(++step).padStart(2, '0');
-    await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
+    if (!covered) await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
     await act();
-    const until = Date.now() + 4500, bad: string[] = [];
+    const until = Date.now() + (covered ? 900 : 4500), bad: string[] = [];
     let n = 0;
     while (Date.now() < until) {
       const png = await page.screenshot(LOOK || covered ? { scale: 'css', type: 'jpeg', quality: 70 } : {});
@@ -43,11 +43,21 @@ test('the tab bar and the + button stay in front in every frame of a switch', as
     }
     expect(n, 'frames taken').toBeGreaterThan(5);
     seen.push(`${name}: ${bad.length} of ${n} frames${bad.length ? ` (${bad[0]})` : ''}`);
-    await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
+    if (!covered) await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
     await settle(page, 700);
     return bad.length;
   };
   let wrong = 0;
+  // These lie over the tab bar on purpose. They run at full speed and before anything is slowed: the motion library starts an exit by the
+  // real clock, which a slowed page clock falls behind. They have to be gone afterwards.
+  await tab(page, 'Meals'); await settle(page, 700);
+  await during('meal open', () => m.getByRole('button', { name: /^Dal rice / }).click(), true);
+  await during('meal close', () => page.keyboard.press('Escape'), true);
+  await expect(page.locator('.meal-view')).toHaveCount(0);
+  await tab(page, 'Today'); await settle(page, 700);
+  await during('settings open', () => m.getByRole('button', { name: 'Settings' }).click(), true);
+  await during('settings close', () => page.keyboard.press('Escape'), true);
+  await expect(page.locator('.sheet')).toHaveCount(0);
   // The Calendar opens on today, whose card lies partly behind the tab bar.
   for (const t of ['Calendar', 'Today', 'Calendar', 'Meals', 'Calendar', 'Habits', 'Calendar']) wrong += await during(`to ${t}`, () => tab(page, t));
   await expect(m.locator('.day-card')).toBeVisible();
@@ -55,15 +65,6 @@ test('the tab bar and the + button stay in front in every frame of a switch', as
   wrong += await during('open the day', () => m.getByRole('button', { name: 'Open this day' }).click());
   wrong += await during('back to the month', () => m.getByRole('button', { name: 'Back to the month' }).click());
   wrong += await during('next month', () => m.getByRole('button', { name: 'Next month' }).click());
-  // These lie over the tab bar on purpose; their frames are only kept for looking at.
-  if (DIR) {
-    await tab(page, 'Meals'); await settle(page, 700);
-    await during('meal open', () => m.getByRole('button', { name: /^Dal rice / }).click({ timeout: 10000 }), true);
-    await during('meal close', () => page.keyboard.press('Escape'), true);
-    await tab(page, 'Today'); await settle(page, 700);
-    await during('settings open', () => m.getByRole('button', { name: 'Settings' }).click(), true);
-    await during('settings close', () => page.keyboard.press('Escape'), true);
-  }
   await tab(page, 'Today'); await settle(page, 700);
   wrong += await during('previous day', () => m.getByRole('button', { name: 'Previous day' }).click());
   wrong += await during('hour view', () => m.getByRole('button', { name: 'Hour view' }).click());
