@@ -49,6 +49,7 @@ today, `←` `→` change day, `/` searches.
 
 **Fixes**
 
+- Switching to or from Calendar no longer draws the day card over the tab bar. 2.3 and older lifted the card into a layer of its own for the length of the switch; those layers are gone, and `e2e/layers.spec.ts` checks the frames in between.
 - The app lock could ask again right after unlocking; it now locks only after 30 seconds away.
 - If the app cannot start, it says so and offers Try again instead of a blank screen.
 

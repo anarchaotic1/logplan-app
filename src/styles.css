@@ -41,13 +41,15 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);f
 button,input,textarea,select{font:inherit;color:inherit}
 /* Entrances. A screen, a day or a row is there at once and settles while it can already be used. All of them are transform and opacity only. */
 @keyframes appear{from{opacity:0}}
+/* A tab replaces the last one at once: it starts partly visible, so that no frame of the switch is empty. */
+@keyframes show{from{opacity:.45}}
 @keyframes rise{from{transform:translateY(8px)}}
 @keyframes arrive{from{transform:translateY(8px) scale(.97)}}
 @keyframes slide{from{transform:translateX(var(--dx,0))}}
 @keyframes grow{from{transform:scale(.96)}}
 @keyframes back{from{transform:scale(1.03)}}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
-.in-tab{animation:appear var(--fade) backwards,rise var(--screen) backwards}
+.in-tab{animation:show var(--fade) backwards,rise var(--screen) backwards}
 .in-fade{animation:appear var(--fade) backwards}
 .in-slide{animation:appear var(--fade) backwards,slide var(--screen) backwards}
 .in-grow{animation:appear var(--fade) backwards,grow var(--screen) backwards}
