@@ -61,9 +61,11 @@ jobs:
           timeout 180 adb wait-for-device || { tail -60 /tmp/emu.log; exit 1; }
           timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell settings put global window_animation_scale 1
+          # Google Play services update themselves after the first boot and take open apps down with them: wait until the phone is quiet.
+          for i in $(seq 1 24); do sleep 10; L=$(adb shell cat /proc/loadavg | cut -d' ' -f1); echo "load $L"; [ $i -ge 9 ] && [ "${L%.*}" -lt 2 ] && break; done
           adb shell input keyevent 82
           adb shell dumpsys package com.google.android.webview | grep versionName | head -1
       - run: node checks/android.mjs
-        timeout-minutes: 9
+        timeout-minutes: 11
       - if: always()
         run: mkdir -p /tmp/shots; adb logcat -d | grep -iE "logplan|Capacitor|BackupManager" | tail -200 > /tmp/shots/logcat.txt; bash checks/publish.sh next-android /tmp/shots

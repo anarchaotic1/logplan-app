@@ -9,7 +9,7 @@ const sh = (c) => { try { return adb('shell', c); } catch (e) { return `ERR ${e.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = (n) => writeFileSync(`${OUT}/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
 const T0 = Date.now(); const log = (...a) => console.log('•', `${Math.round((Date.now() - T0) / 1000)}s`, ...a);
-setTimeout(() => { console.log('STUCK after the last line above'); try { shot('99-stuck'); } catch { /* no picture */ } process.exit(1); }, 7 * 60000);
+setTimeout(() => { console.log('STUCK after the last line above'); try { shot('99-stuck'); } catch { /* no picture */ } process.exit(1); }, 9 * 60000);
 let device;
 const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(`${what} took over ${ms / 1000} s`)), ms))]);
 async function open() {
@@ -57,7 +57,7 @@ const waitBackup = async (page) => { for (let i = 0; i < 60; i++) { const t = aw
 
 // 1. The version on the phone today, with data.
 log(adb('install', '/tmp/old.apk').trim());
-let page = await open(); log('seeded 2.2.0:', await seed(page));
+let page; for (let i = 0; ; i++) try { page = await open(); log('seeded 2.2.0:', await within(seed(page), 60000, 'seeding')); break; } catch (e) { if (i === 3) throw e; log('again:', e.message.split('\n')[0]); sh(`pm clear ${PKG}`); await sleep(5000); }
 await page.reload(); await page.waitForSelector('h1'); const before = await dump(page); await sleep(1500); shot('01-today-2.2.0');
 // 2. Update in place.
 log(adb('install', '-r', '/tmp/new.apk').trim());
