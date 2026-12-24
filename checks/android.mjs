@@ -79,7 +79,7 @@ page = await open(); const full = await dump(page);
 await soft('update row and download', async () => {
 await page.evaluate(async () => { const db = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'update', value: { version: '9.9.9', build: 999999999 } }); tx.objectStore('kv').put({ key: 'updateCheckedAt', value: Date.now() }); await new Promise((r) => { tx.oncomplete = r; }); db.close(); });
 await page.reload(); await page.waitForSelector('h1'); await sleep(1500); await settingsText(page);
-const dl = page.getByRole('link', { name: 'Download' }); await dl.scrollIntoViewIfNeeded(); await sleep(400); shot('04-settings-update'); await Promise.race([dl.click().catch(() => {}), sleep(6000)]); await sleep(3000); shot('05-after-download-tap');
+const dl = page.getByRole('dialog').getByRole('link', { name: 'Download' }); await dl.scrollIntoViewIfNeeded(); await sleep(400); shot('04-settings-update'); await Promise.race([dl.click().catch(() => {}), sleep(6000)]); await sleep(3000); shot('05-after-download-tap');
 log('after Download, in front:', sh("dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity' | head -2").trim());
 });
 page = await open(); if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape');
