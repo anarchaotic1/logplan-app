@@ -9,16 +9,64 @@
   --a22:color-mix(in srgb,var(--accent) 22%,transparent);--a50:color-mix(in srgb,var(--accent) 50%,transparent);
   --r-s:12px;--r-m:16px;--r-l:20px;--r-xl:24px;
   --f-head:'Space Grotesk',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif;--f-mono:'Space Mono',ui-monospace,monospace;
-  --ease:cubic-bezier(.3,.9,.2,1);--pop:cubic-bezier(.3,1.6,.4,1);
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
 }
+/* Motion: one spring per kind of movement, written as `duration easing` for a transition or an animation. Generated from src/motion.ts
+   (tests/motion.test.ts compares them). First the nearest plain curves for WebViews older than 113, then the springs themselves. */
+:root{
+  --touch:150ms cubic-bezier(.2,.75,.25,1);
+  --enter:220ms cubic-bezier(.2,.75,.25,1);
+  --screen:320ms cubic-bezier(.2,.75,.25,1);
+  --fling:380ms cubic-bezier(.2,.75,.25,1);
+  --leave:200ms cubic-bezier(.2,.75,.25,1);
+  --fade:190ms cubic-bezier(.2,.75,.25,1);
+  --draw:512ms cubic-bezier(.2,.75,.25,1);
+  --step:20ms;--flourish:900ms cubic-bezier(.2,.75,.25,1);--wash:1.2s ease-in-out;
+}
+@supports (transition-timing-function:linear(0,1)){:root{
+  --touch:150ms linear(0,0.04,0.134,0.252,0.375,0.491,0.595,0.685,0.759,0.82,0.868,0.905,0.933,0.954,0.97,0.981,0.989,0.994,1);
+  --enter:220ms linear(0,0.043,0.142,0.264,0.39,0.508,0.612,0.7,0.773,0.831,0.877,0.912,0.938,0.958,0.972,0.982,0.989,0.994,1);
+  --screen:320ms linear(0,0.039,0.132,0.248,0.369,0.484,0.588,0.678,0.753,0.814,0.863,0.901,0.93,0.951,0.968,0.979,0.987,0.993,1);
+  --fling:380ms linear(0,0.068,0.217,0.391,0.556,0.696,0.806,0.887,0.943,0.979,1,1.011,1.016,1.016,1.014,1.012,1.009,1.006,1);
+  --leave:200ms linear(0,0.066,0.203,0.354,0.495,0.615,0.712,0.787,0.845,0.888,0.919,0.942,0.959,0.971,0.98,0.986,0.99,0.993,1);
+  --fade:190ms linear(0,0.068,0.207,0.361,0.503,0.623,0.719,0.794,0.851,0.893,0.923,0.946,0.962,0.973,0.981,0.987,0.991,0.994,1);
+  --draw:512ms linear(0,0.039,0.132,0.248,0.369,0.484,0.588,0.678,0.753,0.814,0.863,0.901,0.93,0.951,0.968,0.979,0.987,0.993,1);
+}}
 html{font-size:100%;-webkit-text-size-adjust:100%}
 html.lg{font-size:118.75%}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body,#root{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);font-size:1rem;line-height:1.45;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}
+/* Entrances. A screen, a day or a row is there at once and settles while it can already be used. All of them are transform and opacity only. */
+@keyframes appear{from{opacity:0}}
+@keyframes rise{from{transform:translateY(8px)}}
+@keyframes arrive{from{transform:translateY(8px) scale(.97)}}
+@keyframes slide{from{transform:translateX(var(--dx,0))}}
+@keyframes grow{from{transform:scale(.96)}}
+@keyframes back{from{transform:scale(1.03)}}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.in-tab{animation:appear var(--fade) backwards,rise var(--screen) backwards}
+.in-fade{animation:appear var(--fade) backwards}
+.in-slide{animation:appear var(--fade) backwards,slide var(--screen) backwards}
+.in-grow{animation:appear var(--fade) backwards,grow var(--screen) backwards}
+.in-back{animation:appear var(--fade) backwards,back var(--screen) backwards}
+.arrive{animation:appear var(--fade) backwards,arrive var(--enter) backwards;transform-origin:20% 100%}
+
+/* Press: `data-press` is set in the same frame as the touch (src/motion.ts). In without a transition, out on a spring. */
+button,.pick,label.btn{transition:transform var(--touch),background-color var(--fade)}
+[data-press]{transform:scale(.97);transition-duration:0s!important}
+.icon-btn[data-press],.fab[data-press],.moon[data-press]{transform:scale(.92)}
+.check[data-press],.dots button[data-press],.cal-cell[data-press],.do-title[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.sky-open[data-press],.flip-btn[data-press],.toast [data-press]{transform:none}
+.check[data-press] .box,.dots button[data-press] i{transform:scale(.92);transition-duration:0s}
+.cal-cell[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.sky-open[data-press],.flip-btn[data-press],.toast [data-press],.swipe-fg:has(>.do-title[data-press]){background-color:var(--a08);transition-duration:0s}
+html.rm [data-press]{transform:none;opacity:.75}
+html.rm [data-press] :is(.box,i){transform:none}
+
+/* Anything endless stands still under what covers it, in the background, and off screen. */
+html.covered :is(.tw,.orbit,.breathe,.meteor,.yawn svg),html.away *,html.away *::before,html.away *::after,[data-off]{animation-play-state:paused!important}
+
 button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;text-align:inherit}
 :focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
 h1,h2,h3{font-family:var(--f-head);font-weight:600;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
@@ -49,12 +97,10 @@ html.rm .sky-bg i.tw{animation:none}
 .sep>*+*{border-top:1px solid var(--line)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
 
-.icon-btn{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--line);background:var(--surface);transition:transform .2s var(--ease),background .2s}
-.icon-btn:active{transform:scale(.9)}
+.icon-btn{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--line);background:var(--surface)}
 .icon-btn.bare{border:0;background:none}
 .icon-btn.on{color:var(--accent);border-color:var(--a50)}
-.btn{min-height:48px;padding:8px 18px;border-radius:24px;border:1px solid var(--line-2);background:var(--surface);font-weight:500;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .2s var(--ease),background .2s}
-.btn:active{transform:scale(.96)}
+.btn{min-height:48px;padding:8px 18px;border-radius:24px;border:1px solid var(--line-2);background:var(--surface);font-weight:500;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 .btn.primary{background:var(--accent);color:var(--ink);border-color:transparent;font-weight:600}
 .btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
 .btn.block{width:100%}
@@ -69,34 +115,33 @@ html.rm .sky-bg i.tw{animation:none}
 
 .field{display:flex;flex-direction:column;gap:6px}
 .field>span{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.input,textarea.input{width:100%;min-height:48px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-s);padding:10px 12px;font-size:1rem;outline-offset:1px;transition:border-color .2s}
+.input,textarea.input{width:100%;min-height:48px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-s);padding:10px 12px;font-size:1rem;outline-offset:1px;transition:border-color var(--fade)}
 .input:focus{border-color:var(--accent)}
 textarea.input{resize:none;line-height:1.5;display:block}
 .input::placeholder,.bare-input::placeholder{color:var(--muted);opacity:1}
 .bare-input{background:none;border:0;width:100%;padding:10px 0;min-height:48px;resize:none;line-height:1.4;display:block}
-.switch{appearance:none;width:52px;height:32px;border-radius:16px;border:1px solid var(--line-2);background:var(--surface-2);position:relative;flex:none;cursor:pointer;margin:8px 0;transition:background .2s}
-.switch::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform .25s var(--ease),background .2s}
+.switch{appearance:none;width:52px;height:32px;border-radius:16px;border:1px solid var(--line-2);background:var(--surface-2);position:relative;flex:none;cursor:pointer;margin:8px 0;transition:background-color var(--fade)}
+.switch::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform var(--touch),background-color var(--fade)}
 .switch:checked{background:var(--a22);border-color:var(--accent)}
 .switch:checked::after{transform:translateX(20px);background:var(--accent)}
 .switch:disabled{opacity:.45}
 
 /* the check: a 48 px target around a 28 px circle. Done = filled circle AND a tick, never colour alone. */
 .check{width:48px;height:48px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
-.check .box{width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;position:relative;transition:background .25s var(--ease),transform .3s var(--ease)}
+.check .box{width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;position:relative;transition:background-color var(--fade),transform var(--touch)}
 .check.big .box{width:38px;height:38px}
 .check[aria-checked=true] .box{background:var(--accent)}
-.check:active .box{transform:scale(.86)}
-.check svg{width:62%;height:62%;stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .38s var(--ease) .04s}
+.check svg{width:62%;height:62%;stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset var(--draw)}
 .check[aria-checked=true] svg{stroke-dashoffset:0}
 .check .box::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none}
-.check.flash .box::after{animation:flash .7s ease-out}
+.check.flash .box::after{animation:flash var(--flourish)}
 @keyframes flash{0%{opacity:.9}100%{opacity:0}}
 .struck{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
 
 /* rows with one-tap completion and swipe-right */
 .swipe{position:relative;overflow:hidden}
 .swipe-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:14px;color:var(--accent);background:linear-gradient(90deg,var(--a22),transparent 70%);pointer-events:none}
-.swipe-fg{position:relative;display:flex;align-items:center;gap:4px;min-height:56px;touch-action:pan-y}
+.swipe-fg{position:relative;display:flex;align-items:center;gap:4px;min-height:56px;touch-action:pan-y;transition:background-color var(--fade)}
 .do-title{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 0;overflow-wrap:anywhere}
 .do-time{font-family:var(--f-mono);font-size:.8125rem;color:var(--accent);flex:none;min-width:3.1em;margin-right:14px}
 .do-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
@@ -112,14 +157,18 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .blocks .sep{container:blocks/inline-size}
 
 /* bottom nav */
-.nav{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 14px);min-height:68px;z-index:20;max-width:520px;margin:0 auto;border-radius:var(--r-xl);border:1px solid var(--line);background:var(--bar);display:flex;align-items:stretch;justify-content:space-around;padding:6px;transition:transform .3s var(--ease)}
+.nav{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 14px);min-height:68px;z-index:20;max-width:520px;margin:0 auto;border-radius:var(--r-xl);border:1px solid var(--line);background:var(--bar);display:flex;align-items:stretch;justify-content:space-around;padding:6px;transition:transform var(--screen)}
 .kb .nav{transform:translateY(160%)}
 .shell::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(var(--safe-b) + 104px);z-index:19;pointer-events:none;background:linear-gradient(transparent,var(--bg) 62%)}
-.nav .tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:6px 4px;border-radius:16px;color:var(--muted);font-size:.75rem;font-weight:500;z-index:0}
+.tabs{position:relative;display:flex}
+.nav .tabs{flex:1;align-items:stretch;justify-content:space-around;min-width:0}
+.nav .tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;justify-content:center;padding:6px 4px;border-radius:16px;color:var(--muted);font-size:.75rem;font-weight:500;z-index:1}
+.tab{transition:transform var(--touch),color var(--fade)}
 .tab.on{color:var(--accent);font-weight:600}
-.tab .pill{position:absolute;inset:0;border-radius:24px;background:var(--pill);z-index:-1}
-.fab{position:fixed;right:max(20px,calc(50% - 260px + 4px));bottom:calc(var(--safe-b) + 98px);z-index:21;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px var(--a50);transition:transform .25s var(--ease)}
-.fab:active{transform:scale(.9)}
+.pill{position:absolute;left:0;top:0;border-radius:24px;background:var(--pill);transition:transform var(--enter);pointer-events:none}
+.fab{position:fixed;right:max(20px,calc(50% - 260px + 4px));bottom:calc(var(--safe-b) + 98px);z-index:21;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px var(--a50);transition:transform var(--enter),opacity var(--fade)}
+/* Under a sheet the button shrinks away and is then out of reach, but stays in the page so focus can come back to it. */
+.fab.out{transform:scale(.5);opacity:0;visibility:hidden;pointer-events:none;transition:transform var(--leave),opacity var(--fade),visibility 0s linear .2s}
 .kb .fab{transform:translateY(400%)}
 
 /* sheet, toast */
@@ -127,8 +176,8 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;max-height:92%;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--line-2);border-bottom:0;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px 16px calc(var(--safe-b) + 20px)}
 .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 8px;flex:none}
 .sheet-body{overflow-y:auto;display:flex;flex-direction:column;gap:14px;scrollbar-width:none;padding:4px}
-.toast-zone{position:fixed;left:16px;right:88px;bottom:calc(var(--safe-b) + 98px);z-index:60;pointer-events:none;display:flex}
-.toast{pointer-events:auto;min-height:56px;background:var(--toast);border:1px solid var(--line-2);border-radius:22px;padding:6px 8px 6px 16px;font-size:.9375rem;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:100%}
+.toast-zone{position:fixed;left:16px;right:88px;bottom:calc(var(--safe-b) + 98px);z-index:60;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start}
+.toast{grid-area:1/1;transform-origin:0 100%;pointer-events:auto;min-height:56px;background:var(--toast);border:1px solid var(--line-2);border-radius:22px;padding:6px 8px 6px 16px;font-size:.9375rem;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:100%}
 .toast button{color:var(--accent);font-weight:600;min-height:48px;min-width:48px;padding:0 10px;text-decoration:underline;text-underline-offset:3px}
 
 /* ring */
@@ -137,11 +186,16 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .big-num{font-family:var(--f-head);font-size:min(3.1rem,66px);font-weight:600;line-height:1;letter-spacing:-.02em;display:inline-flex;align-items:baseline}
 .roll{display:inline-block;position:relative;overflow:hidden;height:1em;line-height:1}
 .roll>span{display:block}
-.arc{transition:stroke-opacity .5s var(--ease)}
+.arc{transition:stroke-opacity var(--draw)}
+.ring-wrap.first .arc-in{animation:appear var(--draw) calc(var(--i)*60ms) backwards}
+.ring-now{position:absolute;inset:0;pointer-events:none;transition:transform var(--screen)}
+.ring-wrap.first .ring-now{animation:sweep var(--flourish) backwards}
+@keyframes sweep{from{transform:rotate(0)}}
 .arc-glow{opacity:.2}
-.arc-glow.ignite{animation:ignite .9s var(--ease)}
+.arc-glow.ignite{animation:ignite var(--flourish)}
 @keyframes ignite{0%{opacity:0}25%{opacity:.85}100%{opacity:.2}}
 .comet{position:absolute;inset:17px;border-radius:50%;background:conic-gradient(from -42deg,transparent 0deg,color-mix(in srgb,#fff 55%,transparent) 42deg,transparent 42.5deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 10px),#000 calc(100% - 9.5px));mask:radial-gradient(closest-side,transparent calc(100% - 10px),#000 calc(100% - 9.5px));opacity:.55}
+html.rm .comet{display:none}
 .notice{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;background:var(--a08);border:1px solid var(--a50);border-radius:var(--r-m);padding:6px 6px 6px 14px;font-size:.9375rem}
 
 /* hour timeline: 96 px per hour, so a 30-minute block is a 48 px target */
@@ -149,7 +203,7 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .tl-hour{display:flex;gap:10px;height:96px;border-top:1px solid var(--line)}
 .tl-hour>span{width:44px;flex:none;font-family:var(--f-mono);font-size:.75rem;color:var(--muted);padding-top:4px}
 .tl-hour>button{flex:1}
-.tl-block{position:absolute;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,#071126);border:1px solid var(--a50);display:flex;align-items:center;overflow:hidden}
+.tl-block{position:absolute;top:0;transition:transform var(--screen),background-color var(--fade);border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,#071126);border:1px solid var(--a50);display:flex;align-items:center;overflow:hidden}
 .tl-block.done{background:color-mix(in srgb,var(--accent) 16%,#071126)}
 .tl-block>button.grow{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:2px 10px 2px 0;min-height:0;line-height:1.25}
 .tl-now{position:absolute;left:44px;right:0;height:2px;background:#fff;border-radius:1px;box-shadow:0 0 10px rgba(255,255,255,.8);pointer-events:none}
@@ -157,7 +211,7 @@ textarea.input{resize:none;line-height:1.5;display:block}
 
 /* sleep arc */
 .sleep-arc{width:100%;max-width:340px;display:block;margin:0 auto;touch-action:pan-y;overflow:visible}
-.sleep-fill{transition:stroke-dasharray .45s var(--ease),stroke-dashoffset .45s var(--ease)}
+.sleep-fill{transition:stroke-dasharray var(--screen),stroke-dashoffset var(--screen)}
 .sleep-arc.drag .sleep-fill{transition:none}
 .handle{cursor:grab;outline:none;touch-action:none}
 .sleep-times{display:flex;justify-content:space-around;text-align:center}
@@ -166,22 +220,17 @@ textarea.input{resize:none;line-height:1.5;display:block}
 
 /* calendar */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.cal-cell{min-height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;border:1px solid transparent;padding:3px 0;animation:calpop .55s var(--pop) both}
-@keyframes calpop{from{transform:translateX(var(--dx,0)) scale(.5);opacity:0}}
-.cal-cell.out{opacity:.45;animation-name:calpop-out}
-@keyframes calpop-out{from{transform:translateX(var(--dx,0)) scale(.5);opacity:0}to{opacity:.45}}
+.cal-cell{min-height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;border:1px solid transparent;padding:3px 0}
+.cal-cell.out{opacity:.45}
+.cal.first .ringbox svg{animation:pop var(--enter) calc(var(--i)*var(--step)) backwards}
 .cal-cell.sel{border-color:var(--accent)}
 .cal-cell.today .num{color:var(--accent);font-weight:700}
 .cal-cell .num{font-family:var(--f-mono);font-size:.8125rem;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .cal-cell .ringbox{position:relative;width:40px;height:40px}
 .cal-cell svg{overflow:visible}
-.cal-cell.full .cal-ring{filter:drop-shadow(0 0 3px var(--accent))}
-.breathe{transform-box:fill-box;transform-origin:center;animation:breathe 3.2s ease-in-out infinite}
+.breathe{position:absolute;inset:1px;border-radius:50%;border:1.2px solid var(--accent);animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.3}}
-.cal-ring{animation:draw .9s var(--ease) both}
-@keyframes draw{from{stroke-dashoffset:var(--c)}}
-.day-card{animation:cardup .55s var(--ease) both;gap:8px;scroll-margin-bottom:124px}
-@keyframes cardup{from{transform:translateY(36px) scale(.96);opacity:0}}
+.day-card{gap:8px;scroll-margin-bottom:124px}
 .cal-marks{display:flex;gap:3px;align-items:center;height:6px}
 .cal-marks i{display:block;background:var(--text)}
 .cal-marks .meal{width:5px;height:5px;border-radius:50%}
@@ -193,8 +242,7 @@ textarea.input{resize:none;line-height:1.5;display:block}
 /* habits */
 .dots{display:flex;gap:0}
 .dots button{flex:1;min-height:56px;min-width:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
-.dots button i{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1;color:var(--ink);transition:background .25s,border-color .25s,transform .25s var(--pop);animation:starin .45s var(--pop) both;animation-delay:inherit}
-.dots button:active i{transform:scale(.86)}
+.dots button i{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1;color:var(--ink);transition:background-color var(--fade),border-color var(--fade),transform var(--touch)}
 .dots button.on{color:var(--accent)}
 .dots button.on i{background:var(--accent);border-color:var(--accent)}
 .dots button.on i::after{content:'✓';font-weight:700}
@@ -203,23 +251,25 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .dots button.today i{border-color:var(--text)}
 .dots button.today.on i{border-color:var(--accent)}
 .dots button:disabled{opacity:.4}
-.habit-card{padding:8px 6px;gap:2px;animation:rise .6s var(--ease) both}
+.habit-card{padding:8px 6px;gap:2px}
 .orbs{display:flex;gap:12px 8px;flex-wrap:wrap;padding:6px 2px 2px;justify-content:space-around}
 .orb-box{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:5.25rem}
-.orb{position:relative;width:4.5rem;height:4.5rem;border-radius:50%;border:2px solid var(--line-2);background:var(--surface);display:flex;align-items:center;justify-content:center;transition:border-color .4s,transform .25s var(--pop)}
-.orb:active{transform:scale(.94)}
+.orb{position:relative;width:4.5rem;height:4.5rem;border-radius:50%;border:2px solid var(--line-2);background:var(--surface);display:flex;align-items:center;justify-content:center;transition:border-color var(--draw),transform var(--touch)}
+.orbs.first .orb{animation:pop var(--enter) calc(var(--i)*var(--step)) backwards}
 .orb.on{border-color:var(--accent)}
 .orb-clip{position:absolute;inset:0;border-radius:50%;overflow:hidden}
-.orb-liq{position:absolute;left:0;right:0;bottom:0;background:var(--accent);transition:height .9s var(--ease)}
-.orb-liq svg{position:absolute;left:0;top:-8px;width:200%;height:10px;display:block;animation:wave 2.2s linear infinite}
+.orb-liq{position:absolute;inset:0;background:var(--accent);transition:transform var(--draw),opacity var(--fade)}
+.orb-liq svg{position:absolute;left:0;top:-8px;width:200%;height:10px;display:block}
+/* The surface only shows while the liquid climbs, so the wave runs once with it and nothing is left looping behind a full orb. */
+.orb.on .orb-liq svg{animation:wave 2.2s linear}
 @keyframes wave{to{transform:translateX(-50%)}}
-.orb:not(.on) .orb-liq svg,html.rm .orb-liq svg{animation:none}
-.orb-num{position:relative;font-family:var(--f-head);font-weight:600;font-size:1.5rem;color:var(--text);transition:color .4s;background:var(--surface);border-radius:12px;padding:0 6px;line-height:1.3}
+html.rm .orb-liq svg{animation:none!important}
+.orb-num{position:relative;font-family:var(--f-head);font-weight:600;font-size:1.5rem;color:var(--text);transition:color var(--draw),background-color var(--draw);background:var(--surface);border-radius:12px;padding:0 6px;line-height:1.3}
 .orb.on .orb-num{color:var(--ink);background:var(--accent)}
-.orb-burst{position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:burst .8s ease-out both}
+.orb-burst{position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:burst var(--flourish) both}
 @keyframes burst{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
 .heat12{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);align-content:start;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
-.heat12 i{aspect-ratio:1/1;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);position:relative;animation:starin .4s var(--pop) both}
+.heat12 i{aspect-ratio:1/1;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);position:relative}
 .heat12 i.on{background:var(--accent);border-color:var(--accent)}
 .heat12 i.on::after{content:'';position:absolute;inset:32%;border-radius:50%;background:var(--ink)}
 .heat12 i.rest{border-style:dashed;background:transparent}.heat12 i.future{background:transparent;border-color:transparent}
@@ -228,7 +278,7 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .seg button{flex:1;min-width:0;overflow-wrap:anywhere;min-height:44px;border-radius:22px;font-size:.9375rem;font-weight:500;color:var(--muted);position:relative;z-index:1;text-align:center;padding:2px 6px}
 .seg button::after{content:'';position:absolute;inset:-5px 0}
 .seg button[aria-pressed=true]{color:var(--accent);font-weight:600}
-.seg .seg-pill{position:absolute;left:3px;top:3px;bottom:3px;border-radius:22px;background:var(--pill);border:1px solid var(--a50);transition:transform .38s var(--ease)}
+.seg .seg-pill{position:absolute;left:3px;top:3px;bottom:3px;border-radius:22px;background:var(--pill);border:1px solid var(--a50);transition:transform var(--enter)}
 .note{font-size:.875rem;color:var(--muted);background:var(--surface);border-radius:var(--r-m);padding:12px 14px;border:1px dashed var(--line-2)}
 .empty{color:var(--muted);font-size:.9375rem;text-align:center;padding:16px 8px}
 
@@ -251,7 +301,9 @@ textarea.input{resize:none;line-height:1.5;display:block}
 @media (min-width:860px){
   .shell{flex-direction:row}
   .side{display:flex;flex-direction:column;gap:6px;width:232px;flex:none;padding:28px 16px;border-right:1px solid var(--line);background:rgba(4,10,24,.7)}
-  .side .tab{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:14px;color:var(--muted);font-weight:500;font-size:1rem;position:relative;width:100%;z-index:0}
+  .side .tabs{flex-direction:column;gap:6px}
+  .side .pill{border-radius:14px}
+  .side .tab{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:14px;color:var(--muted);font-weight:500;font-size:1rem;position:relative;width:100%;z-index:1}
   .side .tab.on{color:var(--accent)}
   .side kbd,.glance kbd{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
   .side kbd{margin-left:auto}
@@ -263,25 +315,20 @@ textarea.input{resize:none;line-height:1.5;display:block}
   .fab{right:372px;bottom:28px}
   .sheet{bottom:auto;top:50%;border-bottom:1px solid var(--line-2);border-radius:var(--r-xl);max-height:86%;translate:0 -50%;padding-top:20px}
   .sheet .grab{display:none}
-  .toast-zone{left:0;right:0;justify-content:center;bottom:28px}
+  .toast-zone{left:0;right:0;justify-items:center;bottom:28px}
 }
 @media (pointer:fine){
   .cursor-dot,.cursor-ring{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:200;will-change:transform}
   .cursor-dot{width:8px;height:8px;margin:-4px;background:var(--accent);box-shadow:0 0 12px var(--accent);mix-blend-mode:screen}
-  .cursor-ring{width:32px;height:32px;margin:-16px;border:1px solid var(--a50);transition:scale .2s var(--ease)}
+  .cursor-ring{width:32px;height:32px;margin:-16px;border:1px solid var(--a50);transition:scale var(--touch)}
   .cursor-ring.down{scale:1.5}
 }
 @media (pointer:coarse){.cursor-dot,.cursor-ring{display:none}}
 
-/* shared-element transitions between screens */
-::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:var(--ease)}
-::view-transition-group(cal-day),::view-transition-group(day-ring){animation-duration:.42s;animation-timing-function:var(--ease)}
-::view-transition-old(cal-day),::view-transition-new(cal-day){height:100%;object-fit:cover;object-position:top}
-
 /* Reduce motion (system setting or the in-app switch): no movement, only short fades. */
 html.rm *,html.rm *::before,html.rm *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
 html.rm .check.flash .box::after{animation-duration:.7s!important}
-html.rm::view-transition-group(*),html.rm::view-transition-old(*),html.rm::view-transition-new(*){animation:none!important}
+html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appear .15s linear!important}
 
 /* v2.2 sparks from a completed check */
 .sparks{position:fixed;left:0;top:0;z-index:75;pointer-events:none}
@@ -299,13 +346,17 @@ html.rm::view-transition-group(*),html.rm::view-transition-old(*),html.rm::view-
 .moon-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 .moon.yawn svg{animation:yawn 6s ease-in-out infinite}
 @keyframes yawn{0%,80%,100%{transform:none}90%{transform:scale(1.1,.88)}}
-.sky-star{transform-box:fill-box;transform-origin:center;animation:starin .6s var(--pop) both;transition:fill .4s}
-@keyframes starin{from{transform:scale(0);opacity:0}}
-.sky-star.wish{animation:tw 1s ease-in-out 3}
-.sky-edge{transition:stroke-dasharray .7s var(--ease),opacity .2s}
-.sky-flare{transform-box:fill-box;transform-origin:center;animation:flare .9s ease-out both}
+.sky-star{transform-box:fill-box;transform-origin:center;transition:fill var(--fade)}
+/* Once per app start the constellation draws itself: stars one after another, then the lit lines. Nothing waits for it. */
+.sky.first .sky-star{animation:star var(--draw) calc(var(--i)*50ms) backwards}
+.sky.first .sky-edge{animation:line var(--draw) calc(250ms + var(--i)*60ms) backwards}
+@keyframes star{from{transform:scale(0);opacity:0}}
+@keyframes line{from{stroke-dasharray:0 100}}
+.sky .sky-star.wish{animation:tw 1s ease-in-out 3}
+.sky-edge{transition:stroke-dasharray var(--draw),opacity var(--fade)}
+.sky-flare{transform-box:fill-box;transform-origin:center;animation:flare var(--flourish) both}
 @keyframes flare{from{transform:scale(1);opacity:.9}to{transform:scale(4.5);opacity:0}}
-.sky-wash{position:absolute;inset:-40px -60px;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--accent) 26%,transparent),transparent);animation:wash 2.4s ease-in-out both}
+.sky-wash{position:absolute;inset:-40px -60px;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--accent) 26%,transparent),transparent);animation:wash var(--wash) both}
 @keyframes wash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 .meteor{transform-box:fill-box;animation:meteor 1.6s ease-in 1.2s both}
 .meteor.loop{animation:meteorloop 16s ease-in 3s infinite both}
@@ -325,10 +376,9 @@ html.rm::view-transition-group(*),html.rm::view-transition-old(*),html.rm::view-
 .now.perfect{border-color:var(--accent);align-items:center;text-align:center;padding:34px 20px;background:var(--surface);gap:8px}
 
 /* eclipse focus */
-.eclipse{position:fixed;inset:0;z-index:70;background:#02050F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;overflow-y:auto;animation:fin .5s ease both}
-@keyframes fin{from{opacity:0}}
+.eclipse{position:fixed;inset:0;z-index:70;background:#02050F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;overflow-y:auto}
 .eclipse svg{width:min(280px,64vw);height:auto;margin:14px 0;flex:none;overflow:hidden;border-radius:50%}
-.eclipse .corona{transform-box:fill-box;transform-origin:center;animation:corona 4s ease-in-out infinite;transition:opacity .8s}
+.eclipse .corona{transform-box:fill-box;transform-origin:center;animation:corona 4s ease-in-out infinite;transition:opacity var(--draw)}
 @keyframes corona{50%{transform:scale(1.08)}}
 .eclipse .disc{transition:transform 1s linear}
 .eclipse-time{font-family:var(--f-head);font-size:2.75rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -336,7 +386,7 @@ html.rm::view-transition-group(*),html.rm::view-transition-old(*),html.rm::view-
 /* meals: the header that flips, the time spine, the meal view */
 .flip{position:relative;height:160px;perspective:900px}
 .flip.empty{height:184px}
-.flip-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s var(--ease)}
+.flip-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform var(--draw)}
 .flip.back .flip-inner{transform:rotateX(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:var(--r-xl);background:var(--surface);overflow:hidden}
 .face.a{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
@@ -350,18 +400,15 @@ html.rm .flip.back .face.a{display:none}
 .macro-row{display:flex;justify-content:space-around;gap:8px}
 .macro{display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}
 .macro svg{width:70px;height:70px}
-.ring-draw{animation:ringdraw 1s var(--ease) .3s both}
-@keyframes ringdraw{from{stroke-dasharray:0 100}}
-.dot-in{transform-box:fill-box;transform-origin:center;animation:starin .5s var(--pop) both}
+.macro-ring{transition:stroke-dasharray var(--draw),opacity var(--fade)}
+.ring-draw,.flip.first .macro-ring{animation:line var(--draw) backwards}
 .spine{position:relative;display:flex;flex-direction:column}
 .spine::before{content:'';position:absolute;left:49px;top:8px;bottom:8px;width:2px;background:var(--line)}
-.meal-row{position:relative;display:flex;align-items:center;gap:12px;min-height:108px;width:100%;border-radius:var(--r-l);animation:rise .6s var(--ease) both}
-@keyframes rise{from{transform:translateY(14px);opacity:0}}
-.meal-row.drop{animation:drop .8s var(--ease) both}
-@keyframes drop{0%{transform:translateY(-70px) scale(.5);opacity:0}60%{transform:translateY(6px) scale(1.04);opacity:1}100%{transform:none}}
+.meal-row{position:relative;display:flex;align-items:center;gap:12px;min-height:108px;width:100%;border-radius:var(--r-l)}
+.spine.first .plate{animation:pop var(--enter) calc(var(--i)*var(--step)) backwards}
 .plate{position:relative;width:100px;height:100px;flex:none;display:block}
 .plate svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.plate .orbit{transform-origin:50px 50px;animation:orbit 36s linear infinite}
+.plate .orbit{animation:orbit 36s linear infinite}
 @keyframes orbit{to{transform:rotate(360deg)}}
 html.rm .plate .orbit{animation:none}
 .plate-photo{position:absolute;left:16px;top:16px;width:68px;height:68px;border-radius:50%;overflow:hidden;background:var(--surface-2);border:1px solid var(--line-2)}
@@ -371,8 +418,7 @@ html.rm .plate .orbit{animation:none}
 .gchip{justify-content:center;border:2px solid var(--g);background:transparent}
 .gchip.on{background:var(--g);border-color:var(--g);color:var(--ink)}
 .chip.size{min-width:48px;justify-content:center;padding:6px 0;font-family:var(--f-mono)}
-.meal-view{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto;animation:grow .55s var(--ease) both;transform-origin:20% 45%}
-@keyframes grow{from{transform:scale(.3);opacity:.3;border-radius:40px}}
+.meal-view{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .meal-hero{flex:1 1 30%;min-height:140px;background:var(--surface-2);overflow:hidden}
 .meal-hero img{width:100%;height:100%;object-fit:cover;display:block}
 .meal-bar{position:absolute;left:0;right:0;top:0;padding:calc(var(--safe-t) + 10px) 12px 10px;display:flex;justify-content:space-between}

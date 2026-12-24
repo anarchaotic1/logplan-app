@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { fmtDur, fmtMin, parseHM, type ISODate } from '../lib/dates';
-import { db, byTypeDate } from '../lib/db';
+import { byTypeDate } from '../lib/db';
 import type { Sleep } from '../lib/model';
 import { sleepDur, sleepMin, sleepPos } from '../lib/day';
 import { saveSleep } from '../data';
-import { useLive } from '../hooks';
 import { useApp } from '../store';
 import { haptic } from '../lib/native';
 import { removeWithUndo } from './act';
@@ -18,8 +17,7 @@ const GAP = 30 / (18 * 60); // bedtime and wake time stay at least 30 minutes ap
  *  A saved night is locked: nothing on the card changes it until the lock is tapped. Unlocked, it has two draggable handles that are
  *  also keyboard sliders, two time fields that do the same job, and Clear. It locks again with Done, when the day or tab is left,
  *  and when the app goes to the background. */
-export function SleepCard({ date, isToday }: { date: ISODate; isToday: boolean }) {
-  const rec = useLive(async () => { const r = (await db.rec.get(`sleep:${date}`)) as Sleep | undefined; return r && !r.deleted ? r : null; }, [date], null);
+export const SleepCard = memo(function SleepCard({ date, isToday, rec }: { date: ISODate; isToday: boolean; rec: Sleep | null }) {
   const announce = useApp((s) => s.announce);
   const [unlocked, setUnlocked] = useState(false);
   useEffect(() => {
@@ -102,7 +100,7 @@ export function SleepCard({ date, isToday }: { date: ISODate; isToday: boolean }
         : <div className="sleep-times"><span><span className="label">Bedtime</span><b>{fmtMin(bed)}</b></span><span><span className="label">Woke up</span><b>{fmtMin(wake)}</b></span></div>}
     </section>
   );
-}
+});
 function EmptySleep({ date, isToday, onLog }: { date: ISODate; isToday: boolean; onLog: (bed: number, wake: number) => void }) {
   // Start from the most recent night that was logged, so a regular sleeper only nudges the handles.
   const [last, setLast] = useState<Sleep | null>(null);

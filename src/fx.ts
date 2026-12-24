@@ -1,5 +1,6 @@
 /** Completion effects: a few sparks from the check, or (with reduced motion) a still highlight. */
 import { reducedNow } from './store';
+import { FALLBACK } from './motion';
 
 function sparks(x: number, y: number) {
   const box = document.createElement('div');
@@ -11,7 +12,7 @@ function sparks(x: number, y: number) {
     const a = (i / N) * Math.PI * 2 + Math.random() * 0.5, d = 26 + Math.random() * 34;
     box.appendChild(s);
     s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 6}px) scale(.2)`, opacity: 0 }],
-      { duration: 520 + Math.random() * 260, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
+      { duration: 520 + Math.random() * 260, easing: FALLBACK, fill: 'forwards' });
   }
   document.body.appendChild(box);
   setTimeout(() => box.remove(), 900);

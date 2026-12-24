@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { flushSync } from 'react-dom';
 import { isoDate, logicalDay, type ISODate } from './lib/dates';
 import { kvGet, kvSet } from './lib/db';
 import { CATS } from './lib/model';
@@ -22,7 +21,7 @@ export interface SheetState { kind: string; props?: any }
 export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
 
 interface State {
-  tab: Tab; date: ISODate; dir: number; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; focusHidden: boolean; mealOpen: string | null;
+  tab: Tab; date: ISODate; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; focusHidden: boolean; mealOpen: string | null;
   sheet: SheetState | null; toast: Toast | null; live: string; settings: Settings; ready: boolean;
   setTab(t: Tab): void; setDate(d: ISODate): void; setCalDay(d: ISODate | null): void; open(kind: string, props?: any): void; close(): void;
   say(text: string, action?: Toast['action']): void; announce(text: string): void;
@@ -33,21 +32,16 @@ export function reducedNow(): boolean {
   const m = useApp.getState().settings.motion;
   return m === 'reduce' || (m === 'system' && typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
-/** Runs a state change inside a view transition where the browser supports it (shared-element motion between screens). */
-export function transition(fn: () => void) {
-  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (!d.startViewTransition || reducedNow()) { fn(); return; }
-  d.startViewTransition(() => flushSync(fn));
-}
 const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useApp = create<State>((set, get) => ({
-  tab: 'today', date: isoDate(new Date()), dir: 0, calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null,
+  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null,
   sheet: null, toast: null, live: '', settings: DEFAULTS, ready: false,
-  setTab: (tab) => { if (tab !== get().tab) transition(() => set({ tab })); },
-  setDate: (date) => set({ date, dir: date > get().date ? 1 : date < get().date ? -1 : 0 }),
-  setCalDay: (calDay) => set(calDay ? { calDay, dir: calDay > (get().calDay || calDay) ? 1 : calDay < (get().calDay || calDay) ? -1 : 0, calMonth: monthOf(calDay) } : { calDay }),
+  // Tabs swap at once and nothing is held back while a page settles, so quick taps always end on the last one.
+  setTab: (tab) => { if (tab !== get().tab) set({ tab }); },
+  setDate: (date) => { if (date !== get().date) set({ date }); },
+  setCalDay: (calDay) => set(calDay ? { calDay, calMonth: monthOf(calDay) } : { calDay }),
   // The control that opened a sheet gets focus back when the sheet closes (it may be hidden while the sheet is up).
   open: (kind, props) => { if (!get().sheet) opener = document.activeElement as HTMLElement | null; set({ sheet: { kind, props } }); },
   close: () => { set({ sheet: null }); const el = opener; opener = null; requestAnimationFrame(() => { if (el?.isConnected && !get().sheet) el.focus({ preventScroll: true }); }); },

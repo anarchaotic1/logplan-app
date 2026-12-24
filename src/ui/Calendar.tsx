@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { daysBetween, DOW, fmtMin, monthGrid, parseISO, type ISODate } from '../lib/dates';
-import { byType, byTypeDate, db } from '../lib/db';
-import type { Block, Countdown, Meal, Rec, Recurring, Sleep, Template } from '../lib/model';
+import { daysBetween, DOW, fmtMin, parseISO, type ISODate } from '../lib/dates';
+import { db } from '../lib/db';
+import type { Rec } from '../lib/model';
 import { adherenceByDay } from '../lib/day';
 import { searchRecs, type Hit } from '../lib/search';
-import { useLive, useNow, useReduce } from '../hooks';
-import { transition, useApp } from '../store';
+import { useDirection, useEvent, useLiveAt, useNow, useReduce } from '../hooks';
+import { useApp } from '../store';
+import { loadMonth, loadSetup } from '../queries';
+import { DRAG_BACK, nth, originOf, useFirstVisit, type Origin } from '../motion';
 import { applyTemplate, remove, saveDayAsTemplate } from '../data';
 import { haptic } from '../lib/native';
 import { removeWithUndo } from './act';
-import { Icon, Seg, SPRING } from './common';
+import { Icon, Screen, Seg } from './common';
 import { DayView, longDate } from './Day';
 
 const RR = 16, RC = 2 * Math.PI * RR;
@@ -18,41 +20,69 @@ const monthName = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', ye
 let lastPicked: ISODate | null = null;
 const KIND: Record<Hit['kind'], string> = { block: 'Block', todo: 'To-do', meal: 'Meal', intention: 'Journal' };
 
+// Where a day was opened from, so it grows from there and goes back there. The scroll position of the month is kept with it.
+const from: { origin: Origin | null; top: number } = { origin: null, top: 0 };
+const openDay = (g: ISODate, el: Element | null) => { from.origin = originOf(el); from.top = document.getElementById('main')?.scrollTop ?? 0; useApp.getState().setCalDay(g); };
+
 export function Calendar() {
   const calDay = useApp((s) => s.calDay), setCalDay = useApp((s) => s.setCalDay);
-  const [view, setView] = useState<'month' | 'setup'>('month');
-  if (calDay) return <DayView date={calDay} mode="calendar" onDate={setCalDay} onBack={() => transition(() => setCalDay(null))} />;
+  const [view, setView] = useState<'month' | 'setup'>('month'), [chose, setChose] = useState(false);
+  const was = useRef({ day: !!calDay, moved: false });
+  if (was.current.day !== !!calDay) was.current = { day: !!calDay, moved: true };
+  const { moved } = was.current;
+  if (calDay) return <Screen key="day" how={moved ? 'grow' : ''} origin={from.origin} top={0}><DayView date={calDay} mode="calendar" onDate={setCalDay} onBack={() => setCalDay(null)} /></Screen>;
   return (
-    <div className="page">
-      <header className="col" style={{ gap: 3 }}><span className="label">Any day, in full</span><h1>Calendar</h1></header>
-      <Seg label="Calendar view" value={view} onChange={(v) => transition(() => setView(v))} options={[{ v: 'month', l: 'Month' }, { v: 'setup', l: 'Setup' }]} />
-      {view === 'month' ? <Month /> : <Setup />}
-    </div>
+    <Screen key="month" how={moved ? 'back' : ''} origin={from.origin} top={from.top}>
+      <div className="page">
+        <header className="col" style={{ gap: 3 }}><span className="label">Any day, in full</span><h1>Calendar</h1></header>
+        <Seg label="Calendar view" value={view} onChange={(v) => { setChose(true); setView(v); }} options={[{ v: 'month', l: 'Month' }, { v: 'setup', l: 'Setup' }]} />
+        <div key={view} className={`col${chose ? ' in-fade' : ''}`} style={{ gap: 14 }}>{view === 'month' ? <Month /> : <Setup />}</div>
+      </div>
+    </Screen>
   );
 }
+/** One day of the month. Memoized: picking a day redraws two of the 42. */
+const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSleep, cds, onPick }: { g: ISODate; i: number; out: boolean; today: boolean; sel: boolean; n: number; done: number; hasMeal: boolean; hasSleep: boolean; cds?: string; onPick: (g: ISODate) => void }) {
+  const label = `${longDate(g)}${today ? ', today' : ''}. ${n ? `${done} of ${n} blocks done, ${Math.round((done / n) * 100)} percent` : 'No blocks'}${hasMeal ? ', meals logged' : ''}${hasSleep ? ', sleep logged' : ''}${cds ? `, countdown: ${cds}` : ''}.`;
+  return (
+    <button type="button" className={`cal-cell${out ? ' out' : ''}${today ? ' today' : ''}${sel ? ' sel' : ''}`} aria-label={label} aria-current={today ? 'date' : undefined} aria-pressed={sel} onClick={() => onPick(g)}>
+      <span className="ringbox">
+        {today && <i className="breathe" aria-hidden="true" />}
+        <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style={nth(Math.floor(i / 7))}>
+          <circle cx="20" cy="20" r={RR} fill="none" stroke="var(--line)" strokeWidth="3" />
+          {n > 0 && done >= n && <circle cx="20" cy="20" r={RR} fill="none" stroke="var(--a22)" strokeWidth="7" />}
+          {n > 0 && done > 0 && <circle className="cal-ring" cx="20" cy="20" r={RR} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" transform="rotate(-90 20 20)"
+            strokeDasharray={RC} strokeDashoffset={RC * (1 - done / n)} />}
+        </svg>
+        <span className="num">{parseISO(g).getDate()}</span>
+      </span>
+      <span className="cal-marks" aria-hidden="true">{hasMeal && <i className="meal" />}{hasSleep && <i className="sleep" />}</span>
+      {cds && <i className="cal-cd" aria-hidden="true" />}
+    </button>
+  );
+});
 
 function Month() {
   const { today } = useNow();
   const reduce = useReduce();
-  const calMonth = useApp((s) => s.calMonth), setCalDay = useApp((s) => s.setCalDay);
+  const target = useApp((s) => s.calMonth);
   const [q, setQ] = useState('');
-  const [dir, setDir] = useState(0);
-  const [picked, setPickedState] = useState<ISODate | null>(lastPicked); // survives the round trip into a day, so the day view shrinks back into its cell
+  const [picked, setPickedState] = useState<ISODate | null>(lastPicked); // survives the round trip into a day
   const setPicked = (g: ISODate) => { lastPicked = g; setPickedState(g); };
   const gridRef = useRef<HTMLDivElement>(null);
-  const d0 = parseISO(calMonth), y = d0.getFullYear(), m = d0.getMonth();
-  const grid = useMemo(() => monthGrid(y, m), [y, m]);
-  const blocks = useLive(() => byTypeDate<Block>('block', grid[0], grid[41]), [grid[0]], []);
-  const meals = useLive(() => byTypeDate<Meal>('meal', grid[0], grid[41]), [grid[0]], []);
-  const sleeps = useLive(() => byTypeDate<Sleep>('sleep', grid[0], grid[41]), [grid[0]], []);
-  const countdowns = useLive(() => byType<Countdown>('countdown'), [], []);
-  const byDay = useMemo(() => adherenceByDay(blocks), [blocks]);
-  const mealDays = useMemo(() => new Set(meals.map((x) => x.date)), [meals]);
-  const sleepDays = useMemo(() => new Set(sleeps.map((x) => x.date)), [sleeps]);
-  const cdBy = useMemo(() => { const mp = new Map<string, string[]>(); for (const c of countdowns) mp.set(c.target, [...(mp.get(c.target) || []), c.label]); return mp; }, [countdowns]);
+  // The month on screen: the previous one stays until the next one has been read, then it slides.
+  const month = useLiveAt('month', target, loadMonth(target)), calMonth = month.at, data = month.value;
+  const dir = useDirection(calMonth), first = useFirstVisit('calendar', !!data);
+  const d0 = parseISO(calMonth), m = d0.getMonth();
+  const byDay = useMemo(() => adherenceByDay(data?.blocks ?? []), [data?.blocks]);
+  const mealDays = useMemo(() => new Set(data?.meals.map((x) => x.date)), [data?.meals]);
+  const sleepDays = useMemo(() => new Set(data?.sleeps.map((x) => x.date)), [data?.sleeps]);
+  const cdBy = useMemo(() => { const mp = new Map<string, string[]>(); for (const c of data?.countdowns ?? []) mp.set(c.target, [...(mp.get(c.target) || []), c.label]); return mp; }, [data?.countdowns]);
 
-  const shift = (n: number) => { haptic(); setDir(n); const t = new Date(y, m + n, 1); useApp.setState({ calMonth: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-01` }); };
-  const pick = (g: ISODate) => { haptic(); setPicked(g); requestAnimationFrame(() => document.querySelector('.day-card')?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })); };
+  // Counted from the month that was asked for, so quick taps add up.
+  const shift = (n: number) => { haptic(); const c = parseISO(useApp.getState().calMonth), t = new Date(c.getFullYear(), c.getMonth() + n, 1); useApp.setState({ calMonth: `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-01` }); };
+  const [chosen, setChosen] = useState(false); // the day card rises when a day is tapped, not when the page opens
+  const pick = useEvent((g: ISODate) => { haptic(); setChosen(true); setPicked(g); requestAnimationFrame(() => document.querySelector('.day-card')?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })); });
   // Arrow keys move between days, like a grid.
   const keys = (e: React.KeyboardEvent) => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
@@ -61,44 +91,26 @@ function Month() {
     if (i < 0 || !cells[i + step]) return;
     e.preventDefault(); e.stopPropagation(); cells[i + step].focus();
   };
+  const grid = data?.grid ?? [], blocks = data?.blocks ?? [];
   const sel = picked && grid.includes(picked) ? picked : grid.includes(today) ? today : null;
   const selBlocks = sel ? blocks.filter((b) => b.date === sel && (b.title.trim() || b.log.trim())).sort((a, b) => a.start - b.start) : [];
   const selA = sel ? byDay.get(sel) : undefined;
   return <>
     <Search q={q} setQ={setQ} />
-    {!q.trim() && <>
+    {!q.trim() && data && <>
       <div className="row between">
         <button type="button" className="icon-btn" aria-label="Previous month" onClick={() => shift(-1)}><Icon name="left" /></button>
-        <motion.h2 key={calMonth} aria-live="polite" initial={reduce || !dir ? { opacity: 0 } : { opacity: 0, x: dir * 24 }} animate={{ opacity: 1, x: 0 }} transition={SPRING}>{monthName(d0)}</motion.h2>
+        <h2 key={calMonth} aria-live="polite" className={dir ? 'in-slide' : undefined} style={{ ['--dx' as string]: `${dir * 14}px` }}>{monthName(d0)}</h2>
         <button type="button" className="icon-btn" aria-label="Next month" onClick={() => shift(1)}><Icon name="right" /></button>
       </div>
       <div className="cal" aria-hidden="true">{DOW.map((x) => <span key={x} className="label" style={{ textAlign: 'center', letterSpacing: 0 }}>{x.slice(0, 2)}</span>)}</div>
-      <motion.div key={calMonth} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} style={{ touchAction: 'pan-y' }} drag={reduce ? false : 'x'} dragDirectionLock dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25} dragSnapToOrigin
+      <motion.div style={{ touchAction: 'pan-y' }} drag={reduce ? false : 'x'} dragDirectionLock dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25} dragSnapToOrigin dragTransition={DRAG_BACK}
         onDragEnd={(_, i) => { if (i.offset.x < -64 || i.velocity.x < -500) shift(1); else if (i.offset.x > 64 || i.velocity.x > 500) shift(-1); }}>
-        <div className="cal" ref={gridRef} role="group" aria-label={monthName(d0)} onKeyDown={keys} style={{ ['--dx' as string]: `${dir * 14}px` }}>
-          {grid.map((g, i) => {
-            const a = byDay.get(g), hasMeal = mealDays.has(g), hasSleep = sleepDays.has(g), cds = cdBy.get(g);
-            const label = `${longDate(g)}${g === today ? ', today' : ''}. ${a ? `${a.done} of ${a.n} blocks done, ${Math.round(a.value * 100)} percent` : 'No blocks'}${hasMeal ? ', meals logged' : ''}${hasSleep ? ', sleep logged' : ''}${cds ? `, countdown: ${cds.join(', ')}` : ''}.`;
-            return (
-              <button type="button" key={g} className={`cal-cell${parseISO(g).getMonth() !== m ? ' out' : ''}${g === today ? ' today' : ''}${sel === g ? ' sel' : ''}${a && a.value >= 1 ? ' full' : ''}`} aria-label={label} aria-current={g === today ? 'date' : undefined} aria-pressed={sel === g}
-                style={{ animationDelay: `${((i % 7) + Math.floor(i / 7)) * 50}ms` }} onClick={() => pick(g)}>
-                <span className="ringbox">
-                  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-                    {g === today && <circle className="breathe" cx="20" cy="20" r="19" fill="none" stroke="var(--accent)" strokeWidth="1.2" />}
-                    <circle cx="20" cy="20" r={RR} fill="none" stroke="var(--line)" strokeWidth="3" />
-                    {a && a.value > 0 && <circle className="cal-ring" cx="20" cy="20" r={RR} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" transform="rotate(-90 20 20)"
-                      strokeDasharray={RC} strokeDashoffset={RC * (1 - a.value)} style={{ ['--c' as string]: RC, animationDelay: `${((i % 7) + Math.floor(i / 7)) * 50}ms` }} />}
-                  </svg>
-                  <span className="num">{parseISO(g).getDate()}</span>
-                </span>
-                <span className="cal-marks" aria-hidden="true">{hasMeal && <i className="meal" />}{hasSleep && <i className="sleep" />}</span>
-                {cds && <i className="cal-cd" aria-hidden="true" />}
-              </button>
-            );
-          })}
+        <div key={calMonth} className={`cal${dir ? ' in-slide' : ''}${first ? ' first' : ''}`} ref={gridRef} role="group" aria-label={monthName(d0)} onKeyDown={keys} style={{ ['--dx' as string]: `${dir * 24}px` }}>
+          {grid.map((g, i) => <Cell key={g} g={g} i={i} out={parseISO(g).getMonth() !== m} today={g === today} sel={sel === g} n={byDay.get(g)?.n ?? 0} done={byDay.get(g)?.done ?? 0} hasMeal={mealDays.has(g)} hasSleep={sleepDays.has(g)} cds={cdBy.get(g)?.join(', ')} onPick={pick} />)}
         </div>
       </motion.div>
-      {sel && <section key={sel} className="card col day-card" aria-label={`${longDate(sel)}, summary`} style={{ viewTransitionName: 'cal-day' }}>
+      {sel && <section key={sel} className={`card col day-card${chosen ? ' arrive' : ''}`} aria-label={`${longDate(sel)}, summary`}>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div className="col" style={{ gap: 0 }}><span className="label">{DOW[(parseISO(sel).getDay() + 6) % 7]}{sel === today ? ' · today' : ''}</span><h2 style={{ fontSize: '1.5rem' }}>{parseISO(sel).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</h2></div>
           <svg width="96" height="56" viewBox="0 0 120 70" role="img" aria-label={selA ? `${selA.done} of ${selA.n} blocks done` : 'No blocks'}>
@@ -106,7 +118,7 @@ function Month() {
               <path d="M-48 0 A48 15 0 0 1 48 0" fill="none" stroke="var(--line)" strokeWidth="3" />
               <circle r="17" fill="var(--surface-2)" stroke="var(--line)" />
               <path d="M-48 0 A48 15 0 0 0 48 0" fill="none" stroke="var(--line)" strokeWidth="3" />
-              {selA && selA.value > 0 && <path className="ring-draw" d="M-48 0 A48 15 0 0 0 48 0" pathLength={100} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" style={{ strokeDasharray: `${(selA.value * 100).toFixed(1)} 100` }} />}
+              {selA && selA.value > 0 && <path className={chosen ? 'ring-draw' : undefined} d="M-48 0 A48 15 0 0 0 48 0" pathLength={100} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" style={{ strokeDasharray: `${(selA.value * 100).toFixed(1)} 100` }} />}
             </g>
           </svg>
         </div>
@@ -114,21 +126,20 @@ function Month() {
         {selBlocks.slice(0, 4).map((b) => <div key={b.id} className="row between" style={{ gap: 10 }}><span className={`clip${b.done ? ' struck' : ''}`}>{b.done && <span className="sr">Done: </span>}{b.title || b.log}</span><span className="mono muted small">{fmtMin(b.start)}</span></div>)}
         {selBlocks.length > 4 && <p className="muted small">and {selBlocks.length - 4} more</p>}
         <p className="mono muted tiny">{[mealDays.has(sel) ? 'meals logged' : '', sleepDays.has(sel) ? 'sleep logged' : '', ...(cdBy.get(sel) || [])].filter(Boolean).join(' · ') || 'nothing else logged'}</p>
-        <button type="button" className="btn block" onClick={() => transition(() => setCalDay(sel))}>Open {sel === today ? 'today' : 'this day'}</button>
+        <button type="button" className="btn block" onClick={(e) => openDay(sel, e.currentTarget.closest('.day-card'))}>Open {sel === today ? 'today' : 'this day'}</button>
       </section>}
       <p className="legend" aria-hidden="true">
         <span><svg width="14" height="14" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="var(--accent)" strokeWidth="5" strokeDasharray="55 82" transform="rotate(-90 17 17)" /></svg>blocks done</span>
         <span><span className="cal-marks"><i className="meal" /></span>meal</span><span><span className="cal-marks"><i className="sleep" /></span>sleep</span>
         <span><i style={{ width: 7, height: 7, background: 'var(--accent)', transform: 'rotate(45deg)', display: 'inline-block' }} />countdown</span>
       </p>
-      {calMonth.slice(0, 7) !== today.slice(0, 7) && <button type="button" className="chip plain" style={{ alignSelf: 'center' }} onClick={() => { setDir(calMonth < today ? 1 : -1); useApp.setState({ calMonth: `${today.slice(0, 7)}-01` }); }}>This month</button>}
+      {calMonth.slice(0, 7) !== today.slice(0, 7) && <button type="button" className="chip plain" style={{ alignSelf: 'center' }} onClick={() => { useApp.setState({ calMonth: `${today.slice(0, 7)}-01` }); }}>This month</button>}
     </>}
   </>;
 }
 
 /** One search box over everything logged by day: blocks, to-dos, meals and the journal line. */
 function Search({ q, setQ }: { q: string; setQ: (v: string) => void }) {
-  const setCalDay = useApp((s) => s.setCalDay);
   const [hits, setHits] = useState<Hit[] | null>(null);
   useEffect(() => {
     if (!q.trim()) { setHits(null); return; }
@@ -145,7 +156,7 @@ function Search({ q, setQ }: { q: string; setQ: (v: string) => void }) {
     {q.trim() && <section aria-label="Search results" className="col" style={{ gap: 8 }}>
       <p className="small muted" role="status">{hits == null ? 'Searching…' : hits.length ? `${hits.length}${hits.length === 60 ? '+' : ''} result${hits.length === 1 ? '' : 's'}, newest day first` : 'Nothing found.'}</p>
       {hits && hits.length > 0 && <div className="card tight sep" style={{ paddingLeft: 12 }}>{hits.map((h) => (
-        <button type="button" key={`${h.kind}${h.id}`} className="row" style={{ width: '100%', minHeight: 56, padding: '6px 0' }} onClick={() => transition(() => setCalDay(h.date))}>
+        <button type="button" key={`${h.kind}${h.id}`} className="row" style={{ width: '100%', minHeight: 56, padding: '6px 0' }} onClick={(e) => openDay(h.date, e.currentTarget)}>
           <span className="col grow" style={{ gap: 1 }}><span className={h.done ? 'struck' : ''} style={{ overflowWrap: 'anywhere' }}>{h.text}</span>
             <span className="muted small">{KIND[h.kind]}{h.done ? ' · done' : ''} · {longDate(h.date)} {parseISO(h.date).getFullYear()}{h.time != null ? ` · ${fmtMin(h.time)}` : ''}</span></span>
           <Icon name="right" size={18} />
@@ -159,11 +170,11 @@ function Setup() {
   const { today } = useNow();
   const open = useApp((s) => s.open), say = useApp((s) => s.say), date = useApp((s) => s.date);
   const s = useApp((x) => x.settings), set = useApp((x) => x.setSetting);
-  const templates = useLive(() => byType<Template>('template'), [], []);
-  const rules = useLive(() => byType<Recurring>('recurring'), [], []);
-  const countdowns = useLive(async () => (await byType<Countdown>('countdown')).sort((a, b) => (a.target < b.target ? -1 : 1)), [], []);
+  const data = useLiveAt('setup', '', loadSetup).value;
   const [tname, setTname] = useState(''), [cat, setCat] = useState('');
   const label = date === today ? 'today' : longDate(date);
+  if (!data) return null;
+  const { templates, rules, countdowns } = data;
   return <>
     <section className="col" style={{ gap: 8 }} aria-label="Countdowns"><div className="head"><h2 className="label" style={{ fontWeight: 400 }}>Countdowns</h2><button type="button" className="chip plain" onClick={() => open('countdown')}><Icon name="plus" size={16} />Add</button></div>
       {countdowns.length === 0 && <p className="empty">Exams, deadlines, trips. They show on the calendar and on the days before.</p>}
