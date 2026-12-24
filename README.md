@@ -1,4 +1,4 @@
-# Log/Plan v2.2
+# Log/Plan v2.3
 
 A local-first app for daily planning and tracking. One codebase builds the Android app
 (`com.hari.logplan`) and the laptop version (an installable web app). Data lives on the device in
@@ -13,8 +13,8 @@ Four tabs and a quick-capture button. Settings opens from the gear in the Today 
 
 | Tab | What it does |
 | --- | --- |
-| **Today** | Tonight's constellation, whose stars light up as blocks get done, with the moon at its phase and the sunset time. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the morning intention, habit ticks, **sleep** (drag the moon and sun handles, or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. |
-| **Calendar** | A month grid with a completion ring per day and marks for meals, sleep and countdowns. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. One search box finds blocks, to-dos, meals and intentions on any day. **Setup** (countdowns, day templates, repeating blocks and to-dos, day-start hour, categories) is the second segment at the top. |
+| **Today** | Tonight's constellation, whose stars light up as blocks get done, with the moon at its phase and the sunset time. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. |
+| **Calendar** | A month grid with a completion ring per day and marks for meals, sleep and countdowns. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. One search box finds blocks, to-dos, meals and journal lines on any day. **Setup** (countdowns, day templates, repeating blocks and to-dos, day-start hour, categories) is the second segment at the top. |
 | **Meals** | A header card that flips between macro rings and the day drawn as the sun's path with a dot per meal. Meals sit on a time line; each shows its photo with four small satellites for what was on the plate (protein, veg, carbs, fruit or dairy). Tap a meal to open it full screen: plate groups, optional macros, photos from the camera or gallery. No calorie counting unless you turn it on. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
 
@@ -24,6 +24,33 @@ completion and every delete can be undone from the notice that appears.
 
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.3 (from v2.2)
+
+- **Automatic backup** in the Android app; see "Backup" below. 2.2 had none: its only automatic copy was Google Drive sync, which is
+  off in any build made without `GOOGLE_WEB_CLIENT_ID`, as every build so far was.
+- **Easy install.** Every merge publishes the APK at one fixed address; Settings shows when a newer one is out.
+- **Sleep has a lock.** A saved night changes only after Unlock. It locks again with Done, on leaving the day and in the background.
+- **"Morning intention" is now "Journal".** Only the name: entries are stored where they were (`intention` in the day's journal record).
+- **Blocks have more room** between time and name, and "next" sits under the name. On very narrow screens or very large text the time goes above the name.
+- **Today no longer lists habits and meals**; they have their own tabs. A day opened from the Calendar still shows both, because that is the only place to correct habits from before this week.
+
+### Backup
+
+| Copy | When | Holds | Protects against |
+| --- | --- | --- | --- |
+| **Documents/LogPlan** on the phone | after a change, on leaving the app, and at least once on every day the app is opened | records, settings, photos; the last 14 days | uninstalling, clearing the app's data, a mistake noticed days later. Not a lost or broken phone. |
+| **Android's own backup** (Google account) | when Android decides, usually nightly on Wi-Fi and charging | records and settings, no photos | a lost phone. Needs backup and a screen lock turned on in the phone's settings; Android then encrypts it end to end, otherwise this copy is not made. |
+| **Google Drive sync** | on every change, once set up (step 3 below) | records and photos, encrypted with your passphrase | a lost phone, and it keeps the laptop in step |
+
+Settings → Backup shows the last success, and in red why a try failed; Today shows a notice when backups have failed for three days.
+**To restore** after a reinstall: if Android brought its copy back, Today offers it with one tap. For the photos, or without that copy,
+choose Settings → "Restore from backup files" and pick the newest dated file and the photo files in Documents/LogPlan. Restoring merges:
+nothing newer on the phone is replaced, and doing it twice is harmless.
+
+The files in Documents/LogPlan are plain JSON, so a forgotten passphrase can never lock you out. Android 11 and newer keep other apps
+out of them unless you granted "All files access"; anyone holding the unlocked phone can open them. The sky's place, the sync key and
+tokens are never in a backup.
 
 ### Changed in v2.2 (from v2.1)
 
@@ -82,7 +109,6 @@ Chrome with the CPU slowed 4x; they show the animations are cheap to compute, no
 
 These were not checked, because they need a real phone or a real account:
 
-- **The Android build of 2.2.0.** The APK is built by GitHub Actions after you push; it was not built or run here.
 - **Speed and smoothness on a phone.** All timings are from desktop Chrome. The 3D flip of the Meals header and the orbiting satellites are the two effects most likely to behave differently in the Android WebView. If the flip looks wrong, Motion: Reduced swaps the faces without it.
 - **Device location on Android.** The manifest now asks for approximate location, used only when you choose "Device" in Settings. The permission prompt was not seen on a phone. If it fails, the app says so and keeps the previous place.
 - **TalkBack, the camera, haptics, real Google Drive sync, the app lock.**
@@ -179,7 +205,7 @@ anyone.** The data on your devices is not affected; you can disconnect, and set 
 
 Meal photos are downscaled to 1280 px when added and sync too, each as its own encrypted file, a few
 per sync. Uploading stops once a device holds more than 500 MB of photos; Settings shows how much
-space photos use. Backups (Settings → Export) include the photos. Not synced: settings.
+space photos use. Not synced: settings.
 
 ### 4. GitHub Pages (laptop version)
 
@@ -190,8 +216,8 @@ It works offline after the first visit.
 ## Build the Android app
 
 **On GitHub (no local setup):** push to `main`, `v2-rebuild` or `v2-redesign`, or run the *Test and build* workflow by
-hand. It runs the tests, builds a signed release APK, and uploads it as the artifact
-`logplan-release-apk`. The version code is `200000 + run number`, so each build is newer than the last.
+hand. It runs the tests and builds a signed release APK. A push to `main` or `v2-redesign` also publishes it as a
+release with the fixed download address below; every run keeps it as the artifact `logplan-release-apk`. The version code is `200000 + run number`, so each build is newer than the last.
 
 **Locally:** needs JDK 21 and the Android SDK (Android Studio installs both).
 
@@ -229,8 +255,11 @@ After changing the icon source in `scripts/make-assets.mjs`, run `npm run assets
 - The week starts on Monday.
 - Performance figures in `docs/perf-4x-throttle.json` come from desktop Chrome with the CPU slowed 4x, not from a phone.
 
-## After installing 2.2.0 on the phone
+## Installing and updating on the phone
 
-1. Open Settings (the gear on Today) and scroll to the bottom. It must say **Log/Plan 2.2.0**.
-2. Today should show a navy screen with a constellation, not the amber ring.
-3. If the old look is still there: open Android Settings → Apps → Log/Plan and check the version. If it says 2.2.0 but the app looks old, export a backup from the app's Settings first, then clear the app's storage and import the backup.
+The newest APK is always at
+**https://github.com/anarchaotic1/logplan-app/releases/latest/download/logplan.apk** (no sign-in; the file is public, like this repository).
+
+1. Open that address on the phone, then open the downloaded file. The first time, Android asks to allow installs from the browser.
+2. Tap **Update**. Never uninstall first: updating keeps the data.
+3. Settings, at the bottom, must show the new version. From then on it says there when a newer one is ready.
