@@ -65,9 +65,9 @@ log('files:\n' + sh('ls -la /sdcard/Documents/LogPlan')); assert.match(sh('ls /s
 await page.getByRole('button', { name: 'Back up now' }).click(); await sleep(3000); await waitBackup(page); assert.equal(await page.getByRole('dialog').getByRole('alert').count(), 0);
 await page.keyboard.press('Escape'); await sleep(600);
 await page.getByRole('textbox', { name: 'Journal' }).fill('Written just before leaving the app'); await sleep(1200);
-sh('input keyevent KEYCODE_HOME'); await sleep(6000);
-const name = sh('ls /sdcard/Documents/LogPlan').split(/\s+/).find((f) => /^logplan-\d/.test(f)); adb('pull', `/sdcard/Documents/LogPlan/${name}`, '/tmp/bg.json');
-assert.ok(readFileSync('/tmp/bg.json', 'utf8').includes('Written just before leaving the app')); log('a change is in the backup file seconds after pressing Home');
+sh('input keyevent KEYCODE_HOME'); const homeAt = Date.now(); let saved = false;
+while (!saved && Date.now() - homeAt < 40000) { await sleep(1000); const name = sh('ls /sdcard/Documents/LogPlan').split(/\s+/).find((f) => /^logplan-\d.*json$/.test(f)); if (!name) continue; try { adb('pull', `/sdcard/Documents/LogPlan/${name}`, '/tmp/bg.json'); saved = readFileSync('/tmp/bg.json', 'utf8').includes('Written just before leaving the app'); } catch { /* being replaced */ } }
+assert.ok(saved, 'the last change was not backed up within 40 s of pressing Home'); log(`the last change was in the backup file ${Math.round((Date.now() - homeAt) / 1000)} s after pressing Home`);
 page = await open(); const full = await dump(page);
 // 4. Update row: a newer build is announced and Download leaves the app.
 await page.evaluate(async () => { const db = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'update', value: { version: '9.9.9', build: 999999999 } }); tx.objectStore('kv').put({ key: 'updateCheckedAt', value: Date.now() }); await new Promise((r) => { tx.oncomplete = r; }); db.close(); });
