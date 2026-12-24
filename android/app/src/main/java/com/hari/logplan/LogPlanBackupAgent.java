@@ -4,6 +4,7 @@ import android.app.backup.BackupAgent;
 import android.app.backup.BackupDataInput;
 import android.app.backup.BackupDataOutput;
 import android.app.backup.FullBackupDataOutput;
+import android.os.Build;
 import android.os.ParcelFileDescriptor;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -15,7 +16,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * Android's own backup, unchanged, plus a note of when it last collected the app's data, so Settings can show it.
+ * Android's own backup, unchanged, plus a note of when it last asked for the app's data, so Settings can show it.
  * What it collects is set in res/xml/data_extraction_rules.xml and res/xml/backup_rules.xml.
  */
 public class LogPlanBackupAgent extends BackupAgent {
@@ -23,6 +24,8 @@ public class LogPlanBackupAgent extends BackupAgent {
     @Override
     public void onFullBackup(FullBackupDataOutput data) throws IOException {
         super.onFullBackup(data);
+        // A direct move to another phone is not a backup.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && (data.getTransportFlags() & FLAG_DEVICE_TO_DEVICE_TRANSFER) != 0) return;
         SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
         iso.setTimeZone(TimeZone.getTimeZone("UTC"));
         try (FileOutputStream out = new FileOutputStream(new File(getFilesDir(), "android-backup.txt"))) {

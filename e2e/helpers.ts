@@ -21,7 +21,7 @@ export async function start(page: Page, fixedClock = true) {
   await expect(page.getByRole('heading', { level: 1 })).toContainText(fixedClock ? 'Good afternoon' : /Good (morning|afternoon|evening)/);
   await expect(page.getByText('Welcome to Log/Plan 2')).toBeVisible();
   await expect(page.getByText('Welcome to Log/Plan 2')).toBeHidden({ timeout: 12000 });
-  await main(page).getByRole('button', { name: 'Dismiss' }).click();
+  if (fixedClock) await main(page).getByRole('button', { name: 'Dismiss' }).click(); // the real yesterday has nothing to carry over
   return errors;
 }
 /** A small real PNG (solid colour), generated in the page so no fixture file is needed. */

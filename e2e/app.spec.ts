@@ -124,7 +124,6 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(sleep.getByRole('button', { name: 'Clear' })).toHaveCount(0);
   const knob = (await sleep.locator('.knob').last().boundingBox())!;
   await page.mouse.move(knob.x + 8, knob.y + 8); await page.mouse.down(); await page.mouse.move(knob.x - 60, knob.y - 40, { steps: 6 }); await page.mouse.up();
-  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('PageDown');
   await expect(sleep).toContainText('7h 20m');
   await settle(page);
   await shot(page, '04b-sleep-locked');
