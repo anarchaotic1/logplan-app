@@ -253,15 +253,15 @@ function NowCard({ b, min, focusing, onFocus }: { b: Block; min: number; focusin
 /** Shown only when a backup needs attention: one came back with a reinstall, this phone is empty, or backups have been failing. */
 function BackupNotice() {
   const open = useApp((s) => s.open);
-  const { state, offer, offerHidden } = useBackup();
+  const { state, offer, offerHidden, restoring } = useBackup();
   const empty = useLive(async () => (await db.rec.count()) === 0, [], false);
   if (!isNative) return null;
   if ((offer || empty) && !offerHidden) return (
     <div className="notice" role="status">
       <span className="grow">{offer ? `Your backup is here: ${offer.records} records from ${longDate(isoDate(new Date(offer.exportedAt)))}.` : 'New phone, or reinstalled? You can restore a backup.'}</span>
       <span className="row" style={{ gap: 4 }}>
-        <button type="button" className="btn primary" onClick={() => { if (offer) void restoreReturned(); else open('settings'); }}>Restore</button>
-        <button type="button" className="btn quiet" onClick={() => void hideRestoreOffer()}>Dismiss</button>
+        <button type="button" className="btn primary" disabled={restoring} onClick={() => { if (offer) void restoreReturned(); else open('settings'); }}>{restoring ? 'Restoring…' : 'Restore'}</button>
+        <button type="button" className="btn quiet" disabled={restoring} onClick={() => void hideRestoreOffer()}>Dismiss</button>
       </span>
     </div>
   );
