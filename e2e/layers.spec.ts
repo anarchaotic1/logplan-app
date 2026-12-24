@@ -16,7 +16,7 @@ test('the tab bar and the + button stay in front in every frame of a switch', as
   const m = main(page), cdp = await context.newCDPSession(page), eye = await context.newPage();
   await page.bringToFront();
   await cdp.send('Animation.enable');
-  await page.addStyleTag({ content: `.toast-zone{display:none!important}${LOOK ? '' : '.nav,.fab{background:#f0f!important;box-shadow:none!important;border-color:#f0f!important}.nav *,.fab *{visibility:hidden!important}'}` });
+  await page.addStyleTag({ content: `.toast-zone{display:none!important}${LOOK ? '' : '.nav,.fab{background:#f0f!important;box-shadow:none!important;border-color:#f0f!important}.nav *,.fab *{opacity:0!important}'}` });
   const seen: string[] = [];
   let step = 0;
   /** Share of a box in a picture that is not the flat colour, in percent. */
@@ -55,18 +55,19 @@ test('the tab bar and the + button stay in front in every frame of a switch', as
   wrong += await during('open the day', () => m.getByRole('button', { name: 'Open this day' }).click());
   wrong += await during('back to the month', () => m.getByRole('button', { name: 'Back to the month' }).click());
   wrong += await during('next month', () => m.getByRole('button', { name: 'Next month' }).click());
+  // These lie over the tab bar on purpose; their frames are only kept for looking at.
+  if (DIR) {
+    await tab(page, 'Meals'); await settle(page, 700);
+    await during('meal open', () => m.getByRole('button', { name: /^Dal rice / }).click({ timeout: 10000 }), true);
+    await during('meal close', () => page.keyboard.press('Escape'), true);
+    await tab(page, 'Today'); await settle(page, 700);
+    await during('settings open', () => m.getByRole('button', { name: 'Settings' }).click(), true);
+    await during('settings close', () => page.keyboard.press('Escape'), true);
+  }
   await tab(page, 'Today'); await settle(page, 700);
   wrong += await during('previous day', () => m.getByRole('button', { name: 'Previous day' }).click());
   wrong += await during('hour view', () => m.getByRole('button', { name: 'Hour view' }).click());
   wrong += await during('back from the hour view', () => m.getByRole('button', { name: /^Back/ }).first().click());
-  // These lie over the tab bar on purpose; their frames are only kept for looking at.
-  if (DIR) {
-    await during('settings open', () => m.getByRole('button', { name: 'Settings' }).click(), true);
-    await during('settings close', () => page.keyboard.press('Escape'), true);
-    await tab(page, 'Meals'); await settle(page, 700);
-    await during('meal open', () => m.getByRole('button', { name: /^Dal rice / }).click(), true);
-    await during('meal close', () => page.keyboard.press('Escape'), true);
-  }
   console.log(seen.join('\n'));
   expect(wrong, seen.join('\n')).toBe(0);
 });
