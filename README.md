@@ -27,8 +27,8 @@ today, `←` `→` change day, `/` searches.
 
 ### Changed in v2.4.2 (from v2.4.1)
 
-- **The circle around the pointer cannot jump on a click any more.** 2.4.1 tried to fix this and did not. The circle no longer changes size with a transform when you press; it gets a halo instead, so the only thing that moves it is the pointer.
-- **The website updates itself while it is open.** It looks for a new version when its window comes back into view and every 15 minutes on screen, then reloads by itself, never while you are typing or a sheet is open. Before, a tab or installed window that stayed open kept the old version.
+- **The circle around the pointer cannot jump on a click any more.** The circle no longer changes size with a transform when you press; it gets a halo instead, so the only thing that moves it is the pointer.
+- **The website moves to a new version by itself.** Until now a new version waited until every tab of the site was closed, so a normal reload brought the old one back, and only a hard reload showed the new one for a moment. Now it takes over at once. The site also looks for a new version when its window comes back into view and every 15 minutes on screen, then reloads by itself, never while you are typing or a sheet is open.
 
 ### Changed in v2.4.1 (from v2.4)
 

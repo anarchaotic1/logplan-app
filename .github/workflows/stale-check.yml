@@ -15,7 +15,4 @@ jobs:
       - run: |
           gh run download 51901071770 -n logplan-web -D old240
           gh run download 51915064651 -n logplan-web -D old241
-      - run: |
-          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/tmp-repro.mjs old240 old241; else node scripts/tmp-repro.mjs old240 old241; fi
-      - if: always()
-        run: head -c 700 dist/sw.js | sed 's/^/RESULT sw /'; grep -o 'index.html.\{0,60\}\|.\{60\}index.html' dist/sw.js | head -3 | sed 's/^/RESULT sw /'; npx playwright test e2e/update.debug.spec.ts --project=laptop
+      - run: npx playwright test e2e/stale.tmp.spec.ts e2e/update.spec.ts e2e/cursor.spec.ts --project=laptop

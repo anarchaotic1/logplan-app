@@ -32,7 +32,7 @@ for (const scale of [1, 1.25, 1.5]) test(`every painted frame of a click keeps t
   const page = await context.newPage(); await page.goto('http://localhost:4173/');
   await expect(page.getByRole('textbox', { name: 'Journal' })).toBeVisible();
   const tab = (await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Calendar/ }).boundingBox())!;
-  for (const [x, y] of [[1200, 700], [640, 400], [Math.round(tab.x + tab.width / 2), Math.round(tab.y + tab.height / 2)]]) { // empty places and a button
+  for (const [x, y] of [[1200, 700], [940, 40], [Math.round(tab.x + tab.width / 2), Math.round(tab.y + tab.height / 2)]]) { // empty places and a button
     const frames = (await pressFrames(browser, page, x, y)).filter((f) => f.lit);
     expect(frames.length, 'frames were captured').toBeGreaterThan(3);
     expect(reach(frames, x, y)).toBeLessThan(28);
