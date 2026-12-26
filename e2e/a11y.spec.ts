@@ -65,6 +65,9 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await expect(m.getByRole('slider', { name: 'Bedtime' })).toBeVisible();
   await m.getByRole('slider', { name: 'Bedtime' }).scrollIntoViewIfNeeded();
   await check(page, 'Today, lower half with the sleep arc');
+  await m.getByRole('button', { name: 'Arrange sections' }).click();
+  await check(page, 'Arrange sections');
+  await page.keyboard.press('Escape');
   await m.evaluate((el) => el.scrollTo({ top: 0 }));
   await m.getByRole('button', { name: /blocks done\. Opens/ }).click();
   await check(page, 'Hour view');

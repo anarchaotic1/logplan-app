@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { addDays, daysBetween, DOW, dow, fmtDur, fmtMin, isoDate, isoWeek, MONTHS, mondayOf, parseISO, weekDays, type ISODate } from '../lib/dates';
 import { byType, byTypeDate, db, kvGet, kvSet } from '../lib/db';
@@ -8,7 +8,7 @@ import { goToday, setInnerBack, useApp } from '../store';
 import { addBlock, getFocus, saveJournal, shiftBlock, startFocus } from '../data';
 import { dayName, ensureDay, loadDay, primeAround, type DayData, type DayMode } from '../queries';
 import { DRAG_BACK, ENTER, FADE, originOf, type Origin } from '../motion';
-import { blockClock, nextSlot, nowBlock } from '../lib/day';
+import { blockClock, dayOrder, nextSlot, nowBlock, type DayPart } from '../lib/day';
 import { isDone } from '../lib/habits';
 import { haptic, isNative } from '../lib/native';
 import { backupStale, hideRestoreOffer, restoreReturned, useBackup } from '../backupctl';
@@ -98,14 +98,37 @@ function DayBody({ date, data, fresh, today, min, mode, step, onHours }: { date:
   const dir = useDirection(date);
   const slide = (px: number) => (dir ? { className: 'in-slide', style: { ['--dx' as string]: `${dir * px}px` } } : { className: undefined, style: undefined });
   const near = slide(14), far = slide(32);
-  // Last night is a morning job: until it is logged it sits above the plan, and it stays put for as long as this day is open.
-  const sleepUp = useRef({ date: '', up: false });
-  if (fresh && sleepUp.current.date !== date) sleepUp.current = { date, up: isToday && !data.sleep };
-  const sleepCard = date <= today && <SleepCard date={date} isToday={isToday} rec={data.sleep} />, up = sleepUp.current.date === date && sleepUp.current.up;
+  const saved = useApp((s) => s.settings.dayOrder), order = useMemo(() => dayOrder(saved), [saved]);
   const open = min >= 1080 && isToday ? list.filter((b) => !b.done).length + todos.filter((t) => !t.done).length : 0;
   // The next block comes in from the side only when it takes the place of one that was here.
   const firstNow = useRef(current?.id);
   if (!isToday) firstNow.current = undefined; else firstNow.current ??= current?.id;
+  // What moves with its part: the countdowns stay under the block of the moment, and what is left for tomorrow under the to-dos.
+  const slid = (key: string, children: ReactNode) => <div key={`${key}${date}`} className={`col ${far.className ?? ''}`} style={{ gap: 14, ...far.style }}>{children}</div>;
+  const parts: Record<DayPart, ReactNode> = {
+    sky: (
+      <div key={`r${date}`} className={near.className} style={{ alignSelf: sky ? 'stretch' : 'center', ...near.style }}>
+        <SwipeDay onStep={step}>
+          {sky
+            ? <Sky date={date} blocks={list} fresh={fresh} now={isToday ? min : null} onOpen={onHours} />
+            : <Ring blocks={list} fresh={fresh} now={isToday ? min : null} onOpen={onHours} caption={isToday ? undefined : 'DAY PLAN'} />}
+        </SwipeDay>
+      </div>
+    ),
+    now: <>
+      {isToday && list.length > 0 && (current
+        ? <NowCard key={current.id} b={current} min={min} startHour={startHour} still={firstNow.current === current.id} focusing={focus?.blockId === current.id} onFocus={() => { haptic('medium'); useApp.setState({ focusHidden: false }); void startFocus(current.id, focusLen); }} />
+        : <section className={`now perfect${firstNow.current ? ' arrive' : ''}`} aria-label="Perfect day"><span className="label accent">{sky ? 'Constellation complete' : 'All blocks done'}</span><h2>Perfect day</h2></section>)}
+      {urgent.length > 0 && slid('u', <ul className="chips" aria-label="Countdowns" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{urgent.map(({ c, n }) => <li key={c.id} className="tag" style={{ padding: '6px 10px' }}>{c.label} · {n === 0 ? 'today' : `${n}d`}</li>)}</ul>)}
+    </>,
+    journal: slid('j', <JournalCard date={date} stored={data.journal} />),
+    blocks: slid('b', <BlockList date={date} list={list} fresh={fresh} isToday={isToday} min={min} onHours={onHours} />),
+    todos: slid('t', <>
+      <TodoList date={date} todos={todos} fresh={fresh} />
+      {open > 0 && <button type="button" className="btn quiet" style={{ alignSelf: 'center' }} onClick={() => void moveUnfinishedNow(date, addDays(date, 1), 'tomorrow', true)}>Move {open === 1 ? 'the unfinished one' : `all ${open} unfinished`} to tomorrow</button>}
+    </>),
+    sleep: date <= today && slid('s', <SleepCard date={date} isToday={isToday} rec={data.sleep} />),
+  };
   return <>
       {mode === 'today' && <BackupNotice />}
       {mode === 'today' && <UpdateNotice />}
@@ -121,30 +144,13 @@ function DayBody({ date, data, fresh, today, min, mode, step, onHours }: { date:
       )}
       {focusBlock && focus && <FocusBar title={focusBlock.title} startedAt={focus.startedAt} />}
 
-      <div key={`r${date}`} className={near.className} style={{ alignSelf: sky ? 'stretch' : 'center', ...near.style }}>
-        <SwipeDay onStep={step}>
-          {sky
-            ? <Sky date={date} blocks={list} fresh={fresh} now={isToday ? min : null} onOpen={onHours} />
-            : <Ring blocks={list} fresh={fresh} now={isToday ? min : null} onOpen={onHours} caption={isToday ? undefined : 'DAY PLAN'} />}
-        </SwipeDay>
-      </div>
+      {order.map((p) => <Fragment key={p}>{parts[p]}</Fragment>)}
 
-      {isToday && list.length > 0 && (current
-        ? <NowCard key={current.id} b={current} min={min} startHour={startHour} still={firstNow.current === current.id} focusing={focus?.blockId === current.id} onFocus={() => { haptic('medium'); useApp.setState({ focusHidden: false }); void startFocus(current.id, focusLen); }} />
-        : <section className={`now perfect${firstNow.current ? ' arrive' : ''}`} aria-label="Perfect day"><span className="label accent">{sky ? 'Constellation complete' : 'All blocks done'}</span><h2>Perfect day</h2></section>)}
-
-      <div key={`c${date}`} className={`col ${far.className ?? ''}`} style={{ gap: 14, ...far.style }}>
-        {urgent.length > 0 && <ul className="chips" aria-label="Countdowns" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{urgent.map(({ c, n }) => <li key={c.id} className="tag" style={{ padding: '6px 10px' }}>{c.label} · {n === 0 ? 'today' : `${n}d`}</li>)}</ul>}
-
-        {up && sleepCard}
-        <JournalCard date={date} stored={data.journal} />
-        <BlockList date={date} list={list} fresh={fresh} isToday={isToday} min={min} onHours={onHours} />
-        <TodoList date={date} todos={todos} fresh={fresh} />
-        {open > 0 && <button type="button" className="btn quiet" style={{ alignSelf: 'center' }} onClick={() => void moveUnfinishedNow(date, addDays(date, 1), 'tomorrow', true)}>Move {open === 1 ? 'the unfinished one' : `all ${open} unfinished`} to tomorrow</button>}
-        {mode === 'calendar' && <DayHabits date={date} habits={data.habits} logs={data.weekLogs} />}
-        {!up && sleepCard}
-        {mode === 'calendar' && <DayMeals date={date} meals={data.meals} />}
-      </div>
+      {mode === 'calendar' && <div key={`c${date}`} className={`col ${far.className ?? ''}`} style={{ gap: 14, ...far.style }}>
+        <DayHabits date={date} habits={data.habits} logs={data.weekLogs} />
+        <DayMeals date={date} meals={data.meals} />
+      </div>}
+      {mode === 'today' && <button type="button" className="btn quiet muted" style={{ alignSelf: 'center' }} onClick={() => useApp.getState().open('arrange')}><Icon name="arrange" size={18} />Arrange sections</button>}
   </>;
 }
 

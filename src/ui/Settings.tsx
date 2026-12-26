@@ -177,6 +177,7 @@ export function SettingsSheet() {
       <p className="small muted">Reduced replaces movement with short fades and keeps the background still.</p>
       <Switch label="Haptics (vibration on taps)" checked={s.haptics} onChange={(v) => set('haptics', v)} />
       <Switch label="Large text" checked={s.largeText} onChange={(v) => set('largeText', v)} />
+      <button type="button" className="btn block" onClick={() => useApp.getState().open('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
     </section>
     <section className="col" aria-label="Sky and focus" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>Sky and focus</h3>
       <Switch label="Night sky on Today" checked={s.sky} onChange={(v) => set('sky', v)} />

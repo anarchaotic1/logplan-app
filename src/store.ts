@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { isoDate, logicalDay, type ISODate } from './lib/dates';
 import { kvGet, kvSet } from './lib/db';
+import { DAY_PARTS, type DayPart } from './lib/day';
 import { CATS } from './lib/model';
 import { setHaptics } from './lib/native';
 
@@ -14,9 +15,11 @@ export interface Settings {
    *  focus length in minutes, and where the sky is computed for ('default' = Bengaluru; the position never leaves the device unless settings sync). */
   sky: boolean; showCalories: boolean; macroTargets: { protein: number; carbs: number; fat: number }; focusLen: number;
   place: { mode: 'default' | 'device' | 'manual'; lat: number; lon: number };
+  /** The order of the parts of a day, the same on every day. Read it through dayOrder(). */
+  dayOrder: DayPart[];
 }
 export const DEFAULTS: Settings = { name: '', startHour: 0, lock: false, remindLead: 10, sleepTarget: 480, motion: 'system', haptics: true, largeText: false, cats: [...CATS],
-  sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 } };
+  sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS] };
 export interface SheetState { kind: string; props?: any }
 export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
 

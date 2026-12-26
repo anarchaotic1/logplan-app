@@ -13,6 +13,7 @@ import { haptic, notifPermission } from '../lib/native';
 import { AutoText, Check, Icon, Seg, Sheet } from './common';
 import { longDate } from './Day';
 import { SettingsSheet } from './Settings';
+import { ArrangeSheet } from './Arrange';
 import { endFocus, removeWithUndo, sayUndo, stopRepeatingNow, tickHabit, toggleBlock, toggleTodo } from './act';
 
 function useRec<T>(id: string | undefined): T | undefined {
@@ -353,7 +354,7 @@ function CountdownSheet({ id }: { id?: string }) {
     {ex && <button type="button" className="btn danger block" onClick={() => { close(); void removeWithUndo(ex, 'Countdown'); }}>Delete countdown</button>}
   </>;
 }
-const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings' };
+const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections' };
 export function Sheets() {
   const sheet = useApp((s) => s.sheet), close = useApp((s) => s.close);
   const last = useRef(sheet);
@@ -369,6 +370,7 @@ export function Sheets() {
       {s?.kind === 'habitInfo' && <HabitInfo key={p.id} id={p.id} />}
       {s?.kind === 'countdown' && <CountdownSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'settings' && <SettingsSheet />}
+      {s?.kind === 'arrange' && <ArrangeSheet />}
     </Sheet>
   );
 }

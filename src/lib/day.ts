@@ -67,3 +67,21 @@ export function nextSlot(blocks: { start: number; dur: number }[], min: number |
 }
 /** The start after a block that was just added. */
 export const slotAfter = (start: number, dur: number, startHour = 0) => Math.min(lastSlot(startHour), dayMin(start, startHour) + dur) % 1440;
+
+/** The parts of a day, in the order they come in until the user moves one. The order is a setting, so every day has the same one. */
+export const DAY_PARTS = ['sky', 'now', 'journal', 'blocks', 'todos', 'sleep'] as const;
+export type DayPart = (typeof DAY_PARTS)[number];
+/** A stored order made safe to use: unknown and repeated names go, and a part it does not know yet comes after the ones before it by default. */
+export function dayOrder(saved: unknown): DayPart[] {
+  const out = [...new Set(Array.isArray(saved) ? saved : [])].filter((p): p is DayPart => DAY_PARTS.includes(p as DayPart));
+  DAY_PARTS.forEach((p, i) => { if (!out.includes(p)) out.splice(i ? out.indexOf(DAY_PARTS[i - 1]) + 1 : 0, 0, p); });
+  return out;
+}
+/** The order with one part moved up (-1) or down (1). At the end of the list nothing changes. */
+export function movePart(order: DayPart[], part: DayPart, by: -1 | 1): DayPart[] {
+  const i = order.indexOf(part), j = i + by;
+  if (i < 0 || j < 0 || j >= order.length) return order;
+  const out = [...order];
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}

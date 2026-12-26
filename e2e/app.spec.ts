@@ -450,3 +450,55 @@ test('an empty day starts from the day before, Today always means today, and the
   await m.getByRole('button', { name: /^Move all \d+ unfinished to tomorrow$/ }).click();
   await expect(page.locator('.toast-zone')).toContainText('moved to tomorrow');
 });
+
+test('the sections of a day can be moved, and every day keeps the order', async ({ page }) => {
+  const errors = await start(page);
+  const m = main(page), sheet = page.getByRole('dialog', { name: 'Arrange sections' });
+  // The sections that are on the page, from top to bottom, by where they are drawn.
+  const drawn = (names = ['Journal', 'Blocks', 'To-dos', 'Sleep']) => m.evaluate((el, ns) => ns.map((n) => [n, el.querySelector(`section[aria-label="${n}"]`)?.getBoundingClientRect().top ?? NaN] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join(' '), names);
+  const listed = () => sheet.getByRole('listitem').allInnerTexts();
+  const open = async () => { await m.getByRole('button', { name: 'Arrange sections' }).click(); await expect(sheet).toBeVisible(); await settle(page); };
+  const shut = async () => { await page.keyboard.press('Escape'); await noDialog(page); };
+  expect(await drawn()).toBe('Journal Blocks To-dos Sleep');
+  await m.getByRole('textbox', { name: 'Journal' }).fill('Stays with its card');
+  await open();
+  expect(await listed()).toEqual(['Night sky', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  await expect(sheet.getByRole('button', { name: 'Move Night sky up' })).toBeDisabled();
+  // With the arrows, and the focus follows the section that moved.
+  await sheet.getByRole('button', { name: 'Move Journal down' }).click();
+  await expect(sheet.getByRole('button', { name: 'Move Journal down' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect.poll(listed).toEqual(['Night sky', 'Now and next', 'Blocks', 'To-dos', 'Journal', 'Sleep']);
+  await settle(page);
+  await shot(page, '18-arrange');
+  await shut();
+  expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
+  await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('Stays with its card');
+  await shot(page, '18b-today-arranged');
+  // The same on a past day, on a coming day (which has no sleep yet), in the Calendar's day and after a restart.
+  await m.getByRole('button', { name: 'Previous day' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday 13 November');
+  expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
+  await m.getByRole('button', { name: 'Next day' }).click(); await m.getByRole('button', { name: 'Next day' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sunday 15 November');
+  expect(await drawn(['Journal', 'Blocks', 'To-dos'])).toBe('Blocks To-dos Journal');
+  await page.reload();
+  await expect(m.getByRole('region', { name: 'Journal' })).toBeVisible();
+  expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
+  // Dragging the handle: Sleep goes to the top.
+  await open();
+  const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=sky]').boundingBox())!;
+  await page.mouse.move(from.x + 24, from.y + 24); await page.mouse.down();
+  for (let i = 1; i <= 20; i++) { await page.mouse.move(from.x + 24, from.y + 24 + ((to.y - 12 - from.y) * i) / 20); await page.waitForTimeout(40); }
+  await page.mouse.up();
+  await expect.poll(async () => (await listed())[0]).toBe('Sleep');
+  await shut();
+  expect(await drawn()).toBe('Sleep Blocks To-dos Journal');
+  // And back.
+  await open();
+  await sheet.getByRole('button', { name: 'Back to the usual order' }).click();
+  await expect.poll(listed).toEqual(['Night sky', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  await shut();
+  expect(await drawn()).toBe('Journal Blocks To-dos Sleep');
+  expect(errors).toEqual([]);
+});

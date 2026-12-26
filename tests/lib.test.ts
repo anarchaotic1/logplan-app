@@ -4,7 +4,7 @@ import { observe, resetHlcForTests, setNode, tick } from '../src/lib/hlc';
 import { bucketOf, mergeRecords, pruneTombstones } from '../src/lib/merge';
 import { decryptJSON, deriveKey, encryptJSON, keyFromRecovery, makeKeyCheck, randomBytes, verifyKey } from '../src/lib/crypto';
 import { consistency, forgivingStreak, isDue } from '../src/lib/habits';
-import { adherence, adherenceByDay, sleepDur, sleepMin, sleepPos } from '../src/lib/day';
+import { adherence, adherenceByDay, DAY_PARTS, dayOrder, movePart, sleepDur, sleepMin, sleepPos } from '../src/lib/day';
 import { searchRecs } from '../src/lib/search';
 import { fitSize } from '../src/lib/photos';
 import { planNotifications, HORIZON_DAYS } from '../src/lib/notif';
@@ -273,5 +273,22 @@ describe('v2.2 meals, Now card, streaks, settings', () => {
     expect(bS(h, logs, '2026-11-15')).toBe(5);
     expect(fS(h, logs, '2026-11-15')).toBe(0);
     expect(hRate(h, logs, '2026-11-14')).toBeCloseTo(7 / 13); // the 14th is still open, so it is not counted as a miss
+  });
+});
+
+describe('the order of a day', () => {
+  it('starts as it always was, and keeps the order that was saved', () => {
+    expect(dayOrder(undefined)).toEqual([...DAY_PARTS]);
+    expect(dayOrder(['journal', 'blocks', 'sky', 'now', 'sleep', 'todos'])).toEqual(['journal', 'blocks', 'sky', 'now', 'sleep', 'todos']);
+  });
+  it('never loses or doubles a section, whatever is stored', () => {
+    for (const bad of [null, 'journal', 7, {}, [], ['sleep'], ['x', null, 'todos', 'todos', 'journal']]) expect([...dayOrder(bad)].sort()).toEqual([...DAY_PARTS].sort());
+    expect(dayOrder(['sleep', 'journal', 'sky', 'now', 'todos'])).toEqual(['sleep', 'journal', 'blocks', 'sky', 'now', 'todos']); // blocks come after the journal, as usual
+  });
+  it('moves one section a step at a time and stops at both ends', () => {
+    expect(movePart([...DAY_PARTS], 'journal', -1)).toEqual(['sky', 'journal', 'now', 'blocks', 'todos', 'sleep']);
+    expect(movePart([...DAY_PARTS], 'journal', 1)).toEqual(['sky', 'now', 'blocks', 'journal', 'todos', 'sleep']);
+    expect(movePart([...DAY_PARTS], 'sky', -1)).toEqual([...DAY_PARTS]);
+    expect(movePart([...DAY_PARTS], 'sleep', 1)).toEqual([...DAY_PARTS]);
   });
 });
