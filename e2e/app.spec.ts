@@ -475,30 +475,32 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('Stays with its card');
   await shot(page, '18b-today-arranged');
-  // The same on a past day, on a coming day (which has no sleep yet), in the Calendar's day and after a restart.
+  // The same on a past day, on a coming day (which has no sleep yet), and after a restart.
   await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday 13 November');
   expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
   await m.getByRole('button', { name: 'Next day' }).click(); await m.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sunday 15 November');
   expect(await drawn(['Journal', 'Blocks', 'To-dos'])).toBe('Blocks To-dos Journal');
-  await page.reload();
-  await expect(m.getByRole('region', { name: 'Journal' })).toBeVisible();
-  expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
-  // Dragging the handle: Sleep goes to the top.
-  await open();
-  const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=sky]').boundingBox())!;
-  await page.mouse.move(from.x + 24, from.y + 24); await page.mouse.down();
-  for (let i = 1; i <= 20; i++) { await page.mouse.move(from.x + 24, from.y + 24 + ((to.y - 12 - from.y) * i) / 20); await page.waitForTimeout(40); }
-  await page.mouse.up();
-  await expect.poll(async () => (await listed())[0]).toBe('Sleep');
-  await shut();
-  expect(await drawn()).toBe('Sleep Blocks To-dos Journal');
-  // And back.
+  await m.getByRole('button', { name: 'Back to today' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  // Back to how it was, in one tap.
   await open();
   await sheet.getByRole('button', { name: 'Back to the usual order' }).click();
   await expect.poll(listed).toEqual(['Night sky', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  // Dragging the handle: Sleep goes to the top, with reduced motion too.
+  await settle(page);
+  const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=sky]').boundingBox())!;
+  await page.mouse.move(from.x + 24, from.y + 24); await page.mouse.down();
+  for (let i = 1; i <= 20; i++) { await page.mouse.move(from.x + 24, from.y + 24 + ((to.y - 12 - from.y) * i) / 20); await page.waitForTimeout(20); }
+  await expect.poll(async () => (await listed())[0]).toBe('Sleep');
+  await page.mouse.up();
+  await expect(sheet.locator('[data-held]')).toHaveCount(0);
   await shut();
-  expect(await drawn()).toBe('Journal Blocks To-dos Sleep');
+  expect(await drawn()).toBe('Sleep Journal Blocks To-dos');
+  // It is still so after a restart. (No sheet is closed after this: with the test's fixed clock, a closed one stays in the page.)
+  await page.reload();
+  await expect(m.getByRole('region', { name: 'Journal' })).toBeVisible();
+  await expect.poll(() => drawn()).toBe('Sleep Journal Blocks To-dos');
   expect(errors).toEqual([]);
 });
