@@ -27,6 +27,7 @@ today, `←` `→` change day, `/` searches.
 
 ### Changed in v2.4.2 (from v2.4.1)
 
+- **The circle around the pointer cannot jump on a click any more.** 2.4.1 tried to fix this and did not. The circle no longer changes size with a transform when you press; it gets a halo instead, so the only thing that moves it is the pointer.
 - **The website updates itself while it is open.** It looks for a new version when its window comes back into view and every 15 minutes on screen, then reloads by itself, never while you are typing or a sheet is open. Before, a tab or installed window that stayed open kept the old version.
 
 ### Changed in v2.4.1 (from v2.4)
@@ -40,8 +41,6 @@ Google Drive sync, made ready for daily use between the phone and the website.
 - **The website asks for a tap** on Today when Google wants one (about once an hour) instead of opening a window that browsers block.
 - Changes go out after 5 seconds and when you leave the app; changes from the other device arrive within three minutes while the app is on screen. Reminders follow changes that came from the website.
 - Settings shows which Google account sync uses.
-
-On the website, the circle around the pointer stays around it while the mouse button is down.
 
 ### Changed in v2.4 (from v2.3)
 

@@ -1,17 +1,20 @@
-name: Temporary check of old offline copies
+name: Temporary pointer check
 on: pull_request
 permissions: { contents: read, actions: read }
 jobs:
-  stale:
-    runs-on: ubuntu-latest
+  painted:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci && npm run build
       - run: |
-          gh run download 51901071770 -n logplan-web -D /tmp/old
-          gh run download 51915064651 -n logplan-web -D /tmp/new
-          OLD_DIST=/tmp/old NEW_DIST=/tmp/new npx playwright test e2e/stale.tmp.spec.ts --project=laptop
-        env: { GH_TOKEN: "${{ github.token }}" }
-      - run: npx playwright test e2e/update.spec.ts --project=laptop
+          gh run download 51901071770 -n logplan-web -D old240
+          gh run download 51915064651 -n logplan-web -D old241
+      - run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/tmp-repro.mjs old240 old241; else node scripts/tmp-repro.mjs old240 old241; fi
+      - run: npx playwright test e2e/cursor.spec.ts e2e/update.spec.ts --project=laptop

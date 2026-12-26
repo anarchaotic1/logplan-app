@@ -25,7 +25,7 @@ function nextVersion(): string {
   return dir;
 }
 const running = (p: Page) => p.evaluate(() => document.querySelector<HTMLScriptElement>('script[type=module][src]')!.src.split('/').pop()!);
-const ready = async (p: Page) => { await p.goto(url); await expect(p.getByRole('textbox', { name: 'Journal' })).toBeVisible(); await p.waitForFunction(() => !!navigator.serviceWorker.controller); };
+const ready = async (p: Page) => { await p.goto(url); await expect(p.getByRole('textbox', { name: 'Journal' })).toBeVisible(); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 0)); await p.reload(); await expect(p.getByRole('textbox', { name: 'Journal' })).toBeVisible(); await p.waitForFunction(() => !!navigator.serviceWorker.controller); };
 const later = (p: Page) => p.evaluate(() => { const now = Date.now; Date.now = () => now() + 3600000; window.dispatchEvent(new Event('focus')); });
 
 test('a window that stays open moves to the new version by itself, but not while something is being typed', async ({ page }) => {
