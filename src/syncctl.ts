@@ -5,8 +5,9 @@ import { deriveKey, keyFromRecovery, unb64, verifyKey } from './lib/crypto';
 import { DriveStore, newSalt, readManifest, syncOnce, syncPhotos, WrongKeyError, type SyncState } from './lib/sync';
 import { driveAccess, isNative, secure } from './lib/native';
 
-/** The web client of the Google Cloud project. It is a public name, not a secret: every page that uses it shows it. */
-export const WEB_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '';
+/** The web client of the Google Cloud project. It is a public name, not a secret: every page that uses it shows it.
+ *  It is written here so that every build has sync on; the build setting replaces it, for the tests or another Google project. */
+export const WEB_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '1085734611467-r00ers86qfiq2clcs4dgav8lngdig999.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 export const syncConfigured = !!WEB_CLIENT_ID;
 
