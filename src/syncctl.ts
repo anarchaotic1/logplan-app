@@ -6,7 +6,7 @@ import { DriveStore, newSalt, readManifest, syncOnce, syncPhotos, WrongKeyError,
 import { driveAccess, isNative, secure } from './lib/native';
 
 /** The web client of the Google Cloud project. It is a public name, not a secret: every page that uses it shows it. */
-export const WEB_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || 'PLACEHOLDER-until-the-real-id-is-known';
+export const WEB_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 export const syncConfigured = !!WEB_CLIENT_ID;
 

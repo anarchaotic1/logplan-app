@@ -37,6 +37,8 @@ Google Drive sync, made ready for daily use between the phone and the website.
 - Changes go out after 5 seconds and when you leave the app; changes from the other device arrive within three minutes while the app is on screen. Reminders follow changes that came from the website.
 - Settings shows which Google account sync uses.
 
+On the website, the circle around the pointer stays around it while the mouse button is down.
+
 ### Changed in v2.4 (from v2.3)
 
 **Smoother**
@@ -235,7 +237,7 @@ In [Google Cloud Console](https://console.cloud.google.com/):
 2. **Google Auth platform → Get started**: app name, your email, audience **External**.
 3. **Data Access → Add or remove scopes**: `https://www.googleapis.com/auth/drive.appdata` (Google lists it as non-sensitive).
 4. **Audience → Publish app**. While the app is in "Testing", Google ends every permission after 7 days.
-5. **Clients → Create client → Web application**. Under *Authorized JavaScript origins* add the origin of the Pages address (`https://anarchaotic1.github.io`) and `http://localhost:5173` for development. Its client ID goes into `WEB_CLIENT_ID` in `src/syncctl.ts`, or into the repository variable `GOOGLE_WEB_CLIENT_ID`, which wins. It is public; the client secret is not used anywhere.
+5. **Clients → Create client → Web application**. Under *Authorized JavaScript origins* add the origin of the Pages address (`https://anarchaotic1.github.io`) and `http://localhost:5173` for development. Its client ID goes into the repository variable `GOOGLE_WEB_CLIENT_ID` (Settings → Secrets and variables → Actions → Variables); the next build has sync on. Without it sync is off. It is public; the client secret is not used anywhere.
 6. **Create client → Android**. Package name `com.hari.logplan`, SHA-1 of the signing certificate (printed by the release build, step "The APK carries the fixed key"). Nothing to copy; it only has to exist in the same project.
 
 How sync works: data goes to Drive's hidden *appDataFolder* (scope `drive.appdata`, the narrowest

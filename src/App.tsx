@@ -27,14 +27,15 @@ import { openFromNotification, toggleBlock, toggleTodo } from './ui/act';
 const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
 
 function Cursor() {
+  // Placed with `translate`, not `transform`: the pressed ring grows with `scale`, which would multiply a transform's distance too and throw the ring aside.
   const dot = useRef<HTMLDivElement>(null), ring = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let x = -100, y = -100, rx = x, ry = y, raf = 0, moving = false;
-    const loop = () => { rx += (x - rx) * 0.18; ry += (y - ry) * 0.18; if (ring.current) ring.current.style.transform = `translate(${rx}px,${ry}px)`; if (Math.abs(x - rx) + Math.abs(y - ry) > 0.3) raf = requestAnimationFrame(loop); else moving = false; };
-    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (dot.current) dot.current.style.transform = `translate(${x}px,${y}px)`; if (!moving) { moving = true; raf = requestAnimationFrame(loop); } };
+    const loop = () => { rx += (x - rx) * 0.18; ry += (y - ry) * 0.18; if (ring.current) ring.current.style.translate = `${rx}px ${ry}px`; if (Math.abs(x - rx) + Math.abs(y - ry) > 0.3) raf = requestAnimationFrame(loop); else moving = false; };
+    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (dot.current) dot.current.style.translate = `${x}px ${y}px`; if (!moving) { moving = true; raf = requestAnimationFrame(loop); } };
     const down = () => ring.current?.classList.add('down'), up = () => ring.current?.classList.remove('down');
-    window.addEventListener('pointermove', move, { passive: true }); window.addEventListener('pointerdown', down); window.addEventListener('pointerup', up);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move, { passive: true }); window.addEventListener('pointerdown', down); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
   }, []);
   return <><div ref={ring} className="cursor-ring" aria-hidden="true" /><div ref={dot} className="cursor-dot" aria-hidden="true" /></>;
 }
