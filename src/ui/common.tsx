@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useDragControls, useIsPresent, useMotionValue, useTransform } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react';
-import { haptic } from '../lib/native';
+import { haptic, isNative } from '../lib/native';
 import { useReduce } from '../hooks';
 import { DRAG_BACK, ENTER, FADE, LEAVE, waapi, type Origin } from '../motion';
 
@@ -227,3 +227,9 @@ export function Confirm({ text, yes, onYes, onNo, danger }: { text: string; yes:
     </div>
   );
 }
+
+/** The website's two plain pages (public/privacy.html, public/terms.html). The Android app opens them in the browser, always as they are now. */
+const SITE = isNative ? 'https://anarchaotic1.github.io/logplan-app/' : './';
+export const PolicyLinks = () => <div className="row policy">
+  <a href={`${SITE}privacy.html`} target="_blank" rel="noreferrer">Privacy policy</a><a href={`${SITE}terms.html`} target="_blank" rel="noreferrer">Terms</a>
+</div>;

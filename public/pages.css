@@ -1,0 +1,9 @@
+/* The two plain pages, privacy.html and terms.html. They need no script and no font of the app. */
+:root{color-scheme:dark}
+body{margin:0;background:#040A18;color:#D5E0EE;font:1rem/1.65 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:42rem;margin:0 auto;padding:24px 20px 64px}
+h1,h2{color:#F1F6FC;line-height:1.25;font-weight:600}h1{font-size:1.75rem;margin:16px 0 4px}h2{font-size:1.1875rem;margin:36px 0 8px}
+p,ul{margin:0 0 12px}ul{padding-left:1.25rem}li{margin-bottom:8px}b{color:#F1F6FC;font-weight:600}
+a{color:#5CE1E6;text-underline-offset:3px;overflow-wrap:anywhere}a:focus-visible{outline:2px solid #5CE1E6;outline-offset:3px;border-radius:4px}
+nav{display:flex;gap:20px}nav a{padding:12px 0}
+.date{color:#9FB0C6;font-size:.875rem}

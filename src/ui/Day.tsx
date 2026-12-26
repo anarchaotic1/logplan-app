@@ -16,7 +16,7 @@ import { backupStale, hideRestoreOffer, restoreReturned, useBackup } from '../ba
 import { applyTemplateNow, carryNow, copyDayNow, dismissCarryNow, endFocus, moveUnfinishedNow, sayUndo, tickHabit, toggleBlock, toggleTodo } from './act';
 import { DOWNLOAD_URL, useUpdate } from '../update';
 import { signInAndSync, useSync } from '../syncctl';
-import { AutoText, Check, Icon, Screen, SwipeRow, useArrivals, useGlide, type How } from './common';
+import { AutoText, Check, Icon, PolicyLinks, Screen, SwipeRow, useArrivals, useGlide, type How } from './common';
 import { MiniRing } from './Ring';
 import { SleepCard } from './SleepArc';
 import { Strip } from './Strip';
@@ -154,6 +154,10 @@ function DayBody({ date, data, fresh, today, min, mode, step, onHours }: { date:
         <DayMeals date={date} meals={data.meals} />
       </>)}
       {mode === 'today' && <button type="button" className="btn quiet muted" style={{ alignSelf: 'center' }} onClick={() => useApp.getState().open('arrange')}><Icon name="arrange" size={18} />Arrange sections</button>}
+      {mode === 'today' && !isNative && <footer className="about">
+        <p className="small muted">Log/Plan plans your day and keeps track of it: blocks, to-dos, meals, habits, sleep and a journal. Your entries stay in this browser unless you turn on sync with your own Google Drive.</p>
+        <PolicyLinks />
+      </footer>}
   </>;
 }
 

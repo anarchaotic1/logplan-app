@@ -23,7 +23,8 @@ export default defineConfig({
       },
       // Without these two a new version waits until every tab of the site is closed, and a normal reload keeps showing the old one.
       // The plugin sets them itself only when it also injects the registration, which it does not here.
-      workbox: { skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      // Offline, every address of the site answers with the app, except the two plain pages, which have addresses of their own.
+      workbox: { skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallbackDenylist: [/\/(privacy|terms)(\.html)?(\?|$)/] },
     }),
   ],
   build: { target: 'es2022', sourcemap: false },

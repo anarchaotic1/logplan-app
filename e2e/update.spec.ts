@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createServer, type Server } from 'node:http';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import type { AddressInfo } from 'node:net';
@@ -44,4 +44,32 @@ test('a window that stays open moves to the new version by itself, but not while
   await journal.blur();
   await expect.poll(() => running(page).catch(() => old), { timeout: 15000 }).toContain('-next');
   await expect(journal).toHaveValue('Half a sentence');
+});
+
+/** The same build as it was before the privacy policy and the terms existed: 2.5.0 answers their addresses with the app. */
+function withoutPages(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'before-')); cpSync('dist', dir, { recursive: true });
+  for (const f of ['privacy.html', 'terms.html', 'pages.css']) rmSync(join(dir, f));
+  const sw = join(dir, 'sw.js'), s = readFileSync(sw, 'utf8');
+  const old = s.replace(/\{[^{}]*["'](?:privacy\.html|terms\.html|pages\.css)["'][^{}]*\},?/g, '').replace(/,\s*\{\s*denylist:\s*\[[^\]]*\]\s*\}/, '');
+  expect(old).not.toMatch(/privacy|terms|denylist/);
+  writeFileSync(sw, old);
+  return dir;
+}
+test('the privacy policy and the terms open by address where an offline copy of the site is installed', async ({ page, context }) => {
+  test.skip(test.info().project.name !== 'laptop', 'checked once');
+  const title = page.getByRole('heading', { level: 1 });
+  root = withoutPages();
+  await ready(page);
+  await page.goto(`${url}privacy.html`);
+  await expect(page.getByRole('textbox', { name: 'Journal' })).toBeVisible(); // what the old copy does with an address it does not know
+  root = 'dist';
+  await page.goto(`${url}privacy.html`);
+  await expect(title).toHaveText('Log/Plan privacy policy', { timeout: 20000 }); // the new copy took over and the page came by itself
+  await page.goto(`${url}terms.html?from=google`);
+  await expect(title).toHaveText('Log/Plan terms of use');
+  await context.setOffline(true);
+  await page.goto(`${url}privacy.html`);
+  await expect(title).toHaveText('Log/Plan privacy policy');
+  await context.setOffline(false);
 });

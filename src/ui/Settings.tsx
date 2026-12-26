@@ -9,7 +9,7 @@ import { biometricAvailable, exactAlarms, isNative, notifPermission, pendingCoun
 import { useLive } from '../hooks';
 import { useApp } from '../store';
 import { connectGoogle, disconnectSync, signInAndSync, syncConfigured, unlockSync, useSync } from '../syncctl';
-import { Confirm, Icon, Seg, Switch } from './common';
+import { Confirm, Icon, PolicyLinks, Seg, Switch } from './common';
 import { fmtBytes, photoStats } from '../lib/photos';
 import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
 
@@ -204,6 +204,7 @@ export function SettingsSheet() {
     <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label">Privacy</h3>
       <Switch label={<span className="row" style={{ gap: 8 }}><Icon name="lock" size={18} />Lock the app with fingerprint or screen lock</span>} checked={s.lock} disabled={!bio} onChange={async (on) => { if (await unlock(on ? 'Turn on app lock' : 'Turn off app lock')) set('lock', on); }} />
       {!bio && <p className="small muted">Available in the installed Android app on a device with a screen lock.</p>}
+      <PolicyLinks />
     </section>
     <section className="col" aria-label="Notifications"><h3 className="label">Notifications</h3>
       <label className="field"><span>Remind this many minutes before a block</span><select className="input" value={s.remindLead} onChange={(e) => set('remindLead', +e.target.value)}>{[0, 5, 10, 15, 30].map((h) => <option key={h} value={h}>{h}</option>)}</select></label>
