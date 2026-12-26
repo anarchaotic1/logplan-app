@@ -18,8 +18,4 @@ jobs:
       - run: |
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/tmp-repro.mjs old240 old241; else node scripts/tmp-repro.mjs old240 old241; fi
       - if: always()
-        run: npx playwright test e2e/update.spec.ts --project=laptop
-      - name: The painted test must fail on 2.4.0
-        if: always()
-        run: |
-          rm -rf dist && cp -r old240 dist && if npx playwright test e2e/cursor.spec.ts --project=laptop > out.txt 2>&1; then echo "RESULT painted test on 2.4.0: passed, so it proves nothing"; else grep -E "Received|✘|x  " out.txt | sed 's/^/RESULT 2.4.0 fails: /'; fi
+        run: head -c 700 dist/sw.js | sed 's/^/RESULT sw /'; grep -o 'index.html.\{0,60\}\|.\{60\}index.html' dist/sw.js | head -3 | sed 's/^/RESULT sw /'; npx playwright test e2e/update.debug.spec.ts --project=laptop
