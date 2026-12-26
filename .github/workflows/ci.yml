@@ -1,29 +1,29 @@
 name: Test and build
 on:
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
-  pictures:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  browser:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        size: [phone, laptop]
+        size: [phone, laptop, phone-reduced-motion]
+        part: ['e2e/app.spec.ts', 'e2e/a11y.spec.ts e2e/upgrade.spec.ts e2e/pwa.spec.ts e2e/import.spec.ts e2e/sync.spec.ts e2e/cursor.spec.ts e2e/update.spec.ts']
     env:
       VITE_GOOGLE_WEB_CLIENT_ID: test-only
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 2 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
-      - run: npx playwright test e2e/look.spec.ts --project=${{ matrix.size }}
-      - name: Keep the pictures on this branch
-        if: always()
-        run: |
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add -f shots && git commit -qm "Pictures: ${{ matrix.size }}"
-          for i in 1 2 3 4 5; do git push -q origin HEAD:claude/arrange-check && break; git pull -q --rebase origin claude/arrange-check; done
+      - run: npx playwright test ${{ matrix.part }} --project=${{ matrix.size }}
