@@ -4,11 +4,12 @@ import { observe, resetHlcForTests, setNode, tick } from '../src/lib/hlc';
 import { bucketOf, mergeRecords, pruneTombstones } from '../src/lib/merge';
 import { decryptJSON, deriveKey, encryptJSON, keyFromRecovery, makeKeyCheck, randomBytes, verifyKey } from '../src/lib/crypto';
 import { consistency, forgivingStreak, isDue } from '../src/lib/habits';
-import { adherence, adherenceByDay, DAY_PARTS, dayOrder, movePart, sleepDur, sleepMin, sleepPos } from '../src/lib/day';
+import { adherence, adherenceByDay, CAT_MORE, catColor, DAY_PARTS, dayOrder, movePart, sleepDur, sleepMin, sleepPos } from '../src/lib/day';
 import { searchRecs } from '../src/lib/search';
 import { fitSize } from '../src/lib/photos';
 import { planNotifications, HORIZON_DAYS } from '../src/lib/notif';
 import type { Block, Habit, Rec, Todo } from '../src/lib/model';
+import { CATS } from '../src/lib/model';
 
 describe('dates', () => {
   it('ISO weeks, including year boundaries', () => {
@@ -279,16 +280,30 @@ describe('v2.2 meals, Now card, streaks, settings', () => {
 describe('the order of a day', () => {
   it('starts as it always was, and keeps the order that was saved', () => {
     expect(dayOrder(undefined)).toEqual([...DAY_PARTS]);
-    expect(dayOrder(['journal', 'blocks', 'sky', 'now', 'sleep', 'todos'])).toEqual(['journal', 'blocks', 'sky', 'now', 'sleep', 'todos']);
+    expect(dayOrder(['journal', 'blocks', 'strip', 'now', 'sleep', 'todos'])).toEqual(['journal', 'blocks', 'strip', 'now', 'sleep', 'todos']);
   });
   it('never loses or doubles a section, whatever is stored', () => {
     for (const bad of [null, 'journal', 7, {}, [], ['sleep'], ['x', null, 'todos', 'todos', 'journal']]) expect([...dayOrder(bad)].sort()).toEqual([...DAY_PARTS].sort());
-    expect(dayOrder(['sleep', 'journal', 'sky', 'now', 'todos'])).toEqual(['sleep', 'journal', 'blocks', 'sky', 'now', 'todos']); // blocks come after the journal, as usual
+    expect(dayOrder(['sleep', 'journal', 'strip', 'now', 'todos'])).toEqual(['sleep', 'journal', 'blocks', 'strip', 'now', 'todos']); // blocks come after the journal, as usual
   });
   it('moves one section a step at a time and stops at both ends', () => {
-    expect(movePart([...DAY_PARTS], 'journal', -1)).toEqual(['sky', 'journal', 'now', 'blocks', 'todos', 'sleep']);
-    expect(movePart([...DAY_PARTS], 'journal', 1)).toEqual(['sky', 'now', 'blocks', 'journal', 'todos', 'sleep']);
-    expect(movePart([...DAY_PARTS], 'sky', -1)).toEqual([...DAY_PARTS]);
+    expect(movePart([...DAY_PARTS], 'journal', -1)).toEqual(['strip', 'journal', 'now', 'blocks', 'todos', 'sleep']);
+    expect(movePart([...DAY_PARTS], 'journal', 1)).toEqual(['strip', 'now', 'blocks', 'journal', 'todos', 'sleep']);
+    expect(movePart([...DAY_PARTS], 'strip', -1)).toEqual([...DAY_PARTS]);
     expect(movePart([...DAY_PARTS], 'sleep', 1)).toEqual([...DAY_PARTS]);
+  });
+});
+
+describe('category colours', () => {
+  it('the built-in ones are fixed, and the user\'s own differ from each other', () => {
+    expect([...CATS].map((c) => catColor(c, [...CATS]))).toEqual(['accent', 'blue', 'green', 'violet', 'muted'].map((n) => `var(--${n})`));
+    const own = ['Deep work', 'Admin', 'Errands', 'Family'];
+    expect(new Set(own.map((c) => catColor(c, own))).size).toBe(4);
+    expect(catColor('Admin', ['Work', 'Admin'])).toBe('var(--pink)');
+  });
+  it('no category has no colour, a removed one is grey, and none is the amber of now', () => {
+    expect(catColor('', [...CATS])).toBeUndefined(); expect(catColor(undefined, [])).toBeUndefined();
+    expect(catColor('Gone', ['Work'])).toBe('var(--muted)');
+    expect(CAT_MORE).not.toContain('warm');
   });
 });

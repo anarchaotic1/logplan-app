@@ -104,7 +104,7 @@ function Month() {
         <h2 key={calMonth} aria-live="polite" className={dir ? 'in-slide' : undefined} style={{ ['--dx' as string]: `${dir * 14}px` }}>{monthName(d0)}</h2>
         <button type="button" className="icon-btn" aria-label="Next month" onClick={() => shift(1)}><Icon name="right" /></button>
       </div>
-      <div className="cal" aria-hidden="true">{DOW.map((x) => <span key={x} className="label" style={{ textAlign: 'center', letterSpacing: 0 }}>{x.slice(0, 2)}</span>)}</div>
+      <div className="cal" aria-hidden="true">{DOW.map((x) => <span key={x} className="label" style={{ textAlign: 'center' }}>{x.slice(0, 2)}</span>)}</div>
       <motion.div style={{ touchAction: 'pan-y' }} drag={reduce ? false : 'x'} dragDirectionLock dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25} dragSnapToOrigin dragTransition={DRAG_BACK}
         onDragEnd={(_, i) => { if (i.offset.x < -64 || i.velocity.x < -500) shift(1); else if (i.offset.x > 64 || i.velocity.x > 500) shift(-1); }}>
         <div key={calMonth} className={`cal${dir ? ' in-slide' : ''}${first ? ' first' : ''}`} ref={gridRef} role="group" aria-label={monthName(d0)} onKeyDown={keys} style={{ ['--dx' as string]: `${dir * 24}px` }}>
@@ -177,13 +177,13 @@ function Setup() {
   if (!data) return null;
   const { templates, rules, countdowns } = data;
   return <>
-    <section className="col" style={{ gap: 8 }} aria-label="Countdowns"><div className="head"><h2 className="label" style={{ fontWeight: 400 }}>Countdowns</h2><button type="button" className="chip plain" onClick={() => open('countdown')}><Icon name="plus" size={16} />Add</button></div>
+    <section className="col" style={{ gap: 8 }} aria-label="Countdowns"><div className="head"><h2 className="label">Countdowns</h2><button type="button" className="chip plain" onClick={() => open('countdown')}><Icon name="plus" size={16} />Add</button></div>
       {countdowns.length === 0 && <p className="empty">Exams, deadlines, trips. They show on the calendar and on the days before.</p>}
       {countdowns.length > 0 && <div className="card tight sep" style={{ paddingLeft: 12 }}>{countdowns.map((c) => { const n = daysBetween(today, c.target); return (
         <button type="button" key={c.id} className="row between" style={{ width: '100%', minHeight: 52 }} onClick={() => open('countdown', { id: c.id })}>
           <span style={{ overflowWrap: 'anywhere' }}><span className="sr">Edit countdown </span>{c.label}</span><span className={`mono small ${n >= 0 && n <= 7 ? 'accent' : 'muted'}`} style={{ whiteSpace: 'nowrap' }}>{n > 0 ? `${n} days` : n === 0 ? 'today' : `${-n}d ago`}</span></button>); })}</div>}
     </section>
-    <section className="col" style={{ gap: 8 }} aria-label="Day templates"><h2 className="label" style={{ fontWeight: 400 }}>Day templates</h2>
+    <section className="col" style={{ gap: 8 }} aria-label="Day templates"><h2 className="label">Day templates</h2>
       <form className="row" onSubmit={async (e) => { e.preventDefault(); const name = tname.trim(); if (!name) return; const n = await saveDayAsTemplate(name, date); if (n) { setTname(''); say(`Saved "${name}" with ${n} blocks.`); } else say(`${label === 'today' ? 'Today' : label} has no blocks to save.`); }}>
         <input className="input grow" aria-label={`Name for a template made from the blocks of ${label}`} placeholder={`Save ${label} as…`} value={tname} onChange={(e) => setTname(e.target.value)} />
         <button type="submit" className="btn" disabled={!tname.trim()}>Save</button>
@@ -195,7 +195,7 @@ function Setup() {
           <button type="button" className="icon-btn bare" aria-label={`Delete template ${t.name}`} onClick={() => void removeWithUndo(t, 'Template')}><Icon name="trash" size={18} /></button>
         </div>))}</div>}
     </section>
-    <section className="col" style={{ gap: 8 }} aria-label="Repeating"><h2 className="label" style={{ fontWeight: 400 }}>Repeating blocks and to-dos</h2>
+    <section className="col" style={{ gap: 8 }} aria-label="Repeating"><h2 className="label">Repeating blocks and to-dos</h2>
       {rules.length === 0 && <p className="empty">Open a block or a to-do and choose "Repeat" to make it recur.</p>}
       {rules.length > 0 && <div className="card tight sep" style={{ paddingLeft: 12 }}>{rules.map((r) => (
         <div key={r.id} className="row" style={{ minHeight: 56 }}>
@@ -203,7 +203,7 @@ function Setup() {
           <button type="button" className="icon-btn bare" aria-label={`Stop repeating ${r.title}`} onClick={() => void stopRepeatingNow(r, today)}><Icon name="trash" size={18} /></button>
         </div>))}</div>}
     </section>
-    <section className="col" style={{ gap: 8 }} aria-label="Day and categories"><h2 className="label" style={{ fontWeight: 400 }}>Day and categories</h2>
+    <section className="col" style={{ gap: 8 }} aria-label="Day and categories"><h2 className="label">Day and categories</h2>
       <label className="field"><span>Day starts at</span><select className="input" value={s.startHour} onChange={(e) => set('startHour', +e.target.value)}>{[0, 1, 2, 3, 4, 5, 6].map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}</select></label>
       <p className="small muted">Before this hour, the app still treats the previous date as today. The timeline always shows 00 to 24.</p>
       <ul className="chips" aria-label="Block categories" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{s.cats.map((c) => (

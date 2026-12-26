@@ -68,8 +68,17 @@ export function nextSlot(blocks: { start: number; dur: number }[], min: number |
 /** The start after a block that was just added. */
 export const slotAfter = (start: number, dur: number, startHour = 0) => Math.min(lastSlot(startHour), dayMin(start, startHour) + dur) % 1440;
 
+/** Each category has its own colour, always beside its name. The built-in ones are fixed; the user's own take the next free ones in the order of their list. */
+const CAT_COLORS: Record<string, string> = { Work: 'accent', Study: 'blue', Health: 'green', Life: 'violet', Rest: 'muted' };
+export const CAT_MORE = ['pink', 'lime', 'violet', 'blue', 'green', 'accent'] as const;
+export function catColor(cat: string | undefined, cats: string[]): string | undefined {
+  if (!cat) return undefined;
+  const own = cats.filter((c) => !CAT_COLORS[c]), i = own.indexOf(cat);
+  return `var(--${CAT_COLORS[cat] ?? (i < 0 ? 'muted' : CAT_MORE[i % CAT_MORE.length])})`;
+}
+
 /** The parts of a day, in the order they come in until the user moves one. The order is a setting, so every day has the same one. */
-export const DAY_PARTS = ['sky', 'now', 'journal', 'blocks', 'todos', 'sleep'] as const;
+export const DAY_PARTS = ['strip', 'now', 'journal', 'blocks', 'todos', 'sleep'] as const;
 export type DayPart = (typeof DAY_PARTS)[number];
 /** A stored order made safe to use: unknown and repeated names go, and a part it does not know yet comes after the ones before it by default. */
 export function dayOrder(saved: unknown): DayPart[] {

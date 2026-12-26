@@ -1,14 +1,15 @@
-/* Design tokens (v2.2 night sky). The accent is ONE token: change --accent and every tint and glow follows. */
+/* Design tokens (v2.2 night sky). The accent is ONE token: change --accent and every tint and glow follows.
+   --warm means one thing: what is on now. The category colours always stand beside the category's name. */
 :root{
   --accent:#5CE1E6;
   --bg:#040A18;--text:#EAF0FF;--muted:#98A8C6;--ink:#040A18;--danger:#FF9D9D;
-  --blue:#7C9CF0;--violet:#B79CFF;--green:#8EE3A0;--pill:#0E2A3A;
+  --blue:#7C9CF0;--violet:#B79CFF;--green:#8EE3A0;--warm:#FFC46B;--pink:#F3A6C8;--lime:#C8DC7A;--pill:#0E2A3A;
   --sheet:#071126;--bar:#040A18;--toast:#0B1630;
   --surface:#071126;--surface-2:#0B1630;--line:#1B2740;--line-2:#31426B;
   --a08:color-mix(in srgb,var(--accent) 8%,transparent);--a14:color-mix(in srgb,var(--accent) 14%,transparent);
   --a22:color-mix(in srgb,var(--accent) 22%,transparent);--a50:color-mix(in srgb,var(--accent) 50%,transparent);
   --r-s:12px;--r-m:16px;--r-l:20px;--r-xl:24px;
-  --f-head:'Space Grotesk',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif;--f-mono:'Space Mono',ui-monospace,monospace;
+  --f-head:'Space Grotesk',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
 }
@@ -51,7 +52,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 @keyframes pop{from{transform:scale(.9);opacity:0}}
 .in-tab{animation:show var(--fade) backwards,rise var(--screen) backwards}
 .in-fade{animation:appear var(--fade) backwards}
-.in-slide{animation:appear var(--fade) backwards,slide var(--screen) backwards}
+.in-slide{animation:appear var(--fade) backwards,slide var(--screen) backwards;animation-delay:calc(var(--i,0)*var(--step))}
 .in-grow{animation:show var(--fade) backwards,grow var(--screen) backwards}
 .in-back{animation:show var(--fade) backwards,back var(--screen) backwards}
 .arrive{animation:appear var(--fade) backwards,arrive var(--enter) backwards;transform-origin:20% 100%}
@@ -60,23 +61,23 @@ button,input,textarea,select{font:inherit;color:inherit}
 button,.pick,label.btn{transition:transform var(--touch),background-color var(--fade)}
 [data-press]{transform:scale(.97);transition-duration:0s!important}
 .icon-btn[data-press],.fab[data-press],.moon[data-press]{transform:scale(.92)}
-.check[data-press],.dots button[data-press],.cal-cell[data-press],.do-title[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.sky-open[data-press],.flip-btn[data-press],.toast [data-press]{transform:none}
+.check[data-press],.dots button[data-press],.cal-cell[data-press],.do-title[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.flip-btn[data-press],.toast [data-press]{transform:none}
 .check[data-press] .box,.dots button[data-press] i{transform:scale(.92);transition-duration:0s}
-.cal-cell[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.sky-open[data-press],.flip-btn[data-press],.toast [data-press],.swipe-fg:has(>.do-title[data-press]){background-color:var(--a08);transition-duration:0s}
+.cal-cell[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.flip-btn[data-press],.toast [data-press],.swipe-fg:has(>.do-title[data-press]){background-color:var(--a08);transition-duration:0s}
 html.rm [data-press]{transform:none;opacity:.75}
 html.rm [data-press] :is(.box,i){transform:none}
 
 /* Anything endless stands still under what covers it, in the background, and off screen. */
-html.covered :is(.tw,.orbit,.breathe,.meteor,.yawn svg),html.away *,html.away *::before,html.away *::after,[data-off]{animation-play-state:paused!important}
+html.covered :is(.tw,.orbit,.breathe),html.away *,html.away *::before,html.away *::after,[data-off]{animation-play-state:paused!important}
 
 button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;text-align:inherit}
 :focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
 h1,h2,h3{font-family:var(--f-head);font-weight:600;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
 h1{font-size:1.5rem;line-height:1.2}h2{font-size:1.1875rem}h3{font-size:1rem}
 p{margin:0}
-.mono{font-family:var(--f-mono)}
-.label{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.muted{color:var(--muted)}.accent{color:var(--accent)}.small{font-size:.875rem}.tiny{font-size:.75rem}
+.mono{font-variant-numeric:tabular-nums}
+.label{font-family:var(--f-body);font-size:.8125rem;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--muted)}
+.muted{color:var(--muted)}.accent{color:var(--accent)}.warm{color:var(--warm)}.small{font-size:.875rem}.tiny{font-size:.75rem}
 .row{display:flex;align-items:center;gap:12px}.col{display:flex;flex-direction:column;gap:12px}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}
 .between{justify-content:space-between}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -113,10 +114,11 @@ html.rm .sky-bg i.tw{animation:none}
 .chip.on::before{content:'✓';font-size:.8em}
 .chip.plain::before{content:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.tag{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--a50);border-radius:8px;padding:1px 6px;white-space:nowrap}
+.tag{font-variant-numeric:tabular-nums;font-size:.75rem;font-weight:500;color:var(--accent);border:1px solid var(--a50);border-radius:8px;padding:1px 7px;white-space:nowrap}
+.tag.live{color:var(--warm);border-color:color-mix(in srgb,var(--warm) 50%,transparent)}
 
 .field{display:flex;flex-direction:column;gap:6px}
-.field>span{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field>span{font-variant-numeric:tabular-nums;font-size:.8125rem;font-weight:500;color:var(--muted)}
 .input,textarea.input{width:100%;min-height:48px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-s);padding:10px 12px;font-size:1rem;outline-offset:1px;transition:border-color var(--fade)}
 .input:focus{border-color:var(--accent)}
 textarea.input{resize:none;line-height:1.5;display:block}
@@ -146,15 +148,17 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .swipe-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:14px;color:var(--accent);background:linear-gradient(90deg,var(--a22),transparent 70%);pointer-events:none}
 .swipe-fg{position:relative;display:flex;align-items:center;gap:4px;min-height:56px;touch-action:pan-y;transition:background-color var(--fade)}
 .do-title{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 0;overflow-wrap:anywhere}
-.do-time{font-family:var(--f-mono);font-size:.8125rem;color:var(--accent);flex:none;min-width:3.1em;margin-right:14px}
+.do-time{font-variant-numeric:tabular-nums;font-size:.8125rem;color:var(--accent);flex:none;min-width:3.1em;margin-right:14px}
 .do-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.blocks .do-time{color:var(--text);border-left:3px solid var(--line-2);border-radius:2px;padding-left:9px;min-width:0;margin-right:12px}
+.blocks .do-time.past{color:var(--muted)}
 .blocks .swipe-fg{min-height:68px}
 .blocks .do-title{gap:4px;padding:8px 0}
 /* Very narrow or very large text: the time goes above the name instead of squeezing it. */
 @container blocks (max-width:19rem){
   .blocks .swipe-fg{display:grid;grid-template-columns:48px minmax(0,1fr)}
   .blocks .check{grid-row:1/3}
-  .blocks .do-time{margin:10px 0 0}
+  .blocks .do-time{margin:10px 0 0;justify-self:start}
   .blocks .do-title{padding:0 0 8px;min-height:48px}
 }
 .blocks .sep{container:blocks/inline-size}
@@ -164,7 +168,9 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .arrange-row{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 0;position:relative}
 .arrange-grip{width:48px;height:48px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
 .arrange-row .icon-btn:disabled{opacity:.3}
-.arrange-row[data-held]{z-index:1;background:var(--surface-2);border-color:var(--a50);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.arrange-row[data-held]{z-index:1;background:var(--surface-2);border-color:var(--a50);box-shadow:0 14px 34px rgba(0,0,0,.55);scale:1.025}
+.arrange-row{transition:scale var(--touch)}
+html.rm .arrange-row[data-held]{scale:none}
 
 /* bottom nav */
 .nav{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 14px);min-height:68px;z-index:20;max-width:520px;margin:0 auto;border-radius:var(--r-xl);border:1px solid var(--line);background:var(--bar);display:flex;align-items:stretch;justify-content:space-around;padding:6px;transition:transform var(--screen)}
@@ -191,34 +197,36 @@ textarea.input{resize:none;line-height:1.5;display:block}
 .toast{grid-area:1/1;transform-origin:0 100%;pointer-events:auto;min-height:56px;background:var(--toast);border:1px solid var(--line-2);border-radius:22px;padding:6px 8px 6px 16px;font-size:.9375rem;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.6);max-width:100%}
 .toast button{color:var(--accent);font-weight:600;min-height:48px;min-width:48px;padding:0 10px;text-decoration:underline;text-underline-offset:3px}
 
-/* ring */
-.ring-wrap{position:relative;width:260px;height:260px;align-self:center;border-radius:50%;flex:none;overflow:clip}
-.ring-center{position:absolute;inset:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;text-align:center;overflow:hidden;border-radius:50%}
+/* the day strip: one segment per block */
+.strip{display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:16px 16px 12px}
+.strip[data-press]{transform:none;background-color:var(--a08)}
+.segs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;height:14px;position:relative}
+.segs.many{gap:2px}
+.segs.none{border:1.5px dashed var(--line-2);border-radius:5px}
+.segs i{border-radius:5px;border:1.5px solid transparent;background:color-mix(in srgb,var(--accent) 16%,var(--surface));transition:background-color var(--draw),border-color var(--fade)}
+.segs i.done{background:var(--accent)}
+.segs i.live{border-color:var(--warm);background:color-mix(in srgb,var(--warm) 26%,var(--surface))}
+.segs i.miss{border:1.5px dashed var(--muted);background:none}
+.runner{position:absolute;left:0;top:-2px;width:24px;height:18px;border-radius:9px;background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--warm) 75%,transparent) 45%,transparent);pointer-events:none}
+.strip-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-top:10px;font-variant-numeric:tabular-nums}
+.strip-count{font-family:var(--f-head);font-weight:600;font-size:1.25rem;line-height:1.3;display:inline-flex;align-items:baseline}
+.strip-count .muted{font-weight:400}
+.strip-count small{font:400 .875rem/1.3 var(--f-body);color:var(--muted);margin-left:7px}
 .big-num{font-family:var(--f-head);font-size:min(3.1rem,66px);font-weight:600;line-height:1;letter-spacing:-.02em;display:inline-flex;align-items:baseline}
 .roll{display:inline-block;position:relative;overflow:hidden;height:1em;line-height:1}
 .roll>span{display:block}
-.arc{transition:stroke-opacity var(--draw)}
-.ring-wrap.first .arc-in{animation:appear var(--draw) calc(var(--i)*60ms) backwards}
-.ring-now{position:absolute;inset:0;pointer-events:none;transition:transform var(--screen)}
-.ring-wrap.first .ring-now{animation:sweep var(--flourish) backwards}
-@keyframes sweep{from{transform:rotate(0)}}
-.arc-glow{opacity:.2}
-.arc-glow.ignite{animation:ignite var(--flourish)}
-@keyframes ignite{0%{opacity:0}25%{opacity:.85}100%{opacity:.2}}
-.comet{position:absolute;inset:17px;border-radius:50%;background:conic-gradient(from -42deg,transparent 0deg,color-mix(in srgb,#fff 55%,transparent) 42deg,transparent 42.5deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 10px),#000 calc(100% - 9.5px));mask:radial-gradient(closest-side,transparent calc(100% - 10px),#000 calc(100% - 9.5px));opacity:.55}
-html.rm .comet{display:none}
 .notice{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;background:var(--a08);border:1px solid var(--a50);border-radius:var(--r-m);padding:6px 6px 6px 14px;font-size:.9375rem}
 
 /* hour timeline: 96 px per hour, so a 30-minute block is a 48 px target */
 .tl{position:relative}
 .tl-hour{display:flex;gap:10px;height:96px;border-top:1px solid var(--line)}
-.tl-hour>span{width:44px;flex:none;font-family:var(--f-mono);font-size:.75rem;color:var(--muted);padding-top:4px}
+.tl-hour>span{width:44px;flex:none;font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted);padding-top:4px}
 .tl-hour>button{flex:1}
-.tl-block{position:absolute;top:0;transition:transform var(--screen),background-color var(--fade);border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,#071126);border:1px solid var(--a50);display:flex;align-items:center;overflow:hidden}
+.tl-block{position:absolute;top:0;transition:transform var(--screen),background-color var(--fade);border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,#071126);border:1px solid var(--a50);border-left:4px solid var(--line-2);display:flex;align-items:center;overflow:hidden}
 .tl-block.done{background:color-mix(in srgb,var(--accent) 16%,#071126)}
 .tl-block>button.grow{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:2px 10px 2px 0;min-height:0;line-height:1.25}
-.tl-now{position:absolute;left:44px;right:0;height:2px;background:#fff;border-radius:1px;box-shadow:0 0 10px rgba(255,255,255,.8);pointer-events:none}
-.tl-now::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff}
+.tl-now{position:absolute;left:44px;right:0;height:2px;background:var(--warm);border-radius:1px;box-shadow:0 0 10px color-mix(in srgb,var(--warm) 70%,transparent);pointer-events:none}
+.tl-now::before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--warm)}
 
 /* sleep arc */
 .sleep-arc{-webkit-user-select:none;user-select:none;width:100%;max-width:340px;display:block;margin:0 auto;touch-action:pan-y;overflow:visible}
@@ -226,7 +234,7 @@ html.rm .comet{display:none}
 .sleep-arc.drag .sleep-fill{transition:none}
 .handle{cursor:grab;outline:none;touch-action:none}
 .sleep-times{display:flex;justify-content:space-around;text-align:center}
-.sleep-times b{display:block;font-family:var(--f-mono);font-weight:400;font-size:1.125rem}
+.sleep-times b{display:block;font-variant-numeric:tabular-nums;font-weight:400;font-size:1.125rem}
 .handle:focus-visible .knob{stroke:#fff;stroke-width:3}
 
 /* calendar */
@@ -236,7 +244,7 @@ html.rm .comet{display:none}
 .cal.first .ringbox svg{animation:pop var(--enter) calc(var(--i)*var(--step)) backwards}
 .cal-cell.sel{border-color:var(--accent)}
 .cal-cell.today .num{color:var(--accent);font-weight:700}
-.cal-cell .num{font-family:var(--f-mono);font-size:.8125rem;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cal-cell .num{font-variant-numeric:tabular-nums;font-size:.8125rem;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .cal-cell .ringbox{position:relative;width:40px;height:40px}
 .cal-cell svg{overflow:visible}
 .breathe{position:absolute;inset:1px;border-radius:50%;border:1.2px solid var(--accent);animation:breathe 3.2s ease-in-out infinite}
@@ -252,7 +260,7 @@ html.rm .comet{display:none}
 
 /* habits */
 .dots{display:flex;gap:0}
-.dots button{flex:1;min-height:56px;min-width:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.dots button{flex:1;min-height:56px;min-width:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted)}
 .dots button i{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1;color:var(--ink);transition:background-color var(--fade),border-color var(--fade),transform var(--touch)}
 .dots button.on{color:var(--accent)}
 .dots button.on i{background:var(--accent);border-color:var(--accent)}
@@ -316,7 +324,7 @@ html.rm .orb-liq svg{animation:none!important}
   .side .pill{border-radius:14px}
   .side .tab{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:14px;color:var(--muted);font-weight:500;font-size:1rem;position:relative;width:100%;z-index:1}
   .side .tab.on{color:var(--accent)}
-  .side kbd,.glance kbd{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+  .side kbd,.glance kbd{font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
   .side kbd{margin-left:auto}
   .glance{display:flex;flex-direction:column;gap:12px;width:340px;flex:none;padding:28px 20px;border-left:1px solid var(--line);overflow-y:auto;background:rgba(4,10,24,.7)}
   .nav{display:none}
@@ -346,34 +354,41 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 .sparks i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:var(--accent);will-change:transform,opacity}
 .sparks i:nth-child(3n){background:#fff;width:3px;height:3px}
 
-/* tonight's sky */
-.sky{position:relative;width:min(100%,342px);margin:0 auto;display:flex;flex-direction:column}
+/* a light over a finished row, and the small stars on the date */
+.sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,var(--a22) 50%,transparent 65%)}
+.date-star{position:fixed;left:-7px;top:-7px;width:14px;height:14px;z-index:75;pointer-events:none;background:var(--text);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+
+/* tonight's sky: a screen of its own, opened by the star of a finished day */
+.sky-view{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 18px) 16px calc(var(--safe-b) + 24px);overflow:hidden auto}
+.sky-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sky-stars i{position:absolute;border-radius:50%;background:var(--text);opacity:.35}
+.sky-stars i.glim{animation:tw 4s ease-in-out infinite}
+.sky-close{position:relative;z-index:2;align-self:flex-end}
+.sky-mid{position:relative;margin:auto 0;width:100%;display:flex;flex-direction:column;gap:22px}
+.sky{position:relative;width:min(100%,420px);margin:0 auto;display:flex;flex-direction:column}
 .sky svg{width:100%;height:auto;display:block;overflow:visible}
-.sky-open{position:absolute;inset:0;border-radius:var(--r-l);z-index:1}
 .sky-row{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;min-height:48px}
 .sky-count{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;margin-left:auto}
 .moon-wrap{position:relative;z-index:2;display:inline-flex;align-items:center;gap:2px;margin-left:auto}
 .moon{width:48px;height:48px;border-radius:50%;margin-right:-8px}
-.moon-label{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.moon-label{font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--muted);pointer-events:none}
 .moon.yawn svg{animation:yawn 6s ease-in-out infinite}
 @keyframes yawn{0%,80%,100%{transform:none}90%{transform:scale(1.1,.88)}}
 .sky-star{transform-box:fill-box;transform-origin:center;transition:fill var(--fade)}
-/* Once per app start the constellation draws itself: stars one after another, then the lit lines. Nothing waits for it. */
+/* When the sky opens the constellation draws itself: stars one after another, then the lit lines. Nothing waits for it. */
 .sky.first .sky-star{animation:star var(--draw) calc(var(--i)*50ms) backwards}
 .sky.first .sky-edge{animation:line var(--draw) calc(250ms + var(--i)*60ms) backwards}
 @keyframes star{from{transform:scale(0);opacity:0}}
 @keyframes line{from{stroke-dasharray:0 100}}
 .sky .sky-star.wish{animation:tw 1s ease-in-out 3}
 .sky-edge{transition:stroke-dasharray var(--draw),opacity var(--fade)}
-.sky-flare{transform-box:fill-box;transform-origin:center;animation:flare var(--flourish) both}
-@keyframes flare{from{transform:scale(1);opacity:.9}to{transform:scale(4.5);opacity:0}}
 .sky-wash{position:absolute;inset:-40px -60px;pointer-events:none;background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--accent) 26%,transparent),transparent);animation:wash var(--wash) both}
 @keyframes wash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 .meteor{transform-box:fill-box;animation:meteor 1.6s ease-in 1.2s both}
 .meteor.loop{animation:meteorloop 16s ease-in 3s infinite both}
 @keyframes meteor{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(-190px,110px);opacity:0}}
 @keyframes meteorloop{0%{transform:none;opacity:0}1%{opacity:1}10%,100%{transform:translate(-190px,110px);opacity:0}}
-.led{position:absolute;right:44px;top:100%;height:34px;padding:0 12px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);display:flex;align-items:center;font-family:var(--f-mono);letter-spacing:.3em;color:var(--accent);z-index:3;pointer-events:none;animation:led 4s both}
+.led{position:absolute;right:44px;top:100%;height:34px;padding:0 12px;border:1px solid var(--accent);border-radius:8px;background:var(--bg);display:flex;align-items:center;font-variant-numeric:tabular-nums;letter-spacing:.3em;color:var(--accent);z-index:3;pointer-events:none;animation:led 4s both}
 @keyframes led{0%,14%,28%,42%,90%{opacity:1}7%,21%,35%{opacity:.35}100%{opacity:0}}
 
 /* the Now card */
@@ -385,7 +400,13 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 .now-ring{position:relative;width:84px;height:84px;flex:none}
 .now-ring svg{width:100%;height:100%;display:block}
 .now-ring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:600;font-size:1.0625rem;line-height:1.1}
-.now-ring small{font-family:var(--f-mono);font-weight:400;font-size:.75rem;color:var(--muted)}
+.now-ring small{font-family:var(--f-body);font-weight:400;font-size:.75rem;color:var(--muted)}
+.now.live .label.accent{color:var(--warm)}
+.now.live{border-color:color-mix(in srgb,var(--warm) 38%,var(--line))}
+.star-btn{position:absolute;right:8px;top:8px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.star-btn svg{animation:tw 2.8s ease-in-out 1.6s 3}
+.arrive .star-btn{animation:star-pop var(--flourish) .5s backwards}
+@keyframes star-pop{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.35)}100%{transform:none}}
 .now.perfect{border-color:var(--accent);align-items:center;text-align:center;padding:34px 20px;background:var(--surface);gap:8px}
 
 /* eclipse focus */
@@ -430,7 +451,7 @@ html.rm .plate .orbit{animation:none}
 .group-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .gchip{justify-content:center;border:2px solid var(--g);background:transparent}
 .gchip.on{background:var(--g);border-color:var(--g);color:var(--ink)}
-.chip.size{min-width:48px;justify-content:center;padding:6px 0;font-family:var(--f-mono)}
+.chip.size{min-width:48px;justify-content:center;padding:6px 0;font-variant-numeric:tabular-nums}
 .meal-view{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .meal-hero{flex:1 1 30%;min-height:140px;background:var(--surface-2);overflow:hidden}
 .meal-hero img{width:100%;height:100%;object-fit:cover;display:block}

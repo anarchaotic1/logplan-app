@@ -99,7 +99,7 @@ function BackupSection({ picker }: { picker: ReactNode }) {
 function VersionRow() {
   const { build, newer, status } = useUpdate();
   if (!isNative) return <p className="mono muted tiny" style={{ textAlign: 'center' }}>Log/Plan {__APP_VERSION__}</p>;
-  return <section className="col" aria-label="App version" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>App version</h3>
+  return <section className="col" aria-label="App version" style={{ gap: 8 }}><h3 className="label">App version</h3>
     <div className="row between"><span className="col" style={{ gap: 0 }}><span>Log/Plan {__APP_VERSION__}</span><span className="small muted" role="status">{newer ? `Version ${newer.version} is ready` : status === 'checking' ? 'Checking…' : status === 'failed' ? 'Could not check for updates' : status === 'current' ? 'Up to date' : `Build ${build}`}</span></span>
       {newer ? <a className="btn primary" href={DOWNLOAD_URL} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>Download</a> : <button type="button" className="btn" disabled={status === 'checking'} onClick={() => void checkUpdate(true)}>Check</button>}</div>
     {newer && <p className="small muted">It downloads in your browser. Open the file and tap Update. Your data stays.</p>}
@@ -168,21 +168,19 @@ export function SettingsSheet() {
     {pending && <Confirm text={pending.text} yes={pending.yes} onYes={() => { const p = pending; setPending(null); void p.run().catch((e) => say(e instanceof Error ? e.message : 'Import failed.')); }} onNo={() => setPending(null)} />}
   </>;
   return <>
-    <section className="col" aria-label="Backup" style={{ gap: 10 }}><h3 className="label" style={{ fontWeight: 400 }}>Backup</h3><BackupSection picker={picker} /></section>
-    <section className="col" aria-label="You"><h3 className="label" style={{ fontWeight: 400 }}>You</h3>
+    <section className="col" aria-label="Backup" style={{ gap: 10 }}><h3 className="label">Backup</h3><BackupSection picker={picker} /></section>
+    <section className="col" aria-label="You"><h3 className="label">You</h3>
       <label className="field"><span>Name (for the greeting)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
     </section>
-    <section className="col" aria-label="Display and touch" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>Display and touch</h3>
+    <section className="col" aria-label="Display and touch" style={{ gap: 8 }}><h3 className="label">Display and touch</h3>
       <div className="field"><span id="rm-l">Motion</span><Seg label="Motion" value={s.motion} onChange={(v) => set('motion', v)} options={[{ v: 'system', l: 'Follow phone' }, { v: 'reduce', l: 'Reduced' }, { v: 'full', l: 'Full' }]} /></div>
       <p className="small muted">Reduced replaces movement with short fades and keeps the background still.</p>
       <Switch label="Haptics (vibration on taps)" checked={s.haptics} onChange={(v) => set('haptics', v)} />
       <Switch label="Large text" checked={s.largeText} onChange={(v) => set('largeText', v)} />
       <button type="button" className="btn block" onClick={() => useApp.getState().open('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
     </section>
-    <section className="col" aria-label="Sky and focus" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>Sky and focus</h3>
-      <Switch label="Night sky on Today" checked={s.sky} onChange={(v) => set('sky', v)} />
-      <p className="small muted">Off shows the plain 24-hour ring instead of tonight's constellation. The count is the same.</p>
-      <div className="field"><span>Sky is worked out for</span><Seg label="Place for the sky" value={s.place.mode} onChange={(v) => {
+    <section className="col" aria-label="Sunset and focus" style={{ gap: 8 }}><h3 className="label">Sunset and focus</h3>
+      <div className="field"><span>Sunset is worked out for</span><Seg label="Place for the sunset" value={s.place.mode} onChange={(v) => {
         if (v === 'default') set('place', { ...s.place, mode: 'default' });
         else if (v === 'manual') set('place', { ...s.place, mode: 'manual' });
         else if (!navigator.geolocation) say('This device does not share its location. Still using Bengaluru.');
@@ -193,28 +191,28 @@ export function SettingsSheet() {
         <label className="field grow"><span>Latitude</span><input className="input" type="number" inputMode="decimal" step="0.01" min={-90} max={90} readOnly={s.place.mode === 'device'} value={Number.isFinite(s.place.lat) ? s.place.lat : ''} onChange={(e) => set('place', { ...s.place, lat: Math.max(-90, Math.min(90, parseFloat(e.target.value))) })} /></label>
         <label className="field grow"><span>Longitude</span><input className="input" type="number" inputMode="decimal" step="0.01" min={-180} max={180} readOnly={s.place.mode === 'device'} value={Number.isFinite(s.place.lon) ? s.place.lon : ''} onChange={(e) => set('place', { ...s.place, lon: Math.max(-180, Math.min(180, parseFloat(e.target.value))) })} /></label>
       </div>}
-      <p className="small muted">Moon, sunset and constellation are computed on this device, without the network, and are approximate. The place is rounded to about a kilometre and stays in this device's settings.</p>
+      <p className="small muted">Sunset is computed on this device, without the network, and is approximate. The place is rounded to about a kilometre and stays in this device's settings.</p>
       <div className="field"><span>Focus length, minutes</span><Seg label="Focus length in minutes" value={String(s.focusLen)} onChange={(v) => set('focusLen', +v)} options={[15, 25, 45, 60].map((n) => ({ v: String(n), l: String(n) }))} /></div>
     </section>
-    <section className="col" aria-label="Meals" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>Meals</h3>
+    <section className="col" aria-label="Meals" style={{ gap: 8 }}><h3 className="label">Meals</h3>
       <Switch label="Show calories" checked={s.showCalories} onChange={(v) => set('showCalories', v)} />
       <div className="row">{(['protein', 'carbs', 'fat'] as const).map((k) => (
         <label key={k} className="field grow"><span>{k} g</span><input className="input" type="number" inputMode="numeric" min={1} max={999} value={s.macroTargets[k] || ''} onChange={(e) => set('macroTargets', { ...s.macroTargets, [k]: Math.max(0, Math.min(999, Math.round(+e.target.value) || 0)) })} /></label>))}</div>
       <p className="small muted">Daily macro targets for the rings on Meals. Macros and calories are optional on every meal.</p>
     </section>
-    <section className="col" aria-label="Sync"><h3 className="label" style={{ fontWeight: 400 }}>Google Drive sync</h3><SyncSection /></section>
-    <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label" style={{ fontWeight: 400 }}>Privacy</h3>
+    <section className="col" aria-label="Sync"><h3 className="label">Google Drive sync</h3><SyncSection /></section>
+    <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label">Privacy</h3>
       <Switch label={<span className="row" style={{ gap: 8 }}><Icon name="lock" size={18} />Lock the app with fingerprint or screen lock</span>} checked={s.lock} disabled={!bio} onChange={async (on) => { if (await unlock(on ? 'Turn on app lock' : 'Turn off app lock')) set('lock', on); }} />
       {!bio && <p className="small muted">Available in the installed Android app on a device with a screen lock.</p>}
     </section>
-    <section className="col" aria-label="Notifications"><h3 className="label" style={{ fontWeight: 400 }}>Notifications</h3>
+    <section className="col" aria-label="Notifications"><h3 className="label">Notifications</h3>
       <label className="field"><span>Remind this many minutes before a block</span><select className="input" value={s.remindLead} onChange={(e) => set('remindLead', +e.target.value)}>{[0, 5, 10, 15, 30].map((h) => <option key={h} value={h}>{h}</option>)}</select></label>
       <p className="small muted" role="status">{isNative ? `Permission: ${perm} · ${pend} scheduled` : 'Reminders ring in the installed Android app. This browser version stores them but does not ring.'}</p>
       {isNative && perm !== 'granted' && <button type="button" className="btn" onClick={async () => setPerm(await notifPermission(true))}>Allow notifications</button>}
       {isNative && exact === 'denied' && <><p className="small muted">Reminders may arrive a few minutes late because Android's "Alarms & reminders" setting is off for Log/Plan.</p>
         <button type="button" className="btn" onClick={async () => setExact(await exactAlarms(true))}>Allow on-time reminders</button></>}
     </section>
-    <section className="col" aria-label="Data"><h3 className="label" style={{ fontWeight: 400 }}>Data on this device</h3>
+    <section className="col" aria-label="Data"><h3 className="label">Data on this device</h3>
       <p className="small muted" data-testid="storage">{count} records · {photos.count} photo{photos.count === 1 ? '' : 's'}{photos.count ? `, ${fmtBytes(photos.bytes)}` : ''}. Exports include the photos.</p>
       <div className="row wrap"><button type="button" className="btn grow" onClick={() => void exportAll()}>Export backup</button><button type="button" className="btn grow" aria-expanded={encPass != null} onClick={() => setEncPass(encPass == null ? '' : null)}>Export encrypted</button></div>
       {encPass != null && <form className="row" style={{ alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); if (encPass) { void exportAll(encPass); setEncPass(null); } }}>

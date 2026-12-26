@@ -6,12 +6,12 @@ import { reducedNow, useApp } from '../store';
 import { Icon, useGlide } from './common';
 
 const GAP = 8; // between the rows, as in styles.css
+const name: Record<DayPart, string> = { strip: 'Day strip', now: 'Now and next', journal: 'Journal', blocks: 'Blocks', todos: 'To-dos', sleep: 'Sleep' };
 /** The order of the parts of a day. It is one setting, so it holds on every day. Drag by the handle, or use the arrows. */
 export function ArrangeSheet() {
-  const saved = useApp((s) => s.settings.dayOrder), sky = useApp((s) => s.settings.sky), set = useApp((s) => s.setSetting);
+  const saved = useApp((s) => s.settings.dayOrder), set = useApp((s) => s.setSetting);
   const order = dayOrder(saved), now = useRef(order);
   now.current = order;
-  const name: Record<DayPart, string> = { sky: sky ? 'Night sky' : 'Day ring', now: 'Now and next', journal: 'Journal', blocks: 'Blocks', todos: 'To-dos', sleep: 'Sleep' };
   const list = useGlide(order.join(), 'arrange');
   const say = (part: DayPart, to: DayPart[]) => useApp.getState().announce(`${name[part]} is number ${to.indexOf(part) + 1} of ${to.length}`);
 
