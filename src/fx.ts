@@ -55,8 +55,8 @@ export function starAt(x: number, y: number) {
 }
 /** Call with the check that was tapped when something is completed, and the id of its row when it has one. */
 export function celebrate(el: Element | null | undefined, id?: string) {
-  if (id && !reducedNow()) sweep(id);
   if (!el) return;
+  if (id && !reducedNow()) sweep(id);
   const r = el.getBoundingClientRect();
   const x = r.left + r.width / 2, y = r.top + r.height / 2;
   if (reducedNow()) { el.classList.remove('flash'); void (el as HTMLElement).offsetWidth; el.classList.add('flash'); return; }
