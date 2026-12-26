@@ -29,7 +29,7 @@ class FakeDrive {
   }
 }
 const journal = (p: Page) => p.getByRole('textbox', { name: 'Journal' });
-const settings = async (p: Page) => { await p.getByRole('button', { name: 'Settings' }).click(); return p.getByRole('dialog', { name: 'Settings' }).getByRole('region', { name: 'Sync' }); };
+const settings = async (p: Page) => { await p.locator('.icon-btn[aria-label=Settings]').click(); return p.getByRole('dialog', { name: 'Settings' }).getByRole('region', { name: 'Sync' }); };
 const close = async (p: Page) => { await p.keyboard.press('Escape'); await expect(p.getByRole('dialog')).toHaveCount(0); };
 
 test('the website shows the phone\'s day after connecting, and changes go both ways', async ({ browser }) => {

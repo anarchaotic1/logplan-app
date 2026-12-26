@@ -386,7 +386,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await set.getByLabel('Latitude').fill('52.52'); await set.getByLabel('Longitude').fill('13.4');
   await expect(m.locator('.sky')).toContainText(/Sunset 20:[34]\d/); // Berlin in November (16:15 there), shown in the device's time zone
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.4.0');
+  await expect(set).toContainText('Log/Plan 2.4.1');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);
