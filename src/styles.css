@@ -322,7 +322,7 @@ html.rm .orb-liq svg{animation:none!important}
   .toast-zone{left:0;right:0;justify-items:center;bottom:28px}
 }
 @media (pointer:fine){
-  .cursor-dot,.cursor-ring{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:200;will-change:translate,scale}
+  .cursor-dot,.cursor-ring{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:200;translate:-100px -100px;will-change:translate,scale}
   .cursor-dot{width:8px;height:8px;margin:-4px;background:var(--accent);box-shadow:0 0 12px var(--accent);mix-blend-mode:screen}
   .cursor-ring{width:32px;height:32px;margin:-16px;border:1px solid var(--a50);transition:scale var(--touch)}
   .cursor-ring.down{scale:1.5}
