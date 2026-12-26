@@ -10,4 +10,4 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
-      - run: npx playwright test e2e/zz.spec.ts --project=phone
+      - run: npx playwright test e2e/app.spec.ts -g 'can be moved'
