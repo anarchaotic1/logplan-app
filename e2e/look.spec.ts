@@ -6,8 +6,15 @@ test('pictures', async ({ page }) => {
   const laptop = project() === 'laptop', size = laptop ? { width: 1280, height: 800 } : { width: 390, height: 844 };
   const pic = (n: string) => page.screenshot({ path: `${dir()}/${n}.png` });
   const tall = async (n: string, h = laptop ? 1500 : 1900) => { await page.setViewportSize({ width: size.width, height: h }); await page.waitForTimeout(500); await pic(n); await page.setViewportSize(size); await page.waitForTimeout(300); };
-  const at = async (t: string) => { await page.clock.setSystemTime(new Date(`2026-11-14T${t}:00+05:30`)); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(500); };
-  await start(page);
+  const at = async (t: string) => { await page.evaluate((v) => sessionStorage.setItem('off', String(v)), +new Date(`2026-11-14T${t}:00+05:30`) - Date.now()); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(500); };
+  // Only the date is shifted, by a script of our own: with Playwright's clock, things that leave the screen after a reload stay in the page.
+  await page.addInitScript((o) => {
+    const D = Date, off = () => { try { return +(sessionStorage.getItem('off') ?? o); } catch { return o; } };
+    class S extends D { constructor(...a: any[]) { if (a.length) super(...(a as [any])); else super(D.now() + off()); } static now() { return D.now() + off(); } }
+    (window as any).Date = S;
+  }, +new Date('2026-11-14T14:20:00+05:30') - Date.now());
+  await start(page, false);
+  await main(page).getByRole('button', { name: 'Dismiss' }).click();
   await page.evaluate(async () => {
     const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
     const of = (t: string) => /run|gym|walk/i.test(t) ? 'Health' : /study/i.test(t) ? 'Study' : /work|standup/i.test(t) ? 'Work' : /read/i.test(t) ? 'Rest' : 'Life';
@@ -16,7 +23,6 @@ test('pictures', async ({ page }) => {
       const k = tx.objectStore('kv'), c = k.get('settings'); c.onsuccess = () => { const v = c.result?.value ?? {}; k.put({ key: 'settings', value: { ...v, cats: ['Work', 'Study', 'Health', 'Life', 'Rest', 'Admin'] } }); };
       tx.oncomplete = () => { db.close(); res(); }; });
   });
-  await page.clock.setSystemTime(new Date('2026-11-14T14:20:00+05:30'));
   await page.reload();
   const m = main(page), top = () => m.evaluate((el) => el.scrollTo({ top: 0 }));
   await m.locator('.strip').waitFor(); await page.waitForTimeout(1500);
@@ -40,7 +46,7 @@ test('pictures', async ({ page }) => {
   // The sky before the day is done.
   for (let i = 0; i < 7; i++) await m.getByText(/· week \d+$/).first().click();
   await page.waitForTimeout(2200); await pic('10-sky');
-  await page.getByRole('button', { name: 'Close the night sky' }).click(); await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Close the night sky' }).click(); await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 3000 });
   await tab(page, 'Calendar'); await page.waitForTimeout(1500); await pic('11-calendar');
   await m.getByRole('button', { name: /^Friday 13 November/ }).click(); await page.waitForTimeout(700); await pic('12-calendar-card');
   await m.getByRole('button', { name: /Open this day/ }).click(); await page.waitForTimeout(1200); await tall('13-calendar-day');
@@ -51,7 +57,7 @@ test('pictures', async ({ page }) => {
   for (let i = 0; i < 9 && !(await m.locator('.now.perfect').count()); i++) { await m.getByRole('button', { name: /^Complete now: / }).click(); await page.waitForTimeout(400); }
   await page.waitForTimeout(8500); await top(); await pic('17-perfect');
   await m.getByRole('button', { name: 'Look up' }).click(); await page.waitForTimeout(2500); await pic('18-sky-full');
-  await page.getByRole('button', { name: 'Close the night sky' }).click(); await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Close the night sky' }).click(); await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 3000 });
   // Arranging, with a row held.
   await m.getByRole('button', { name: 'Arrange sections' }).click(); await page.waitForTimeout(900); await pic('19-arrange');
   const sheet = page.getByRole('dialog'), g = (await sheet.locator('[data-grip=journal]').boundingBox())!;
