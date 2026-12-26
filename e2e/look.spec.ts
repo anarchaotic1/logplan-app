@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 import { main, project, start, tab } from './helpers';
 const dir = () => `shots/${project()}`;
 test('pictures', async ({ page }) => {
-  test.setTimeout(170000);
+  test.setTimeout(240000);
   const laptop = project() === 'laptop', size = laptop ? { width: 1280, height: 800 } : { width: 390, height: 844 };
   const pic = (n: string) => page.screenshot({ path: `${dir()}/${n}.png` });
   const tall = async (n: string, h = laptop ? 1500 : 1900) => { await page.setViewportSize({ width: size.width, height: h }); await page.waitForTimeout(500); await pic(n); await page.setViewportSize(size); await page.waitForTimeout(300); };
@@ -29,16 +29,7 @@ test('pictures', async ({ page }) => {
   await pic('01-next');
   await at('15:10'); await pic('02-now'); await tall('03-now-tall');
   await m.locator('.strip').screenshot({ path: `${dir()}/04-strip.png` });
-  // The light on its way: slow every animation down, then look at three moments.
-  const cdp = await page.context().newCDPSession(page); await cdp.send('Animation.enable');
-  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.15 });
-  await m.getByRole('button', { name: /^Complete now: / }).click();
-  for (const k of [1, 2, 3, 4]) { await page.waitForTimeout(500); await pic(`05-light-${k}`); }
-  await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 }); await page.waitForTimeout(1500);
-  // Changing the day, on its way.
-  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
-  await m.getByRole('button', { name: 'Previous day' }).click(); await page.waitForTimeout(500); await pic('06-turn');
-  await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 }); await page.waitForTimeout(1200); await pic('07-past-day');
+  await m.getByRole('button', { name: 'Previous day' }).click(); await page.waitForTimeout(1200); await pic('07-past-day');
   await m.getByRole('button', { name: 'Next day' }).click(); await page.waitForTimeout(400); await m.getByRole('button', { name: 'Next day' }).click(); await page.waitForTimeout(1200); await pic('08-coming-day');
   await m.getByRole('button', { name: 'Back to today' }).click(); await page.waitForTimeout(800);
   await m.locator('.strip').click(); await page.waitForTimeout(1200); await pic('09-hours');
@@ -69,4 +60,20 @@ test('pictures', async ({ page }) => {
   await page.keyboard.press('Escape'); await page.waitForTimeout(800); await tall('22-journal-moved');
   await m.getByRole('button', { name: 'Settings' }).click(); await page.waitForTimeout(900);
   await sheet.getByText('Sunset is worked out for').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await pic('23-settings');
+  await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 3000 });
+  // Undo two blocks so there is something left to finish, then look at the movements in slow motion.
+  await at('15:10'); await top();
+  const bl = m.getByRole('region', { name: 'Blocks' });
+  for (const n of ['Read', 'Gym', 'Study: recall practice']) { await bl.getByRole('checkbox', { name: `Completed: ${n}` }).last().click(); await page.waitForTimeout(400); }
+  await top(); await page.waitForTimeout(800); await pic('24-after-undo');
+  // The light on its way: slow every animation down, then look at three moments.
+  const cdp = await page.context().newCDPSession(page); await cdp.send('Animation.enable');
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.15 });
+  await m.getByRole('button', { name: /^Complete now: / }).click();
+  for (const k of [1, 2, 3, 4]) { await page.waitForTimeout(500); await pic(`05-light-${k}`); }
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 }); await page.waitForTimeout(1500);
+  // Changing the day, on its way.
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
+  await m.getByRole('button', { name: 'Previous day' }).click(); await page.waitForTimeout(500); await pic('06-turn');
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 }); await page.waitForTimeout(1200);
 });
