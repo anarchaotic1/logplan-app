@@ -25,6 +25,11 @@ completion and every delete can be undone from the notice that appears.
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
 
+### Changed in v2.4.2 (from v2.4.1)
+
+- **The circle around the pointer cannot jump on a click any more.** The circle no longer changes size with a transform when you press; it gets a halo instead, so the only thing that moves it is the pointer.
+- **The website moves to a new version by itself.** Until now a new version waited until every tab of the site was closed, so a normal reload brought the old one back, and only a hard reload showed the new one for a moment. Now it takes over at once. The site also looks for a new version when its window comes back into view and every 15 minutes on screen, then reloads by itself, never while you are typing or a sheet is open.
+
 ### Changed in v2.4.1 (from v2.4)
 
 Google Drive sync, made ready for daily use between the phone and the website.
@@ -36,8 +41,6 @@ Google Drive sync, made ready for daily use between the phone and the website.
 - **The website asks for a tap** on Today when Google wants one (about once an hour) instead of opening a window that browsers block.
 - Changes go out after 5 seconds and when you leave the app; changes from the other device arrive within three minutes while the app is on screen. Reminders follow changes that came from the website.
 - Settings shows which Google account sync uses.
-
-On the website, the circle around the pointer stays around it while the mouse button is down.
 
 ### Changed in v2.4 (from v2.3)
 

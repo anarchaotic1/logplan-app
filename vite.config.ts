@@ -21,7 +21,9 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      // Without these two a new version waits until every tab of the site is closed, and a normal reload keeps showing the old one.
+      // The plugin sets them itself only when it also injects the registration, which it does not here.
+      workbox: { skipWaiting: true, clientsClaim: true, globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
     }),
   ],
   build: { target: 'es2022', sourcemap: false },
