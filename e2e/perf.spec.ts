@@ -11,7 +11,7 @@ import { main, pngBuffer, start, tab } from './helpers';
  *    (twinkling stars, a plate's satellites), nor do sparks, the flare and wash of a completion, or toasts, which never block anything.
  *  This is desktop Chrome without a GPU, so the numbers say that the animations are cheap to compute, not how a
  *  particular phone will draw them. There is no canvas or shader any more: the background is static CSS. */
-const IGNORE = '.sparks, .sky-flare, .sky-wash, .toast-zone, .sr, .cursor-dot, .cursor-ring, .eclipse-time, .disc, .moon-wrap, .orb-burst, .meteor';
+const IGNORE = '.sparks, .sweep, .runner, .date-star, .sky-wash, .toast-zone, .sr, .cursor-dot, .cursor-ring, .eclipse-time, .disc, .moon-wrap, .orb-burst, .meteor';
 async function measure(page: Page, name: string, action: () => Promise<unknown>, ms = 1200) {
   await page.evaluate((ignore) => {
     const w = window as any; w.__stop?.();
@@ -86,7 +86,7 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   // Every section was open before from here on, except where it says "first visit".
   await tab(page, 'Meals'); await page.waitForTimeout(900);
   out.push(await measure(page, 'Tab change to Today (seen before)', () => tab(page, 'Today'), 900));
-  out.push(await measure(page, 'One-tap completion: check draws, star flares, line draws, sparks', async () => { await m.getByRole('checkbox', { name: 'Complete: Deep work', exact: true }).click(); }, 1200));
+  out.push(await measure(page, 'One-tap completion: check draws, light over the row and along the strip, sparks', async () => { await m.getByRole('checkbox', { name: 'Complete: Deep work', exact: true }).click(); }, 1200));
   out.push(await measure(page, 'Swipe right to complete (spring, rubber band)', async () => {
     const row = m.getByRole('button', { name: 'Edit to-do Send report' }); await row.evaluate((el) => el.scrollIntoView({ block: 'center' })); // clear of the bottom bar
     const r = (await row.boundingBox())!;
@@ -98,7 +98,7 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   await m.evaluate((el) => el.scrollTo({ top: 0 })); await page.waitForTimeout(400);
   out.push(await measure(page, 'Day change: the next day slides in', async () => { await m.getByRole('button', { name: 'Previous day' }).click(); }, 1100));
   await m.getByRole('button', { name: 'Next day' }).click(); await page.waitForTimeout(900);
-  out.push(await measure(page, 'Sky to hour view: grows from the tap', async () => { await m.getByRole('button', { name: /Opens the hour-by-hour/ }).click(); }));
+  out.push(await measure(page, 'Day strip to hour view: grows from the tap', async () => { await m.getByRole('button', { name: /Opens the hour-by-hour/ }).click(); }));
   out.push(await measure(page, 'Hour view back to the day', () => m.getByRole('button', { name: 'Back to the day overview' }).click(), 900));
   out.push(await measure(page, 'Open the block sheet', async () => { await m.getByRole('button', { name: /Edit block Gym/ }).first().click(); }, 1000));
   out.push(await measure(page, 'Close the block sheet', () => page.getByRole('dialog').getByRole('button', { name: 'Close' }).click(), 900));

@@ -65,8 +65,15 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await expect(m.getByRole('slider', { name: 'Bedtime' })).toBeVisible();
   await m.getByRole('slider', { name: 'Bedtime' }).scrollIntoViewIfNeeded();
   await check(page, 'Today, lower half with the sleep arc');
+  await m.getByRole('button', { name: 'Arrange sections' }).click();
+  await check(page, 'Arrange sections');
+  await page.keyboard.press('Escape');
   await m.evaluate((el) => el.scrollTo({ top: 0 }));
-  await m.getByRole('button', { name: /blocks done\. Opens/ }).click();
+  for (let i = 0; i < 7; i++) await m.getByText(/· week \d+$/).first().click();
+  await expect(page.getByRole('dialog', { name: 'Night sky' })).toBeVisible();
+  await check(page, 'Night sky');
+  await page.keyboard.press('Escape');
+  await m.getByRole('button', { name: /blocks done\. .*Opens/ }).click();
   await check(page, 'Hour view');
   await m.getByRole('button', { name: /Edit block Gym/ }).click();
   await check(page, 'Block sheet');
@@ -132,7 +139,7 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await check(page, 'Settings');
   await page.getByRole('dialog').getByRole('button', { name: 'Manual' }).click();
   await page.getByRole('dialog').getByRole('switch', { name: 'Show calories' }).scrollIntoViewIfNeeded();
-  await check(page, 'Settings, sky and meals');
+  await check(page, 'Settings, sunset and meals');
   await page.getByRole('dialog').getByRole('button', { name: 'Export encrypted' }).scrollIntoViewIfNeeded();
   await check(page, 'Settings, data section');
   expect(found).toEqual([]);

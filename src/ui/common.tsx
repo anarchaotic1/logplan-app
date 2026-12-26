@@ -21,6 +21,10 @@ const P: Record<string, ReactNode> = {
   lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></>,
   cloud: <path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9.5a4.2 4.2 0 01-.5 8.5H7z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  up: <path d="M6 15l6-6 6 6" />, down: <path d="M6 9l6 6 6-6" />,
+  star: <path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2-2.2 7.3-2.2-7.3L2.5 12l7.3-2.2z" fill="currentColor" stroke="none" />,
+  grip: <path d="M5 9h14M5 15h14" />,
+  arrange: <path d="M8 20V5M4.5 8.5L8 5l3.5 3.5M16 4v15M12.5 15.5L16 19l3.5-3.5" />,
   camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4V8z" /><circle cx="12" cy="13" r="3.5" /></>,
   image: <><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17" /><circle cx="15" cy="9.5" r="1.3" /></>,
   moon: <path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z" />,
@@ -53,7 +57,7 @@ export function Screen({ how, origin, top, children }: { how: How; origin?: Orig
   }, []);
   return <div ref={ref} className={how ? `in-${how}` : undefined}>{children}</div>;
 }
-/** Rows glide to their new places when the order changes or one is added (children need a `data-k`). */
+/** Rows glide to their new places when the order changes or one is added (children need a `data-k`; one with `data-held` is left alone). */
 export function useGlide(order: string, scope: string) {
   const ref = useRef<HTMLDivElement>(null), was = useRef<{ scope: string; at: Map<string, number> } | null>(null);
   const reduce = useReduce();
@@ -64,7 +68,7 @@ export function useGlide(order: string, scope: string) {
     if (!p || p.scope !== scope || reduce) return;
     for (const el of rows) {
       const from = p.at.get(el.dataset.k!), d = from === undefined ? 0 : from - at.get(el.dataset.k!)!;
-      if (!d) continue;
+      if (!d || el.dataset.held !== undefined) continue; // a row under the finger follows the finger
       const now = el.getAnimations().length ? new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 : 0; // still gliding: go on from there
       el.animate([{ transform: `translateY(${d + now}px)` }, { transform: 'none' }], waapi('screen'));
     }

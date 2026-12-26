@@ -18,14 +18,14 @@ export function toggleBlock(b: Block, el?: Element | null) {
   const done = !b.done, name = b.title || b.log || 'Block';
   haptic(done ? 'success' : 'light');
   const undo = setBlockDone(b, done);
-  if (done) celebrate(el);
+  if (done) celebrate(el, b.id);
   sayUndo(done ? `Done: ${name}` : `Not done: ${name}`, undo);
 }
 export function toggleTodo(t: Todo, el?: Element | null) {
   const done = !t.done;
   haptic(done ? 'success' : 'light');
   void patch<Todo>(t.id, { done });
-  if (done) celebrate(el);
+  if (done) celebrate(el, t.id);
   sayUndo(done ? `Done: ${t.text}` : `Not done: ${t.text}`, () => patch<Todo>(t.id, { done: t.done }));
 }
 /** A tap adds one to a count, or switches any other habit on; on a finished one it clears the day. */

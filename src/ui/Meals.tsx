@@ -126,7 +126,7 @@ const FlipHeader = memo(function FlipHeader({ meals, isToday, date, first }: { m
             {meals.map((m) => { const p = arcPoint(arcPos(m.time)); const show = p.x - lastX > 40; if (show) lastX = p.x; return (
               <g key={m.id}>
                 <circle cx={p.x} cy={p.y} r="5.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
-                {show && <text x={p.x} y="114" textAnchor="middle" fontFamily="Space Mono, monospace" fontSize="11" fill="var(--muted)" aria-hidden="true">{fmtMin(m.time)}</text>}
+                {show && <text x={p.x} y="114" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="11" fill="var(--muted)" aria-hidden="true">{fmtMin(m.time)}</text>}
               </g>); })}
           </svg>
         </section>

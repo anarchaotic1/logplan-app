@@ -74,17 +74,16 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   expect(groups).toEqual([false, false, true, false]);
   expect(restMeal).toEqual(oldMeal);
   expect(after2).toHaveLength(V2_RECORDS.length); // nothing added, nothing removed (hidden journal, review and study records included)
-  // Old settings were kept and the new ones got their defaults: the sky is on, calories are off.
+  // Old settings were kept and the new ones got their defaults: calories are off. Today has the strip, whatever was chosen for the sky.
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good afternoon, Hari');
-  await expect(main(page).locator('.sky')).toHaveCount(1);
+  await expect(main(page).locator('.strip')).toHaveCount(1);
   const st = await page.evaluate(async () => {
     const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
     const v: any = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get('settings'); r.onsuccess = () => res(r.result); }); db.close(); return v.value;
   });
   expect(st).toMatchObject({ name: 'Hari', remindLead: 15, sleepTarget: 450, motion: 'full', haptics: false, cats: ['Deep work', 'Admin'] });
   await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.getByRole('dialog').getByRole('switch', { name: 'Night sky on Today' })).toBeChecked();
   await expect(page.getByRole('dialog').getByRole('switch', { name: 'Show calories' })).not.toBeChecked();
   await expect(page.getByRole('dialog').getByRole('switch', { name: /Haptics/ })).not.toBeChecked();
 });

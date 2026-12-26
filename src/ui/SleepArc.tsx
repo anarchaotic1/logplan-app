@@ -73,7 +73,7 @@ export const SleepCard = memo(function SleepCard({ date, isToday, rec }: { date:
   if (!rec && !drag) return <EmptySleep date={date} isToday={isToday} onLog={(b, w) => { setUnlocked(true); void save(b, w); }} />;
   return (
     <section className="card col" aria-label="Sleep" style={{ gap: 6 }}>
-      <div className="head"><h2 className="label" style={{ fontWeight: 400 }}>Sleep · {isToday ? 'last night' : 'the night before'}</h2>
+      <div className="head"><h2 className="label">Sleep · {isToday ? 'last night' : 'the night before'}</h2>
         <span className="row" style={{ gap: 0 }}>
           {unlocked && rec && <button type="button" className="btn quiet small muted" onClick={() => { setUnlocked(false); void removeWithUndo(rec, 'Sleep entry'); }}>Clear</button>}
           <button type="button" className={`btn quiet small${unlocked ? ' accent' : ''}`} aria-label={unlocked ? 'Done, lock sleep' : 'Unlock sleep'} onClick={() => { haptic(); announce(unlocked ? 'Sleep locked' : 'Sleep unlocked'); setUnlocked(!unlocked); }}><Icon name={unlocked ? 'check' : 'lock'} size={16} />{unlocked ? 'Done' : 'Unlock'}</button>
@@ -83,7 +83,7 @@ export const SleepCard = memo(function SleepCard({ date, isToday, rec }: { date:
           <path d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="8" strokeLinecap="round" />
           <path className="sleep-fill" d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round"
             strokeDasharray={`${Math.max(0.1, (pw - pb) * LEN)} ${LEN * 2}`} strokeDashoffset={-pb * LEN} />
-          <g fontFamily="Space Mono, monospace" fontSize="12" fill="var(--muted)" textAnchor="middle" aria-hidden="true">
+          <g fontFamily="Inter, sans-serif" fontSize="12" fill="var(--muted)" textAnchor="middle" aria-hidden="true">
             <text x={CX - R + 22} y={CY + 4}>18</text><text x={pt(1 / 3).x + 20} y={pt(1 / 3).y + 16}>00</text><text x={pt(2 / 3).x - 20} y={pt(2 / 3).y + 16}>06</text><text x={CX + R - 22} y={CY + 4}>12</text>
           </g>
           {unlocked ? <>{handle('bed', B, bed)}{handle('wake', Wk, wake)}</> : <g aria-hidden="true">{face('bed', B)}{face('wake', Wk)}</g>}

@@ -14,6 +14,7 @@ const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].so
 
 const bg = rgb(token('bg')), text = rgb(token('text')), muted = rgb(token('muted')), accent = rgb(token('accent')), ink = rgb(token('ink')), danger = rgb(token('danger'));
 const sheet = rgb(token('sheet')), bar = rgb(token('bar')), toast = rgb(token('toast'));
+const warm = rgb(token('warm')), catColors = ['accent', 'blue', 'green', 'violet', 'muted', 'pink', 'lime'].map((n) => rgb(token(n)));
 const white = [255, 255, 255];
 const surface = rgb(token('surface')), surface2 = rgb(token('surface-2')), pill = rgb(token('pill'));
 const groupColors = ['accent', 'green', 'blue', 'violet'].map((n) => rgb(token(n)));
@@ -40,6 +41,10 @@ describe('colour contrast', () => {
       expect(ratio(accent, s), 'accent text').toBeGreaterThanOrEqual(4.5);
     });
   }
+  it('the amber of now and the category names read on every card (4.5:1)', () => {
+    for (const s of [surface, surface2, over(accent, surface, 0.08), rgb('#0F2447')]) for (const c of [warm, ...catColors]) expect(ratio(c, s)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(over(accent, surface, 0.16), accent), 'a planned segment and a finished one').toBeGreaterThanOrEqual(3);
+  });
   it('dark text on accent buttons (7:1) and danger text (4.5:1)', () => {
     expect(ratio(ink, accent)).toBeGreaterThanOrEqual(7);
     for (const s of [sheet, bg, surface, surface2]) expect(ratio(danger, s)).toBeGreaterThanOrEqual(4.5);

@@ -1,0 +1,48 @@
+import { memo, useEffect, useRef } from 'react';
+import type { Block } from '../lib/model';
+import { fmtMin, type ISODate } from '../lib/dates';
+import { blockClock, nowBlock } from '../lib/day';
+import { justCompleted } from '../cache';
+import { runLight, waveStrip } from '../fx';
+import { haptic } from '../lib/native';
+import { Roll } from './common';
+
+/** The day at a glance: one equal segment per block, in the order of the day. Filled = done, amber outline = on now, dashed = its time has passed.
+ *  Finishing a block sends a small light to the one that comes next; finishing the last one makes the strip wave. */
+export const Strip = memo(function Strip({ date, blocks, fresh, today, min, startHour, onOpen }: { date: ISODate; blocks: Block[]; fresh: boolean; today: ISODate; min: number; startHour: number; onOpen: (el: Element) => void }) {
+  const isToday = date === today, n = blocks.length, done = blocks.filter((b) => b.done).length;
+  const cur = isToday ? nowBlock(blocks, min, startHour) : undefined, clock = cur && blockClock(cur, min, startHour);
+  const look = (b: Block) => {
+    if (b.done) return 'done';
+    if (!isToday) return date < today ? 'miss' : 'plan';
+    const c = blockClock(b, min, startHour);
+    return c.running ? 'live' : c.late ? 'miss' : 'plan';
+  };
+  const left = n - done;
+  const state = !n ? 'Tap to plan' : !left ? 'All done' : !isToday ? `${left} ${date < today ? 'not done' : 'planned'}`
+    : clock?.running ? `Now, until ${fmtMin((cur!.start + cur!.dur) % 1440)}` : clock && !clock.late ? `Next at ${fmtMin(cur!.start)}` : `${left} left`;
+
+  // The light and the wave follow a block that was finished on screen. Reading a day, adding, importing or deleting blocks stays quiet.
+  const segs = useRef<HTMLSpanElement>(null), prev = useRef<Block[] | null>(null);
+  useEffect(() => {
+    if (!fresh) return;
+    const p = prev.current; prev.current = blocks;
+    if (!p || !justCompleted(p, blocks)) return;
+    const open = new Set(p.filter((b) => !b.done).map((b) => b.id)), just = blocks.findIndex((b) => b.done && open.has(b.id));
+    if (blocks.every((b) => b.done)) { haptic('medium'); waveStrip(segs.current); return; }
+    const next = isToday ? nowBlock(blocks, min, startHour) : undefined;
+    if (next) runLight(segs.current, just, blocks.indexOf(next));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fresh, blocks]);
+
+  return (
+    <button type="button" className="strip" onClick={(e) => onOpen(e.currentTarget)}>
+      <span className="sr">{n ? `${done}/${n} blocks done. ${state}.` : 'Nothing planned yet. Tap to plan.'} Opens the hour-by-hour timeline.</span>
+      <span className={`segs${n > 12 ? ' many' : ''}${n ? '' : ' none'}`} ref={segs} aria-hidden="true">{blocks.map((b) => <i key={b.id} className={look(b)} />)}</span>
+      <span className="strip-foot" aria-hidden="true">
+        {n ? <span className="strip-count"><Roll value={done} /><span className="muted">/{n}</span><small>blocks done</small></span> : <span className="strip-count"><small style={{ margin: 0 }}>Nothing planned yet</small></span>}
+        <span className={`small ${clock?.running ? 'warm' : 'muted'}`}>{state}</span>
+      </span>
+    </button>
+  );
+});
