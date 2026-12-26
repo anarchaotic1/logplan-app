@@ -11,3 +11,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright test e2e/app.spec.ts -g 'can be moved'
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: docs/screenshots/*/18*.png }
