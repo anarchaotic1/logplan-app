@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#040A18">
+<meta name="description" content="What Log/Plan stores, where it goes, and how to delete it.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./pages.css">
+<title>Log/Plan privacy policy</title>
+</head>
+<body>
+<main>
+<nav aria-label="Pages"><a href="./">Open Log/Plan</a><a href="./terms.html">Terms</a></nav>
+<h1>Log/Plan privacy policy</h1>
+<p class="date">Last updated 27 December 2026</p>
+<p>Log/Plan is a daily planner for Android and the web. It keeps your entries on your own device. There is no Log/Plan account and no Log/Plan server, and the app has no ads and no tracking. The developer receives none of your entries.</p>
+
+<h2>What is kept on your device</h2>
+<ul>
+<li><b>What you enter:</b> blocks, to-dos, meals and their photos, habits, sleep, journal entries, and your settings, such as the name in the greeting.</li>
+<li><b>Location, only if you ask for it:</b> if you choose Device as the place for the sunset, the app reads your position once and rounds it to about a kilometre. It stays in the settings of that device.</li>
+</ul>
+<p>Log/Plan does not encrypt this copy, so anyone who can use your unlocked device can open it. The Android app has an optional lock.</p>
+
+<h2>Google Drive sync</h2>
+<p>Sync is optional and off until you connect a Google account. It keeps the same entries on your phone and in your browser, through your own Google Drive.</p>
+<p><b>What Log/Plan can reach in your Google account</b></p>
+<ul>
+<li>One hidden folder in your Drive that belongs to Log/Plan. It cannot see your other files.</li>
+<li>The email address of the account you choose. It is kept on your device and shown in Settings, so you can use the same account on both devices.</li>
+</ul>
+<p><b>What it stores there</b></p>
+<ul>
+<li>Your entries, in one encrypted file for each month and one for entries without a date.</li>
+<li>Your photos, each in its own encrypted file.</li>
+<li>One small file that is not encrypted. It holds technical details: which months have a file, how many entries each file has, and the values needed to check your passphrase.</li>
+</ul>
+<p>Your settings, including your name and place, do not sync.</p>
+<p><b>How it is protected.</b> Your device encrypts everything you enter before it is uploaded, with AES-256 and a key made from a passphrase you choose. The passphrase is never sent anywhere. The key stays on your devices: in secure storage on Android, and in the browser's own storage on the web. Google can see the small technical file, and the names, sizes and dates of the others. The names show the month. It cannot read your entries or photos. The developer has no access to your Drive or your key. If you lose both your passphrase and your recovery key, nobody can open the copy in Drive.</p>
+<p><b>How it is used.</b> Log/Plan uses this access only to sync your entries and to show which account is connected. It does not use Google data for ads, sell it, or pass it to anyone else.</p>
+<p>In a browser, the permission that Google gives the app is kept in the browser's storage and works for about an hour. Then the app asks you to sign in with Google again.</p>
+
+<h2>How long data is kept, and how to delete it</h2>
+<ul>
+<li><b>An entry:</b> deleting it removes its content from your device at once, and from the current files in Drive at the next sync. A small marker with its type and date stays for at least 180 days, so your other device deletes it too. Backup files made earlier still hold the entry.</li>
+<li><b>A photo:</b> if you take it out of a meal while sync is on, its file in Drive is deleted at the next sync. If you delete the whole meal, the encrypted photo file stays in Drive until you delete the hidden folder.</li>
+<li><b>Disconnect in Settings:</b> this removes the key, the account address and the current sign-in from that device. Your entries stay on the device and in Drive.</li>
+<li><b>Everything in Drive:</b> first disconnect Log/Plan on each device, or it will upload your entries again. Then open drive.google.com on a computer and go to Settings, Manage apps, Log/Plan, Options, Delete hidden app data. Until you do this, the files stay in your Drive.</li>
+<li><b>The app's access to your Google account:</b> remove it on <a href="https://myaccount.google.com/linkedapps">Google's page for linked apps</a>.</li>
+<li><b>Everything on a device:</b> uninstall the Android app, or clear this site's data in your browser. Backup files on the phone stay, as described below.</li>
+</ul>
+<p>Google may keep earlier encrypted versions of a file for some time, under its own rules.</p>
+
+<h2>Backups on Android</h2>
+<ul>
+<li><b>On the phone:</b> the app writes backup files to Documents/LogPlan. They hold your entries, photos and most settings, and they are not encrypted. The last 14 days are kept. They stay on the phone if you uninstall the app, and you can delete them yourself.</li>
+<li><b>Android's own backup:</b> if you have it turned on, it can include your entries and most settings, without photos. The app allows this only when Android encrypts the backup from end to end.</li>
+<li><b>Moving to a new phone:</b> Android's own transfer by cable or Wi-Fi can copy everything the app holds.</li>
+</ul>
+<p>The place for the sunset and the sync key are never in the first two.</p>
+
+<h2>Other services the app contacts</h2>
+<ul>
+<li><b>GitHub</b> hosts this website and the Android download, and the Android app asks it whether a newer version is out. These requests hold none of your entries, but GitHub can see your IP address and logs it for visits to this website. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
+<li><b>Google</b> handles the sign-in and stores the synced files, only if you turn on sync. The website loads Google's sign-in code only when you connect or are connected. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</li>
+</ul>
+
+<h2>Changes and questions</h2>
+<p>If the app starts to handle data differently, this page and its date will change. The <a href="https://github.com/anarchaotic1/logplan-app">source code</a> is public, so anyone can check what the app does.</p>
+<p>For questions, open an issue on <a href="https://github.com/anarchaotic1/logplan-app/issues">Log/Plan's GitHub issues page</a>. Issues are public, so please leave private details out.</p>
+</main>
+</body>
+</html>
