@@ -3,7 +3,7 @@ on: pull_request
 permissions: { contents: read, actions: read }
 jobs:
   painted:
-    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest] } }
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
     env: { GH_TOKEN: "${{ github.token }}" }
@@ -17,4 +17,9 @@ jobs:
           gh run download 51915064651 -n logplan-web -D old241
       - run: |
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/tmp-repro.mjs old240 old241; else node scripts/tmp-repro.mjs old240 old241; fi
-      - run: npx playwright test e2e/cursor.spec.ts e2e/update.spec.ts --project=laptop
+      - if: always()
+        run: npx playwright test e2e/update.spec.ts --project=laptop
+      - name: The painted test must fail on 2.4.0
+        if: always()
+        run: |
+          rm -rf dist && cp -r old240 dist && if npx playwright test e2e/cursor.spec.ts --project=laptop > out.txt 2>&1; then echo "RESULT painted test on 2.4.0: passed, so it proves nothing"; else grep -E "Received|✘|x  " out.txt | sed 's/^/RESULT 2.4.0 fails: /'; fi

@@ -20,10 +20,11 @@ test.afterEach(() => { server.closeAllConnections(); server.close(); });
 function nextVersion(): string {
   const dir = mkdtempSync(join(tmpdir(), 'next-')); cpSync('dist', dir, { recursive: true });
   const main = /assets\/(index-[^"]+)\.js/.exec(readFileSync(join(dir, 'index.html'), 'utf8'))![1], js = readdirSync(join(dir, 'assets')).filter((f) => f.endsWith('.js')).map((f) => join('assets', f));
-  for (const f of ['index.html', 'sw.js', ...js]) { let s = readFileSync(join(dir, f), 'utf8').replaceAll(`${main}.js`, `${main}-next.js`); if (f === 'sw.js') s = s.replace(/(url:"index\.html",revision:")[^"]+|(revision:")[^"]+(",url:"index\.html")/, (_m, a, b, c) => (a ? `${a}next` : `${b}next${c}`)); writeFileSync(join(dir, f), s); }
+  for (const f of ['index.html', 'sw.js', ...js]) { let s = readFileSync(join(dir, f), 'utf8').replaceAll(`${main}.js`, `${main}-next.js`); if (f === 'sw.js') s = s.replace(/(revision["']?:\s*["'])([0-9a-f]+)/g, '$1$2n'); writeFileSync(join(dir, f), s); }
   renameSync(join(dir, `assets/${main}.js`), join(dir, `assets/${main}-next.js`));
   return dir;
 }
+/** The main file of the page that is running. */
 const running = (p: Page) => p.evaluate(() => document.querySelector<HTMLScriptElement>('script[type=module][src]')!.src.split('/').pop()!);
 const ready = async (p: Page) => { await p.goto(url); await expect(p.getByRole('textbox', { name: 'Journal' })).toBeVisible(); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 0)); await p.reload(); await expect(p.getByRole('textbox', { name: 'Journal' })).toBeVisible(); await p.waitForFunction(() => !!navigator.serviceWorker.controller); };
 const later = (p: Page) => p.evaluate(() => { const now = Date.now; Date.now = () => now() + 3600000; window.dispatchEvent(new Event('focus')); });
