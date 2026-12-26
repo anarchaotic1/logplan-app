@@ -17,7 +17,6 @@ dependencies {
     implementation project(':capacitor-keyboard')
     implementation project(':capacitor-local-notifications')
     implementation project(':capacitor-share')
-    implementation project(':capgo-capacitor-social-login')
 
 }
 

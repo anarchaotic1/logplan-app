@@ -28,6 +28,13 @@ export async function put<T extends Rec>(r: Omit<T, 'updatedAt'> & { updatedAt?:
   await markDirty();
   return full;
 }
+/** The stamp of records the app makes by itself. It is older than any edit, so a copy that one device makes automatically
+ *  never replaces what was done to the same item on another device that has not synced yet. */
+export const AUTO_STAMP = '000000000000000:00000:auto';
+export async function putAuto<T extends Rec>(r: T): Promise<void> {
+  await db.rec.put({ ...r, updatedAt: AUTO_STAMP });
+  await markDirty();
+}
 /** Changes some fields of a record. Read and write are one transaction, so two quick patches never lose one.
  *  A deleted record stays as it is: a late save must not write into its tombstone. */
 export async function patch<T extends Rec>(id: string, changes: Partial<T>): Promise<void> {

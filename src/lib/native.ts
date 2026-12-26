@@ -1,5 +1,5 @@
 /** Bridges to the Android shell. Every function is a safe no-op in the browser. */
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { App as CapApp } from '@capacitor/app';
@@ -69,6 +69,12 @@ export const secure = {
   set: async (k: string, v: string) => { await SecureStorage.set(k, v); },
   remove: async (k: string) => { try { await SecureStorage.remove(k); } catch { /* not set */ } },
 };
+/** Access to the app's own hidden Drive folder, through Google Play services (DriveAccessPlugin.java). `token` shows something only with `ask`;
+ *  without it, it answers silently or fails with the code SIGN_IN. */
+export const driveAccess = registerPlugin<{
+  token(o: { ask: boolean; account: string }): Promise<{ token: string; account: string }>;
+  forget(o: { token: string }): Promise<void>;
+}>('DriveAccess');
 export function onBack(handler: () => boolean) {
   if (!isNative) return () => {};
   const h = CapApp.addListener('backButton', () => { if (!handler()) void CapApp.minimizeApp(); });
