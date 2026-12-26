@@ -324,7 +324,7 @@ html.rm .orb-liq svg{animation:none!important}
   .side .pill{border-radius:14px}
   .side .tab{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:14px;color:var(--muted);font-weight:500;font-size:1rem;position:relative;width:100%;z-index:1}
   .side .tab.on{color:var(--accent)}
-  .side kbd,.glance kbd{font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+  .side kbd,.glance kbd{font-family:inherit;font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
   .side kbd{margin-left:auto}
   .glance{display:flex;flex-direction:column;gap:12px;width:340px;flex:none;padding:28px 20px;border-left:1px solid var(--line);overflow-y:auto;background:rgba(4,10,24,.7)}
   .nav{display:none}
