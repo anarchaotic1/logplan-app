@@ -25,6 +25,10 @@ completion and every delete can be undone from the notice that appears.
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
 
+### Changed in v2.4.2 (from v2.4.1)
+
+- **The website updates itself while it is open.** It looks for a new version when its window comes back into view and every 15 minutes on screen, then reloads by itself, never while you are typing or a sheet is open. Before, a tab or installed window that stayed open kept the old version.
+
 ### Changed in v2.4.1 (from v2.4)
 
 Google Drive sync, made ready for daily use between the phone and the website.

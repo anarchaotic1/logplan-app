@@ -17,12 +17,26 @@ import { initBackup } from './backupctl';
 import { checkUpdate } from './update';
 import { isNative } from './lib/native';
 
+/** A browser looks for a new version only when a page is opened, so a tab or an installed window that stays open would keep the old one for days.
+ *  This looks whenever the window comes back into view, and every 15 minutes while it is on screen. */
+function lookForUpdates(reg: ServiceWorkerRegistration) {
+  let last = Date.now();
+  const look = () => { if (document.hidden || !navigator.onLine || Date.now() - last < 60000) return; last = Date.now(); void reg.update().catch(() => {}); };
+  document.addEventListener('visibilitychange', look); window.addEventListener('focus', look); window.addEventListener('online', look);
+  setInterval(look, 15 * 60000);
+}
+/** The new version is in place; the page still runs the old one. Reload, but never while something is being typed or a sheet is open. */
+function reloadWhenFree() {
+  const free = () => !document.querySelector('[role=dialog]') && !document.activeElement?.matches('input:not([type=checkbox]),textarea,select,[contenteditable]');
+  let calm = 0; // two looks in a row, so what was just typed has been saved
+  const t = setInterval(() => { calm = free() ? calm + 1 : 0; if (calm > 1) { clearInterval(t); location.reload(); } }, 1000);
+}
 /** Browser: keep the installable, offline copy up to date and reload when a new version is ready.
  *  Android app: the files are inside the APK, so a service worker only risks serving an old copy.
  *  Remove any left over from an earlier version and reload once so the new files show at once. */
 async function offline() {
   if (!('serviceWorker' in navigator)) return;
-  if (!isNative) { const { registerSW } = await import('virtual:pwa-register'); registerSW({ immediate: true }); return; }
+  if (!isNative) { const { registerSW } = await import('virtual:pwa-register'); registerSW({ immediate: true, onNeedReload: reloadWhenFree, onRegisteredSW: (_url, reg) => { if (reg) lookForUpdates(reg); } }); return; }
   const regs = await navigator.serviceWorker.getRegistrations();
   if (!regs.length) return;
   await Promise.all(regs.map((r) => r.unregister()));

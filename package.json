@@ -1,6 +1,6 @@
 {
   "name": "logplan-app",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Log/Plan: local-first daily planning and tracking",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
-    "e2e": "playwright test e2e/app.spec.ts e2e/a11y.spec.ts e2e/upgrade.spec.ts e2e/pwa.spec.ts e2e/import.spec.ts e2e/sync.spec.ts e2e/cursor.spec.ts",
+    "e2e": "playwright test e2e/app.spec.ts e2e/a11y.spec.ts e2e/upgrade.spec.ts e2e/pwa.spec.ts e2e/import.spec.ts e2e/sync.spec.ts e2e/cursor.spec.ts e2e/update.spec.ts",
     "perf": "playwright test e2e/perf.spec.ts --project=phone",
     "palette": "playwright test e2e/palette.spec.ts --project=phone",
     "assets": "node scripts/make-assets.mjs && capacitor-assets generate --android",

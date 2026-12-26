@@ -1,0 +1,17 @@
+name: Temporary check of old offline copies
+on: pull_request
+permissions: { contents: read, actions: read }
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+      - run: |
+          gh run download 51901071770 -n logplan-web -D /tmp/old
+          gh run download 51915064651 -n logplan-web -D /tmp/new
+          OLD_DIST=/tmp/old NEW_DIST=/tmp/new npx playwright test e2e/stale.tmp.spec.ts --project=laptop
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: npx playwright test e2e/update.spec.ts --project=laptop
