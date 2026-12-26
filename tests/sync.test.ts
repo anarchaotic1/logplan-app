@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
-import { LPDB } from '../src/lib/db';
+import { LPDB, patch, useDbForTests } from '../src/lib/db';
+import { ensureRecurring } from '../src/data';
 import { deriveKey } from '../src/lib/crypto';
 import { MemoryStore, newSalt, readManifest, saltBytes, syncOnce, syncPhotos, PHOTO_SYNC_CAP, WrongKeyError, type SyncState } from '../src/lib/sync';
 import type { Journal, Meal, Rec, Todo } from '../src/lib/model';
@@ -95,6 +96,48 @@ describe('encrypted sync between a phone and a laptop', () => {
     await syncPhone(); await syncLaptop();
     expect((await all(phone)).map((r) => r.id)).toEqual(['a', 'l1', 'p1']);
     expect(await all(laptop)).toEqual(await all(phone));
+  });
+  it('an empty second device only receives: it changes nothing in Drive or on the first device', async () => {
+    await phone.rec.bulkPut([todo('a', 'nov', 10, 'p'), todo('b', 'dec', 11, 'p', '2026-12-26'), { id: 'x', type: 'todo', date: '2026-11-14', updatedAt: stamp(12, 'p'), deleted: true } as Rec]);
+    await syncPhone();
+    const files = new Map(drive.files), mine = await all(phone);
+    expect(await syncLaptop()).toMatchObject({ pulled: 3, pushed: 0, filesWritten: 0 });
+    expect(drive.files).toEqual(files);
+    expect(await syncPhone()).toEqual({ pulled: 0, pushed: 0, filesRead: 0, filesWritten: 0 });
+    expect(await all(phone)).toEqual(mine);
+  });
+  it('a record moved to another month stays there on both devices, whoever syncs first', async () => {
+    const at = async (d: LPDB) => (await d.rec.get('a'))!.date;
+    await phone.rec.bulkPut([todo('a', 'move me', 10, 'p', '2026-12-31'), todo('b', 'stays', 10, 'p', '2026-12-30')]);
+    await syncPhone(); await syncLaptop();
+    await phone.rec.put(todo('a', 'move me', 20, 'p', '2027-01-01'));
+    for (let i = 0; i < 3; i++) { await syncPhone(); expect(await at(phone)).toBe('2027-01-01'); await syncLaptop(); expect(await at(laptop)).toBe('2027-01-01'); }
+    // And back again, from the other device, which also had an unsynced edit in the old month.
+    await laptop.rec.put(todo('a', 'move me', 30, 'l', '2026-12-29'));
+    await phone.rec.put(todo('b', 'edited', 31, 'p', '2026-12-30'));
+    for (let i = 0; i < 3; i++) { await syncLaptop(); await syncPhone(); expect([await at(phone), await at(laptop)]).toEqual(['2026-12-29', '2026-12-29']); }
+    expect(await syncPhone()).toEqual({ pulled: 0, pushed: 0, filesRead: 0, filesWritten: 0 });
+    expect(await syncLaptop()).toEqual({ pulled: 0, pushed: 0, filesRead: 0, filesWritten: 0 });
+    expect(await all(laptop)).toEqual(await all(phone));
+  });
+  it('an edit made while a sync is reading Drive is kept, and goes out with the next one', async () => {
+    await phone.rec.put(todo('a', 'v1', 10, 'p'));
+    await syncPhone(); await syncLaptop();
+    await phone.rec.put(todo('a', 'from the phone', 20, 'p')); await syncPhone();
+    const slow = { ...drive, list: () => drive.list(), write: (n: string, b: string) => drive.write(n, b), read: async (n: string) => { const r = await drive.read(n); if (n.startsWith('m-')) await laptop.rec.put(todo('a', 'typed meanwhile', 30, 'l')); return r; } };
+    ls = (await syncOnce(laptop, slow, key, salt, ls)).state;
+    expect(((await laptop.rec.get('a')) as Todo).text).toBe('typed meanwhile');
+    await syncLaptop(); await syncPhone();
+    expect(((await phone.rec.get('a')) as Todo).text).toBe('typed meanwhile');
+  });
+  it('a repeating item ticked on the phone stays ticked when the laptop makes its own copy later, before it syncs', async () => {
+    const day = '2026-11-14', plant = { id: 'r1', type: 'recurring', kind: 'todo', title: 'Water plants', days: [0, 1, 2, 3, 4, 5, 6], from: '2026-11-01', updatedAt: stamp(1, 'p') } as Rec, id = `rc:r1:${day}`;
+    await phone.rec.put(plant); await syncPhone(); await syncLaptop();
+    useDbForTests(phone.name); await ensureRecurring(day); await patch<Todo>(id, { done: true });
+    useDbForTests(laptop.name); await ensureRecurring(day);
+    expect(((await laptop.rec.get(id)) as Todo).done).toBe(false);
+    await syncPhone(); await syncLaptop(); await syncPhone();
+    expect([((await phone.rec.get(id)) as Todo).done, ((await laptop.rec.get(id)) as Todo).done]).toEqual([true, true]);
   });
   it('refuses a wrong passphrase without changing anything', async () => {
     await phone.rec.put(todo('a', 'x', 10, 'p'));

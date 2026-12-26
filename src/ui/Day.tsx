@@ -14,6 +14,7 @@ import { haptic, isNative } from '../lib/native';
 import { backupStale, hideRestoreOffer, restoreReturned, useBackup } from '../backupctl';
 import { applyTemplateNow, carryNow, copyDayNow, dismissCarryNow, endFocus, moveUnfinishedNow, sayUndo, tickHabit, toggleBlock, toggleTodo } from './act';
 import { DOWNLOAD_URL, useUpdate } from '../update';
+import { signInAndSync, useSync } from '../syncctl';
 import { AutoText, Check, Icon, Screen, SwipeRow, useArrivals, useGlide, type How } from './common';
 import { MiniRing, Ring } from './Ring';
 import { SleepCard } from './SleepArc';
@@ -108,6 +109,7 @@ function DayBody({ date, data, fresh, today, min, mode, step, onHours }: { date:
   return <>
       {mode === 'today' && <BackupNotice />}
       {mode === 'today' && <UpdateNotice />}
+      {mode === 'today' && <SyncNotice />}
       {carry.length > 0 && (
         <div className="notice" role="status">
           <span>{carry.length} unfinished from the last week</span>
@@ -335,6 +337,17 @@ function BackupNotice() {
     </div>
   );
   return null;
+}
+/** Sync is on, but Google wants a tap first. In a browser that is about once an hour. */
+function SyncNotice() {
+  const { connected, needSignIn, busy, error } = useSync();
+  if (!connected || !needSignIn) return null;
+  return (
+    <div className="notice" role="status">
+      <span className="grow">{error || 'Sync is waiting for Google.'}</span>
+      <button type="button" className="btn primary" disabled={busy} onClick={() => void signInAndSync()}>Sync</button>
+    </div>
+  );
 }
 /** A newer app version, until it is dismissed or installed. */
 function UpdateNotice() {

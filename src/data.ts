@@ -1,6 +1,6 @@
 /** All writes go through here so screens stay declarative. */
 import { addDays, dayMin, dow, isoDate, type ISODate } from './lib/dates';
-import { announceChange, byType, byTypeDate, db, kvGet, kvSet, patch, put, remove } from './lib/db';
+import { announceChange, byType, byTypeDate, db, kvGet, kvSet, patch, put, putAuto, remove } from './lib/db';
 import { uid, type Block, type Habit, type HabitLog, type Journal, type Meal, type Rec, type Recurring, type Sleep, type Template, type TemplateBlock, type Todo } from './lib/model';
 import { tapValue } from './lib/habits';
 
@@ -149,7 +149,7 @@ export async function ensureRecurring(date: ISODate) {
   const rules = (await byType<Recurring>('recurring')).filter((r) => falls(r, date));
   if (!rules.length) return;
   await db.transaction('rw', db.rec, async () => {
-    for (const r of rules) if (!(await db.rec.get(`rc:${r.id}:${date}`))) await put(instanceOf(r, date));
+    for (const r of rules) if (!(await db.rec.get(`rc:${r.id}:${date}`))) await putAuto(instanceOf(r, date));
   });
 }
 /** Copies that repeating items will have between two days but that are not stored yet, because their day was not opened. Nothing is written. */

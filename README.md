@@ -1,4 +1,4 @@
-# Log/Plan v2.3
+# Log/Plan v2.4
 
 A local-first app for daily planning and tracking. One codebase builds the Android app
 (`com.hari.logplan`) and the laptop version (an installable web app). Data lives on the device in
@@ -24,6 +24,20 @@ completion and every delete can be undone from the notice that appears.
 
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.4.1 (from v2.4)
+
+Google Drive sync, made ready for daily use between the phone and the website.
+
+- **Moving something to another month** no longer brings its old date back at the next sync.
+- **A repeating item you ticked** stays ticked when the other device opens that day before it has synced.
+- **Typing during a sync** is never overwritten by it.
+- **The phone syncs silently.** Google shows its account picker once, when you connect; before, it would have come up every time the app opened. This is a small plugin of our own (`DriveAccessPlugin.java`), so the general sign-in library is gone.
+- **The website asks for a tap** on Today when Google wants one (about once an hour) instead of opening a window that browsers block.
+- Changes go out after 5 seconds and when you leave the app; changes from the other device arrive within three minutes while the app is on screen. Reminders follow changes that came from the website.
+- Settings shows which Google account sync uses.
+
+On the website, the circle around the pointer stays around it while the mouse button is down.
 
 ### Changed in v2.4 (from v2.3)
 
@@ -219,12 +233,12 @@ public values, so a variable is fine.
 
 In [Google Cloud Console](https://console.cloud.google.com/):
 
-1. Create a project. Under **APIs & Services → Library**, enable **Google Drive API**.
-2. **OAuth consent screen**: External, add your own Google account under **Test users**. Add the scope `https://www.googleapis.com/auth/drive.appdata`.
-3. **Credentials → Create credentials → OAuth client ID → Web application**. Under *Authorised JavaScript origins* add your Pages URL origin (for example `https://anarchaotic1.github.io`) and `http://localhost:5173` for development. Copy the client ID: this is `GOOGLE_WEB_CLIENT_ID`.
-4. **Create credentials → OAuth client ID → Android**. Package name `com.hari.logplan`, SHA-1 = the fingerprint printed by `make-keystore.sh`. Nothing to copy; it only has to exist in the same project.
-
-For local development, copy `.env.example` to `.env` and put the Web client ID in it.
+1. Create a project. Search for **Google Drive API** and enable it.
+2. **Google Auth platform → Get started**: app name, your email, audience **External**.
+3. **Data Access → Add or remove scopes**: `https://www.googleapis.com/auth/drive.appdata` (Google lists it as non-sensitive).
+4. **Audience → Publish app**. While the app is in "Testing", Google ends every permission after 7 days.
+5. **Clients → Create client → Web application**. Under *Authorized JavaScript origins* add the origin of the Pages address (`https://anarchaotic1.github.io`) and `http://localhost:5173` for development. Its client ID goes into the repository variable `GOOGLE_WEB_CLIENT_ID` (Settings → Secrets and variables → Actions → Variables); the next build has sync on. Without it sync is off. It is public; the client secret is not used anywhere.
+6. **Create client → Android**. Package name `com.hari.logplan`, SHA-1 of the signing certificate (printed by the release build, step "The APK carries the fixed key"). Nothing to copy; it only has to exist in the same project.
 
 How sync works: data goes to Drive's hidden *appDataFolder* (scope `drive.appdata`, the narrowest
 available; the files do not appear in your Drive and other apps cannot read them). Everything is

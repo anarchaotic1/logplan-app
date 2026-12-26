@@ -6,7 +6,7 @@
 import type { LPDB } from './db';
 import type { Journal, Meal, Rec } from './model';
 import { photoSize } from './photos';
-import { bucketOf, mergeRecords, pruneTombstones } from './merge';
+import { bucketOf, newer, pruneTombstones } from './merge';
 import { b64, decryptJSON, encryptJSON, KDF_ITERATIONS, makeKeyCheck, randomBytes, unb64, verifyKey, type Envelope } from './crypto';
 import { observe } from './hlc';
 
@@ -28,8 +28,12 @@ export class WrongKeyError extends Error { constructor() { super('That passphras
 
 const MANIFEST = 'manifest.json';
 const fileOf = (bucket: string) => `${bucket}.json`;
-/** Local change detector: any local write raises the newest HLC stamp; inserts with old stamps change the count. */
-const localMark = (recs: Rec[]) => `${recs.reduce((m, r) => (r.updatedAt > m ? r.updatedAt : m), '')}|${recs.length}`;
+/** Local change detector: changes with any edit, insert, delete or move, in whatever order the records come. */
+const localMark = (recs: Rec[]) => {
+  let sum = 0;
+  for (const r of recs) { let h = 2166136261; const s = `${r.id}|${r.updatedAt}`; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); sum = (sum + (h >>> 0)) % Number.MAX_SAFE_INTEGER; }
+  return `${sum}|${recs.length}`;
+};
 /** Remote change detector: a fresh random revision per upload. (The newest record stamp is not enough: an upload
  *  that adds an older record leaves it unchanged, and another device would miss the change.) */
 const newRev = () => b64(randomBytes(9));
@@ -46,46 +50,61 @@ export function newSalt(): string { return b64(randomBytes(16)); }
 export const saltBytes = (m: Pick<Manifest, 'kdf'>) => unb64(m.kdf.salt);
 
 export async function syncOnce(db: LPDB, remote: RemoteStore, key: CryptoKey, salt: string, state: SyncState = { buckets: {} }): Promise<{ result: SyncResult; state: SyncState }> {
-  let manifest = await readManifest(remote);
-  if (manifest) { if (!(await verifyKey(key, manifest.keyCheck))) throw new WrongKeyError(); }
-  else manifest = { v: 1, app: 'logplan', kdf: { name: 'PBKDF2-SHA256', iterations: KDF_ITERATIONS, salt }, keyCheck: await makeKeyCheck(key), buckets: {} };
+  const found = await readManifest(remote);
+  if (found && !(await verifyKey(key, found.keyCheck))) throw new WrongKeyError();
+  const manifest: Manifest = found ?? { v: 1, app: 'logplan', kdf: { name: 'PBKDF2-SHA256', iterations: KDF_ITERATIONS, salt }, keyCheck: await makeKeyCheck(key), buckets: {} };
+  let manifestDirty = !found;
 
-  const local = new Map<string, Rec[]>();
-  await db.rec.each((r) => { const b = bucketOf(r); (local.get(b) || local.set(b, []).get(b)!).push(r); });
-  const names = new Set([...local.keys(), ...Object.keys(manifest.buckets)]);
+  const local = new Map<string, Rec[]>(), here = new Map<string, Rec>();
+  await db.rec.each((r) => { const b = bucketOf(r); (local.get(b) || local.set(b, []).get(b)!).push(r); here.set(r.id, r); });
   const result: SyncResult = { pulled: 0, pushed: 0, filesRead: 0, filesWritten: 0 };
   const next: SyncState = { buckets: { ...state.buckets } };
-  let manifestDirty = !(await remote.read(MANIFEST));
+  const stampOf = (name: string) => manifest.buckets[name]?.stamp || '';
 
-  for (const name of [...names].sort()) {
-    const mine = local.get(name) || [];
-    const localStamp = localMark(mine);
-    const remoteStamp = manifest.buckets[name]?.stamp || '';
+  // Only files that changed on either side since the last sync are read.
+  const changed = [...new Set([...local.keys(), ...Object.keys(manifest.buckets), ...Object.keys(state.buckets)])].sort().filter((name) => {
     const seen = state.buckets[name];
-    if (seen && seen.local === localStamp && seen.remote === remoteStamp) continue; // nothing changed on either side
-    let theirs: Rec[] = [];
-    if (remoteStamp) {
-      const raw = await remote.read(fileOf(name));
-      if (raw) { theirs = (await decryptJSON<{ recs: Rec[] }>(key, JSON.parse(raw) as Envelope, name)).recs; result.filesRead++; }
-    }
-    const m = mergeRecords(mine, theirs);
-    if (m.toLocal.length) {
-      m.toLocal.forEach((r) => observe(r.updatedAt));
-      await db.rec.bulkPut(m.toLocal);
-      result.pulled += m.toLocal.length;
-    }
-    const merged = pruneTombstones(m.merged);
-    if (merged.length < m.merged.length) {
-      const keep = new Set(merged.map((r) => r.id));
-      await db.rec.bulkDelete(m.merged.filter((r) => !keep.has(r.id)).map((r) => r.id)); // expired tombstones
-    }
-    if (m.toRemote.length || (!remoteStamp && merged.length)) {
-      await remote.write(fileOf(name), JSON.stringify(await encryptJSON(key, { recs: merged }, name)));
-      manifest.buckets[name] = { stamp: newRev(), count: merged.length };
+    return !(seen && seen.local === localMark(local.get(name) || []) && seen.remote === stampOf(name));
+  });
+  const theirs = new Map<string, Rec[]>();
+  for (const name of changed) {
+    const raw = stampOf(name) ? await remote.read(fileOf(name)) : null;
+    if (!raw) continue;
+    theirs.set(name, (await decryptJSON<{ recs: Rec[] }>(key, JSON.parse(raw) as Envelope, name)).recs);
+    result.filesRead++;
+  }
+
+  // One winner per record across all files. A record that moved to another month is in one file as it was and in another as it is
+  // now; merged file by file, the old version would come back.
+  const best = new Map<string, Rec>(here);
+  for (const recs of theirs.values()) for (const r of recs) { const cur = best.get(r.id); best.set(r.id, cur ? newer(cur, r) : r); }
+  const wanted = new Map<string, Rec[]>();
+  for (const r of best.values()) { const b = bucketOf(r); (wanted.get(b) || wanted.set(b, []).get(b)!).push(r); }
+
+  const toLocal = [...best.values()].filter((r) => { const l = here.get(r.id); return !l || r.updatedAt > l.updatedAt; });
+  if (toLocal.length) {
+    toLocal.forEach((r) => observe(r.updatedAt));
+    // Compared again at the moment of writing: whatever was edited here while the files were being read stays.
+    await db.transaction('rw', db.rec, async () => {
+      const now = await db.rec.bulkGet(toLocal.map((r) => r.id));
+      const put = toLocal.filter((r, i) => { const l = now[i]; return !l || r.updatedAt > l.updatedAt; });
+      await db.rec.bulkPut(put);
+      result.pulled = put.length;
+    });
+  }
+  for (const name of changed) {
+    const all = (wanted.get(name) || []).sort((a, b) => (a.id < b.id ? -1 : 1)), keep = pruneTombstones(all);
+    if (keep.length < all.length) { const kept = new Set(keep.map((r) => r.id)); await db.rec.bulkDelete(all.filter((r) => !kept.has(r.id)).map((r) => r.id)); } // expired tombstones
+    const before = new Map(pruneTombstones(theirs.get(name) || []).map((r) => [r.id, r.updatedAt])), ids = new Set(keep.map((r) => r.id));
+    const fresh = keep.filter((r) => before.get(r.id) !== r.updatedAt).length;
+    const left = [...before.keys()].some((id) => !ids.has(id)); // moved to another month
+    if (fresh || left || (!stampOf(name) && keep.length)) {
+      await remote.write(fileOf(name), JSON.stringify(await encryptJSON(key, { recs: keep }, name)));
+      manifest.buckets[name] = { stamp: newRev(), count: keep.length };
       manifestDirty = true;
-      result.pushed += m.toRemote.length; result.filesWritten++;
+      result.pushed += fresh; result.filesWritten++;
     }
-    next.buckets[name] = { remote: manifest.buckets[name]?.stamp || '', local: localMark(merged) };
+    next.buckets[name] = { remote: stampOf(name), local: localMark(keep) };
   }
   if (manifestDirty) await remote.write(MANIFEST, JSON.stringify(manifest));
   next.lastSync = new Date().toISOString();
@@ -104,12 +123,27 @@ export class MemoryStore implements RemoteStore {
 export class DriveStore implements RemoteStore {
   private ids = new Map<string, string>();
   private listed = false;
-  constructor(private token: () => Promise<string>) {}
-  private async call(url: string, init: RequestInit = {}): Promise<Response> {
-    const res = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${await this.token()}` } });
-    if (res.status === 401) throw new Error('Google sign-in expired. Sign in again.');
+  /** `expired` is told when Google no longer accepts a token, so the next `token()` can fetch another one. */
+  constructor(private token: () => Promise<string>, private expired?: (token: string) => Promise<void>) {}
+  private async call(url: string, init: RequestInit = {}, again = true): Promise<Response> {
+    const token = await this.token();
+    const res = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` } });
+    if (res.status === 401) {
+      await this.expired?.(token);
+      if (again && this.expired) return this.call(url, init, false);
+      throw new Error('Google sign-in expired. Sign in again.');
+    }
+    if (res.status === 403) {
+      const why = ((await res.json().catch(() => null)) as { error?: { message?: string } } | null)?.error?.message;
+      throw new Error(`Google Drive refused${why ? `: ${why}` : '. Check that the Drive API is on and that access was allowed.'}`);
+    }
     if (!res.ok && res.status !== 404) throw new Error(`Google Drive error ${res.status}`);
     return res;
+  }
+  /** The address of the signed-in account, so both devices can be seen to use the same one. */
+  async account(): Promise<string> {
+    const res = await this.call('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
+    return ((await res.json()) as { user?: { emailAddress?: string } }).user?.emailAddress || '';
   }
   async list() {
     this.ids.clear();

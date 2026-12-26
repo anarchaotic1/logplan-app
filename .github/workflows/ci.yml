@@ -13,6 +13,8 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env: # sync is tested against stand-ins, so any id does; the builds that are released use only the real one
+      VITE_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID || 'test-only' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

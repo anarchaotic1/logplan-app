@@ -8,7 +8,7 @@ import { checkUpdate, DOWNLOAD_URL, useUpdate } from '../update';
 import { biometricAvailable, exactAlarms, isNative, notifPermission, pendingCount, unlock } from '../lib/native';
 import { useLive } from '../hooks';
 import { useApp } from '../store';
-import { connectGoogle, disconnectSync, syncConfigured, syncNow, unlockSync, useSync } from '../syncctl';
+import { connectGoogle, disconnectSync, signInAndSync, syncConfigured, unlockSync, useSync } from '../syncctl';
 import { Confirm, Icon, Seg, Switch } from './common';
 import { fmtBytes, photoStats } from '../lib/photos';
 import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
@@ -45,10 +45,12 @@ function SyncSection() {
       <button type="button" className="btn primary grow" onClick={() => { setRecovery(''); setStep('idle'); }}>I saved it</button></div>
   </>;
   if (sync.connected) return <>
-    <div className="row between"><span className="row"><span className="accent"><Icon name="cloud" /></span><span>Google Drive · encrypted</span></span><span className="small muted" role="status">{sync.busy ? 'Syncing…' : sync.lastResult || 'Connected'}</span></div>
+    <div className="row between"><span className="row"><span className="accent"><Icon name="cloud" /></span><span>Google Drive · encrypted</span></span><span className="small muted" role="status">{sync.busy ? 'Syncing…' : sync.needSignIn ? 'Waiting for Google' : sync.lastResult || 'Connected'}</span></div>
+    {sync.account && <p className="small muted">Account: {sync.account}. Use the same one on your other device.</p>}
+    {sync.needSignIn && <p className="small muted">Google asks for a tap about once an hour in a browser. Nothing is lost meanwhile: changes wait here.</p>}
     {sync.lastSync && <p className="small muted">Last sync {new Date(sync.lastSync).toLocaleString()}</p>}
     {sync.error && <p className="small" style={{ color: 'var(--danger)' }} role="alert">{sync.error}</p>}
-    <div className="row"><button type="button" className="btn primary grow" disabled={sync.busy} onClick={() => void syncNow()}>Sync now</button>
+    <div className="row"><button type="button" className="btn primary grow" disabled={sync.busy} onClick={() => void signInAndSync()}>{sync.needSignIn ? 'Sign in and sync' : 'Sync now'}</button>
       <button type="button" className="btn grow" onClick={() => setAskOff(true)}>Disconnect</button></div>
     {sync.photoNote && <p className="small muted" role="status">{sync.photoNote}</p>}
     <p className="small muted">Meal photos sync too, as separate encrypted files, a few at a time.</p>
@@ -63,11 +65,13 @@ function SyncSection() {
   const ok = useRec ? pass.replace(/[^0-9a-f]/gi, '').length === 64 : isNew ? pass.length >= 10 && pass === pass2 : pass.length > 0;
   return <>
     <p className="small muted">{isNew ? 'Choose a passphrase of at least 10 characters. It encrypts your data and is never sent anywhere. If you forget it and lose the recovery key, the synced copy cannot be recovered.' : 'This Drive already has Log/Plan data. Enter the passphrase you chose on your other device.'}</p>
+    {sync.account && <p className="small">{isNew ? `The Drive of ${sync.account} has no Log/Plan data yet. If you already set up sync on another device, go back and choose the account you used there.` : `Account: ${sync.account}`}</p>}
     <label className="field"><span>{useRec ? 'Recovery key' : 'Passphrase'}</span><input className="input" type={useRec ? 'text' : 'password'} autoComplete={isNew ? 'new-password' : 'current-password'} value={pass} onChange={(e) => setPass(e.target.value)} /></label>
     {isNew && <label className="field"><span>Repeat passphrase</span><input className="input" type="password" autoComplete="new-password" value={pass2} onChange={(e) => setPass2(e.target.value)} /></label>}
     {!isNew && <button type="button" className="chip plain" onClick={() => { setUseRec(!useRec); setPass(''); }}>{useRec ? 'Use passphrase instead' : 'Use recovery key instead'}</button>}
     {err && <p className="small" style={{ color: 'var(--danger)' }} role="alert">{err}</p>}
     <button type="button" className="btn primary block" disabled={!ok || busy} onClick={() => run(async () => { const r = await unlockSync(pass, useRec); setPass(''); setPass2(''); if (isNew) { setRecovery(r); setStep('recovery'); } else setStep('idle'); })}>{busy ? 'Working…' : isNew ? 'Turn on encrypted sync' : 'Unlock and sync'}</button>
+    <button type="button" className="btn quiet block" disabled={busy} onClick={() => { setPass(''); setPass2(''); setUseRec(false); setErr(''); setStep('idle'); void disconnectSync(); }}>Back</button>
   </>;
 }
 
