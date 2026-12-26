@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test';
+import { test } from '@playwright/test';
 import { main, project, start, tab } from './helpers';
 const dir = () => `shots/${project()}`;
 test('pictures', async ({ page }) => {
