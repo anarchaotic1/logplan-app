@@ -1,5 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { isPhone, main, noDialog, pngBuffer, project, reduced, settle, shot, start, tab } from './helpers';
+
+/** The hidden way to the night sky: seven quick taps on the date. */
+async function openSky(page: Page) {
+  const date = main(page).getByText(/^[A-Z][a-z]{2} \d+ [A-Z][a-z]{2} · week \d+$/), sky = page.getByRole('dialog', { name: 'Night sky' });
+  for (let i = 0; i < 6; i++) await date.click();
+  await expect(sky).toHaveCount(0);
+  await date.click();
+  await expect(sky).toBeVisible();
+  return sky;
+}
 
 test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   test.setTimeout(150000);
@@ -11,10 +21,12 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   // The background is a still sky drawn in CSS: no canvas anywhere.
   await expect(page.locator('.sky-bg i')).toHaveCount(9);
   await expect(page.locator('canvas')).toHaveCount(0);
-  const sky = m.getByRole('img', { name: /^5 of 9 blocks done, \d of \d stars lit in / });
-  await expect(sky).toBeVisible();
-  await expect(m.locator('.sky')).toContainText(/Sunset 17:5\d/);
-  await expect(m.getByRole('button', { name: /^Moon: waxing, \d+ percent lit$/ })).toBeVisible();
+  // The day strip has one segment per block, and says in words what it shows. Nothing on the page mentions the night sky.
+  await expect(m.locator('.strip')).toHaveAccessibleName('5/9 blocks done. Next at 15:00. Opens the hour-by-hour timeline.');
+  await expect(m.locator('.segs i')).toHaveCount(9);
+  await expect(m.locator('.segs i.done')).toHaveCount(5);
+  await expect(page.locator('.sky')).toHaveCount(0);
+  await expect(m).toContainText('Sat 14 Nov · week 46');
   await expect(page.locator('html')).toHaveClass(reduced() ? /rm/ : /^(?!.*rm)/);
   await settle(page, 1600);
   await shot(page, '01-today');
@@ -35,15 +47,15 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
   await expect(m.getByRole('button', { name: /5\/9 blocks done/ })).toBeVisible();
 
-  // The Now card: the block that comes next, completed with one tap; the star count follows.
+  // The Now card: the block that comes next, completed with one tap; the strip follows.
   const now = m.locator('.now');
   await expect(now).toHaveAccessibleName(/^(Now|Next|Overdue): /);
   const nowName = ((await now.getAttribute('aria-label')) || '').replace(/^\w+: /, '');
   await now.getByRole('button', { name: `Complete now: ${nowName}` }).click();
-  await expect(m.getByRole('img', { name: /^6 of 9 blocks done, \d of \d stars lit in / })).toBeVisible();
+  await expect(m.getByRole('button', { name: /^6\/9 blocks done/ })).toBeVisible();
   await noDialog(page);
   await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
-  await expect(m.getByRole('img', { name: /^5 of 9 blocks done/ })).toBeVisible();
+  await expect(m.getByRole('button', { name: /^5\/9 blocks done/ })).toBeVisible();
   // Running late: a quarter of an hour later with one tap, and back with Undo.
   await now.getByRole('button', { name: `+15m: start 15 minutes later, ${nowName}` }).click();
   await expect(now).toContainText('15:15');
@@ -62,10 +74,20 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await m.getByRole('status').filter({ hasText: 'Focus ·' }).getByRole('button', { name: 'Show' }).click();
   await ecl.getByRole('button', { name: 'End focus' }).click();
   await expect(ecl).toHaveCount(0);
-  await expect(m.getByRole('img', { name: /^5 of 9 blocks done/ })).toBeVisible();
-  // A small surprise: seven taps on the moon.
-  for (let i = 0; i < 7; i++) await m.getByRole('button', { name: /^Moon: / }).click();
-  await expect(m.locator('.led')).toHaveText('HELLO');
+  await expect(m.getByRole('button', { name: /^5\/9 blocks done/ })).toBeVisible();
+  // A small surprise: seven taps on the date open the night sky, and seven on its moon say hello.
+  const sky = await openSky(page);
+  await expect(sky.getByRole('img', { name: /^5 of 9 blocks done, \d of \d stars lit in / })).toBeVisible();
+  await expect(sky).toContainText(/Sunset 17:5\d/);
+  const moon = sky.getByRole('button', { name: /^Moon: waxing, \d+ percent lit$/ });
+  await settle(page, 1600);
+  await shot(page, '19-night-sky');
+  for (let i = 0; i < 7; i++) await moon.click();
+  await expect(sky.locator('.led')).toHaveText('HELLO');
+  await page.keyboard.press('Tab');
+  await expect(sky.getByRole('button', { name: 'Close the night sky' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await noDialog(page);
 
   // To-dos: one tap as well.
   const todos = m.getByRole('region', { name: 'To-dos' });
@@ -146,7 +168,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
 
   // Hour view: every block has its own check there too.
   await m.evaluate((el) => el.scrollTo({ top: 0 }));
-  await m.getByRole('button', { name: /blocks done\. Opens/ }).click();
+  await m.getByRole('button', { name: /blocks done\. .*Opens/ }).click();
   await expect(page.getByRole('heading', { name: 'Hour view' })).toBeVisible();
   await settle(page);
   await shot(page, '05-hour-view');
@@ -373,20 +395,19 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/rm/);
   await set.getByRole('button', { name: 'Full', exact: true }).click();
   await expect(page.locator('html')).not.toHaveClass(/rm/);
-  // New in 2.2: the sky can be swapped for the plain ring, calories are off, focus length and place can be set.
+  // New in 2.2: calories are off, focus length and place can be set. The switch for the sky is gone since 2.5.
   await expect(set.getByRole('switch', { name: 'Show calories' })).not.toBeChecked();
-  await set.getByRole('switch', { name: 'Night sky on Today' }).uncheck();
-  await expect(m.locator('.sky')).toHaveCount(0);
-  await expect(m.locator('.ring-wrap')).toHaveCount(1);
-  await set.getByRole('switch', { name: 'Night sky on Today' }).check();
-  await expect(m.locator('.sky')).toHaveCount(1);
+  await expect(set).not.toContainText(/night sky/i);
   await set.getByRole('button', { name: '45', exact: true }).click();
   await expect(set.getByRole('button', { name: '45', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await set.getByRole('button', { name: 'Manual' }).click();
   await set.getByLabel('Latitude').fill('52.52'); await set.getByLabel('Longitude').fill('13.4');
-  await expect(m.locator('.sky')).toContainText(/Sunset 20:[34]\d/); // Berlin in November (16:15 there), shown in the device's time zone
+  await page.keyboard.press('Escape'); await noDialog(page);
+  await expect(await openSky(page)).toContainText(/Sunset 20:[34]\d/); // Berlin in November (16:15 there), shown in the device's time zone
+  await page.keyboard.press('Escape'); await noDialog(page);
+  await m.getByRole('button', { name: 'Settings' }).click();
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.4.1');
+  await expect(set).toContainText('Log/Plan 2.5.0');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);
@@ -395,12 +416,21 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape');
   await noDialog(page);
 
-  // A perfect day: finishing every block lights the whole constellation.
+  // A perfect day: every segment is filled, and a star on the card opens the sky with the whole constellation lit.
   for (let i = 0; i < 9 && !(await m.locator('.now.perfect').count()); i++) { await m.getByRole('button', { name: /^Complete now: / }).click(); await page.waitForTimeout(350); }
-  await expect(m.getByRole('region', { name: 'Perfect day' })).toContainText('Constellation complete');
-  await expect(m.getByRole('img', { name: /^9 of 9 blocks done, (\d) of \1 stars lit in / })).toBeVisible();
+  await expect(m.getByRole('region', { name: 'Perfect day' })).toContainText('All blocks done');
+  await expect(m.getByRole('button', { name: /^9\/9 blocks done\. All done/ })).toBeVisible();
+  await expect(m.locator('.segs i.done')).toHaveCount(9);
   await settle(page, 2600);
   await shot(page, '16-perfect-day');
+  await m.getByRole('button', { name: 'Look up' }).click();
+  const full = page.getByRole('dialog', { name: 'Night sky' });
+  await expect(full.getByRole('img', { name: /^9 of 9 blocks done, (\d) of \1 stars lit in / })).toBeVisible();
+  await settle(page, 2000);
+  await shot(page, '19b-night-sky-full');
+  await full.getByRole('button', { name: 'Close the night sky' }).click();
+  await noDialog(page);
+  await expect(m.getByRole('button', { name: 'Look up' })).toBeFocused();
 
   // Removed screens are gone; their tabs are not offered.
   const nav = page.getByRole('navigation', { name: 'Sections' });
@@ -442,7 +472,7 @@ test('an empty day starts from the day before, Today always means today, and the
   await page.clock.setFixedTime(new Date('2026-11-15T07:30:00+05:30'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning');
-  await expect(m).toContainText('SUN 15 NOV');
+  await expect(m).toContainText('Sun 15 Nov');
   await expect(m.getByRole('button', { name: 'Back to today' })).toHaveCount(0);
   // Evening: what is left moves to tomorrow together.
   await page.clock.setFixedTime(new Date('2026-11-15T21:30:00+05:30'));
@@ -462,13 +492,13 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   expect(await drawn()).toBe('Journal Blocks To-dos Sleep');
   await m.getByRole('textbox', { name: 'Journal' }).fill('Stays with its card');
   await open();
-  expect(await listed()).toEqual(['Night sky', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
-  await expect(sheet.getByRole('button', { name: 'Move Night sky up' })).toBeDisabled();
+  expect(await listed()).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  await expect(sheet.getByRole('button', { name: 'Move Day strip up' })).toBeDisabled();
   // With the arrows, and the focus follows the section that moved.
   await sheet.getByRole('button', { name: 'Move Journal down' }).click();
   await expect(sheet.getByRole('button', { name: 'Move Journal down' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect.poll(listed).toEqual(['Night sky', 'Now and next', 'Blocks', 'To-dos', 'Journal', 'Sleep']);
+  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Blocks', 'To-dos', 'Journal', 'Sleep']);
   await settle(page);
   await shot(page, '18-arrange');
   await shut();
@@ -487,10 +517,10 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   // Back to how it was, in one tap.
   await open();
   await sheet.getByRole('button', { name: 'Back to the usual order' }).click();
-  await expect.poll(listed).toEqual(['Night sky', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
   // Dragging the handle: Sleep goes to the top, with reduced motion too.
   await settle(page);
-  const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=sky]').boundingBox())!;
+  const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=strip]').boundingBox())!;
   await page.mouse.move(from.x + 24, from.y + 24); await page.mouse.down();
   for (let i = 1; i <= 20; i++) { await page.mouse.move(from.x + 24, from.y + 24 + ((to.y - 12 - from.y) * i) / 20); await page.waitForTimeout(20); }
   await expect.poll(async () => (await listed())[0]).toBe('Sleep');
@@ -502,5 +532,29 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   await page.reload();
   await expect(m.getByRole('region', { name: 'Journal' })).toBeVisible();
   await expect.poll(() => drawn()).toBe('Sleep Journal Blocks To-dos');
+  expect(errors).toEqual([]);
+});
+
+test('the block that is on now is marked, on the strip, the card, the list and the hours', async ({ page }) => {
+  const errors = await start(page);
+  const m = main(page);
+  await expect(m.locator('.live')).toHaveCount(0);
+  await page.clock.setFixedTime(new Date('2026-11-14T15:10:00+05:30'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(m.locator('.now')).toHaveAccessibleName(/^Now: /);
+  await expect(m.locator('.now.live')).toHaveCount(1);
+  await expect(m.locator('.segs i.live')).toHaveCount(1);
+  await expect(m.locator('.tag.live')).toHaveText('Now');
+  await expect(m.locator('.strip')).toHaveAccessibleName(/^5\/9 blocks done\. Now, until \d\d:\d\d\. /);
+  await settle(page);
+  await shot(page, '20-now');
+  // Two fonts: nothing asks for a third one, and no text is set in capitals.
+  const type = await page.evaluate(() => { const fonts = new Set<string>(), caps: string[] = []; for (const el of document.querySelectorAll('#main *')) { const c = getComputedStyle(el); fonts.add(c.fontFamily.split(',')[0].replace(/"/g, '')); if (c.textTransform === 'uppercase') caps.push(el.className.toString()); } return { fonts: [...fonts].sort(), caps }; });
+  expect(type).toEqual({ fonts: ['Inter', 'Space Grotesk'], caps: [] });
+  // Finishing it hands the mark on; the lights over the row and the strip take no taps and leave nothing behind.
+  await m.getByRole('button', { name: /^Complete now: / }).click();
+  await expect(m.locator('.segs i.done')).toHaveCount(6);
+  await expect(m.locator('.segs i.live')).toHaveCount(0);
+  await expect(m.locator('.sweep, .runner')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

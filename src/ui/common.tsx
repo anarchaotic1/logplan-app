@@ -22,6 +22,7 @@ const P: Record<string, ReactNode> = {
   cloud: <path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9.5a4.2 4.2 0 01-.5 8.5H7z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   up: <path d="M6 15l6-6 6 6" />, down: <path d="M6 9l6 6 6-6" />,
+  star: <path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2-2.2 7.3-2.2-7.3L2.5 12l7.3-2.2z" fill="currentColor" stroke="none" />,
   grip: <path d="M5 9h14M5 15h14" />,
   arrange: <path d="M8 20V5M4.5 8.5L8 5l3.5 3.5M16 4v15M12.5 15.5L16 19l3.5-3.5" />,
   camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4V8z" /><circle cx="12" cy="13" r="3.5" /></>,

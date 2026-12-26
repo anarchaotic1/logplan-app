@@ -1,4 +1,4 @@
-# Log/Plan v2.4
+# Log/Plan v2.5
 
 A local-first app for daily planning and tracking. One codebase builds the Android app
 (`com.hari.logplan`) and the laptop version (an installable web app). Data lives on the device in
@@ -13,7 +13,7 @@ Four tabs and a quick-capture button. Settings opens from the gear in the Today 
 
 | Tab | What it does |
 | --- | --- |
-| **Today** | Tonight's constellation, whose stars light up as blocks get done, with the moon at its phase and the sunset time. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
+| **Today** | The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
 | **Calendar** | A month grid with a completion ring per day and marks for meals, sleep and countdowns. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. One search box finds blocks, to-dos, meals and journal lines on any day. **Setup** (countdowns, day templates, repeating blocks and to-dos, day-start hour, categories) is the second segment at the top. |
 | **Meals** | A header card that flips between macro rings and the day drawn as the sun's path with a dot per meal. Meals sit on a time line; each shows its photo with four small satellites for what was on the plate (protein, veg, carbs, fruit or dairy). Tap a meal to open it full screen: plate groups, optional macros, photos from the camera or gallery. No calorie counting unless you turn it on. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
@@ -24,6 +24,21 @@ completion and every delete can be undone from the notice that appears.
 
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.5 (from v2.4.2)
+
+- **Your order for the day.** Every section of Today can move up or down (**Arrange sections**, at the bottom of Today and in Settings), by dragging or with arrows. The order is a setting of the device, and every day uses it. Sleep stays where you put it; it no longer jumps to the top until it is logged.
+- **A day strip instead of the night sky**, about a quarter of its height, so the list starts higher. The 24-hour ring and the "Night sky on Today" switch are gone. The sky itself is still in the app, for whoever finds it.
+- **Amber means now**, and nothing else: the Now card, its ring, the tag in the list, the strip and the line in the hour view. Finished things stay cyan.
+- **Every category has its own colour**, beside its name, in the block list and in the hour view. The built-in ones are fixed; your own take the next free colours.
+- **Two fonts instead of three.** The small typewriter capitals are plain text now; figures keep equal widths, so times still line up.
+- **Four new movements:** a light over the finished row and along the strip to the next block, a wave when the day is done, days that slide in layers, and a section that lifts while you move it. None of them delays a tap, and reduced motion turns them off.
+- The Habits, Meals and Calendar tabs work as before.
+
+### Changed in v2.4.2 (from v2.4.1)
+
+- **The circle around the pointer cannot jump on a click any more.** The circle no longer changes size with a transform when you press; it gets a halo instead, so the only thing that moves it is the pointer.
+- **The website moves to a new version by itself.** Until now a new version waited until every tab of the site was closed, so a normal reload brought the old one back, and only a hard reload showed the new one for a moment. Now it takes over at once. The site also looks for a new version when its window comes back into view and every 15 minutes on screen, then reloads by itself, never while you are typing or a sheet is open.
 
 ### Changed in v2.4.1 (from v2.4)
 
@@ -36,8 +51,6 @@ Google Drive sync, made ready for daily use between the phone and the website.
 - **The website asks for a tap** on Today when Google wants one (about once an hour) instead of opening a window that browsers block.
 - Changes go out after 5 seconds and when you leave the app; changes from the other device arrive within three minutes while the app is on screen. Reminders follow changes that came from the website.
 - Settings shows which Google account sync uses.
-
-On the website, the circle around the pointer stays around it while the mouse button is down.
 
 ### Changed in v2.4 (from v2.3)
 
@@ -125,8 +138,8 @@ weekly reviews and study topics written in v2.0 stay in the database, in backups
 
 ### Look and motion
 
-Navy background `#040A18`, one accent, cyan `#5CE1E6`, and three supporting colours for the plate
-groups and macros. The accent is a single token: change `--accent` at the top of `src/styles.css` and
+Navy background `#040A18`, one accent, cyan `#5CE1E6`, amber `#FFC46B` for what is on now, and supporting colours for the plate
+groups, macros and categories. The accent is a single token: change `--accent` at the top of `src/styles.css` and
 every tint and glow follows. `docs/palette-options.png` shows three cyan candidates on the real Today
 screen (`npm run palette` redraws it).
 
@@ -143,11 +156,11 @@ kind of test machine, four runs of 2.3 (which moves like 2.2) against six of 2.4
 
 ### Accessibility
 
-- Settings has **Motion** (follow phone / reduced / full), **Haptics** and **Large text**. Reduced motion replaces movement with instant changes or short fades: the stars do not twinkle, the Meals header swaps faces without turning, the satellites sit still, and the eclipse changes once a minute. The sky can be switched off for the plain ring.
+- Settings has **Motion** (follow phone / reduced / full), **Haptics** and **Large text**. Reduced motion replaces movement with instant changes or short fades: the stars do not twinkle, the Meals header swaps faces without turning, the satellites sit still, and the eclipse changes once a minute. The lights and the wave of the day strip do not play.
 - Controls are at least 48 px, body text is 16 px, and nothing is smaller than 12 px. Layout is tested at 200% text and 400% zoom.
 - Every control has a name; sheets trap focus and give it back; Escape and the Android back button close them; completions, undo and saves are announced to screen readers.
 - Gestures always have a button: the check for swiping, Complete on the Now card, typed times for the sleep arc, a close button for the photo viewer.
-- Meaning never rests on colour alone: done is a filled circle with a tick, plate groups have their names on the chips and a count on each meal, and every picture has a text description.
+- Meaning never rests on colour alone: done is a filled circle with a tick, the strip says its count and what comes next in words, a category's colour stands beside its name, plate groups have their names on the chips and a count on each meal, and every picture has a text description.
 - `npm run e2e` runs axe on every screen, sheet and overlay at phone and laptop size and fails on serious or critical findings. `tests/contrast.test.ts` checks every text colour on every surface (body 7:1, muted 5:1, accent 4.5:1). All surfaces are opaque. The only things brighter than the background are the nine 2 px stars, which can pass behind text that sits directly on the background.
 - Two places where the approved mockup was changed for accessibility: the habit week cells are 48 px wide in their own row (the mockup had 30 px cells beside the name), and the habit orbs wrap onto more lines instead of scrolling sideways.
 - Not tested: TalkBack on a real phone.

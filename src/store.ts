@@ -11,7 +11,7 @@ export interface Settings {
   name: string; startHour: number; lock: boolean; remindLead: number; sleepTarget: number;
   /** 'system' follows the phone's "remove animations" setting; the other two override it. */
   motion: 'system' | 'reduce' | 'full'; haptics: boolean; largeText: boolean; cats: string[];
-  /** v2.2: the night sky on Today (off = the plain 24-hour ring), calories hidden unless asked for, daily macro targets in grams,
+  /** v2.2: `sky` chose between the night sky and a ring until 2.4; nothing reads it since 2.5, it is kept for older versions. Calories hidden unless asked for, daily macro targets in grams,
    *  focus length in minutes, and where the sky is computed for ('default' = Bengaluru; the position never leaves the device unless settings sync). */
   sky: boolean; showCalories: boolean; macroTargets: { protein: number; carbs: number; fat: number }; focusLen: number;
   place: { mode: 'default' | 'device' | 'manual'; lat: number; lon: number };
@@ -25,6 +25,8 @@ export interface Toast { id: number; text: string; action?: { label: string; run
 
 interface State {
   tab: Tab; date: ISODate; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; focusHidden: boolean; mealOpen: string | null;
+  /** The night sky: the day it belongs to, and the point on screen it opens from. */
+  skyOpen: { date: ISODate; x: number; y: number } | null;
   sheet: SheetState | null; toast: Toast | null; live: string; settings: Settings; ready: boolean;
   setTab(t: Tab): void; setDate(d: ISODate): void; setCalDay(d: ISODate | null): void; open(kind: string, props?: any): void; close(): void;
   say(text: string, action?: Toast['action']): void; announce(text: string): void;
@@ -50,7 +52,7 @@ const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useApp = create<State>((set, get) => ({
-  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null,
+  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null, skyOpen: null,
   sheet: null, toast: null, live: '', settings: DEFAULTS, ready: false,
   // Tabs swap at once and nothing is held back while a page settles, so quick taps always end on the last one.
   setTab: (tab) => { if (tab !== get().tab) set({ tab }); },

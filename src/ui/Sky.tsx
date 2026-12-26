@@ -1,14 +1,10 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { fmtMin, parseISO, type ISODate } from '../lib/dates';
 import { kvGet, kvSet } from '../lib/db';
 import { DEFAULT_PLACE, moon as moonAt, shower, starsLit, sunTimes, tonight, type Place } from '../lib/sky';
-import type { Block } from '../lib/model';
 import { haptic } from '../lib/native';
-import { justCompleted } from '../cache';
-import { useFirstVisit } from '../motion';
 import { useReduce } from '../hooks';
 import { useApp } from '../store';
-import { Roll } from './common';
 
 /** Where the sky is computed for: the chosen coordinates, or Bengaluru. */
 export function usePlace(): Place {
@@ -48,7 +44,7 @@ function Moon({ at, small }: { at: Date; small: boolean }) {
   useEffect(() => { if (!hello) return; const t = setTimeout(() => setHello(0), 4000); return () => clearTimeout(t); }, [hello]);
   const label = `Moon: ${m.name.toLowerCase()}, ${Math.round(m.lit * 100)} percent lit`;
   return <span className="moon-wrap">
-    <span className="moon-label mono" aria-hidden="true">{m.name} · {Math.round(m.lit * 100)}%</span>
+    <span className="moon-label" aria-hidden="true">{m.name} · {Math.round(m.lit * 100)}%</span>
     <button type="button" className={`moon${small ? ' yawn' : ''}`} aria-label={label} onClick={tap}>
       <svg viewBox="-24 -24 48 48" width="48" height="48" aria-hidden="true">
         <circle r={r} fill="var(--surface-2)" stroke="var(--line-2)" />
@@ -61,10 +57,8 @@ function Moon({ at, small }: { at: Date; small: boolean }) {
 
 const W = 342, H = 200, BOX = { x: 76, y: 30, w: 190, h: 164 };
 /** Tonight's constellation. `done` of `n` blocks light its stars in order: star k is lit when done/n >= k/S.
- *  It draws itself once per app start; after that it is simply there. */
-export const Sky = memo(function Sky({ date, blocks, fresh, now, onOpen }: { date: ISODate; blocks: Block[]; fresh: boolean; now: number | null; onOpen: (el: Element) => void }) {
-  const n = blocks.length, done = blocks.filter((b) => b.done).length;
-  const first = useFirstVisit('sky', true, 1600);
+ *  It draws itself each time the sky is opened. */
+export const Sky = memo(function Sky({ date, n, done, now }: { date: ISODate; n: number; done: number; now: number | null }) {
   const reduce = useReduce();
   const place = usePlace();
   const day = useMemo(() => noonOf(date), [date]);
@@ -72,18 +66,6 @@ export const Sky = memo(function Sky({ date, blocks, fresh, now, onOpen }: { dat
   const sun = useMemo(() => sunTimes(day, place), [day, place]);
   const S = t.c.stars.length, lit = starsLit(done, n, S);
   const pts = t.c.stars.map(([name, x, y]) => ({ name, x: BOX.x + x * BOX.w, y: BOX.y + y * BOX.h }));
-  // Stars flare, and the wash plays with the last one, only when an open block was completed while this day was on screen.
-  // Reading the day, changing it, adding, importing or deleting blocks can light stars too, and stays quiet.
-  const prev = useRef<{ blocks: Block[]; lit: number } | null>(null);
-  const [flare, setFlare] = useState<{ from: number; to: number; k: number; wash: boolean } | null>(null);
-  useEffect(() => {
-    if (!fresh) return;
-    const p = prev.current; prev.current = { blocks, lit };
-    if (!p || lit <= p.lit || !justCompleted(p.blocks, blocks)) return;
-    const all = lit === S && n > 0 && done >= n;
-    setFlare((f) => ({ from: p.lit, to: lit, k: (f?.k ?? 0) + 1, wash: all }));
-    if (all) haptic('medium');
-  }, [fresh, blocks, lit, S, n, done]);
   const complete = n > 0 && done >= n;
   // Captions: the constellation, or a small surprise.
   const hour = now != null ? Math.floor(now / 60) : 12;
@@ -97,7 +79,7 @@ export const Sky = memo(function Sky({ date, blocks, fresh, now, onOpen }: { dat
   const caption = pale ? "That's here. That's home." : wish ? '11:11 · make a wish' : now != null && hour < 4 ? `${t.c.name} · go to sleep` : t.caption;
   const text = n ? `${done} of ${n} blocks done, ${lit} of ${S} stars lit in ${t.c.name}` : `No blocks planned. ${t.c.name} is tonight's constellation`;
   return (
-    <div className={`sky${complete ? ' complete' : ''}${first ? ' first' : ''}`}>
+    <div className={`sky first${complete ? ' complete' : ''}`}>
       <div className="sky-row"><span className="label">{sun ? `Sunset ${hm(sun.set)}` : 'No sunset today'}</span><Moon at={now != null ? new Date() : day} small={now != null && hour < 4} /></div>
       <svg viewBox={`0 14 ${W} ${H}`} role="img" aria-label={text}>
         {!reduce && now != null && (meteors || stray) && <line className={`meteor${meteors ? ' loop' : ''}`} x1="300" y1="44" x2="326" y2="30" stroke="var(--text)" strokeWidth="1.5" strokeLinecap="round" />}
@@ -109,17 +91,15 @@ export const Sky = memo(function Sky({ date, blocks, fresh, now, onOpen }: { dat
           </g>); })}
         {pts.map((p, i) => { const on = i < lit, left = p.x < W / 2 - 20, mid = !left && p.x <= W / 2 + 20; return (
           <g key={`${t.c.id}${i}`}>
-            {flare && i >= flare.from && i < flare.to && <circle key={flare.k} className="sky-flare" cx={p.x} cy={p.y} r="6" fill="none" stroke="var(--accent)" strokeWidth="1.5" />}
             <circle cx={p.x} cy={p.y} r="12" fill="var(--accent)" style={{ opacity: on ? 0.18 : 0, transition: 'opacity var(--fade)' }} />
             <circle className={`sky-star${wish && i === 0 ? ' wish' : ''}`} cx={p.x} cy={p.y} r={on ? 5 : 3.5} fill={on ? 'var(--accent)' : 'var(--bg)'} stroke={on ? 'var(--accent)' : 'var(--muted)'} strokeWidth="1.5" style={{ ['--i' as string]: i }} />
             {on && <path d={`M${p.x - 2.2} ${p.y + 0.2}l1.6 1.6 2.8-3.4`} fill="none" stroke="var(--ink)" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />}
-            <text x={mid ? p.x + 10 : left ? p.x - 10 : p.x + 10} y={p.y + (mid ? 16 : 4)} textAnchor={left ? 'end' : 'start'} fontFamily="Space Mono, monospace" fontSize="11" fill="var(--muted)" aria-hidden="true">{p.name}</text>
+            <text x={mid ? p.x + 10 : left ? p.x - 10 : p.x + 10} y={p.y + (mid ? 16 : 4)} textAnchor={left ? 'end' : 'start'} fontFamily="Inter, sans-serif" fontSize="11" fill="var(--muted)" aria-hidden="true">{p.name}</text>
           </g>); })}
       </svg>
-      {flare?.wash && !reduce && <span key={flare.k} className="sky-wash" aria-hidden="true" />}
+      {complete && !reduce && <span className="sky-wash" aria-hidden="true" />}
       <div className="sky-row"><span className="label">{caption}</span>
-        <span className="sky-count" aria-hidden="true">{n ? <><span className="big-num" style={{ fontSize: '1.75rem' }}><Roll value={done} /><span className="muted" style={{ fontWeight: 400 }}>/{n}</span></span><span className="label" style={{ letterSpacing: '.06em' }}>blocks</span></> : <span className="label">tap to plan</span>}</span></div>
-      <button type="button" className="sky-open" onClick={(e) => onOpen(e.currentTarget)}><span className="sr">{`${n ? `${done}/${n} blocks done` : '0 tap to plan the day'}. Opens the hour-by-hour timeline.`}</span></button>
+        {n > 0 && <span className="sky-count" aria-hidden="true"><span className="big-num" style={{ fontSize: '1.75rem' }}>{lit}<span className="muted" style={{ fontWeight: 400 }}>/{S}</span></span><span className="label">stars</span></span>}</div>
     </div>
   );
 });

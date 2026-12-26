@@ -21,18 +21,20 @@ import { Habits } from './ui/Habits';
 import { Sheets } from './ui/Sheets';
 import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
+import { SkyView } from './ui/SkyView';
 import { FocusOverlay } from './ui/Focus';
 import { openFromNotification, toggleBlock, toggleTodo } from './ui/act';
 
 const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
 
 function Cursor() {
-  // Placed with `translate`, not `transform`: the pressed ring grows with `scale`, which would multiply a transform's distance too and throw the ring aside.
+  // Both are moved by `transform` and nothing else. A press only changes how the ring is painted (a halo): it used to grow with `scale`,
+  // and a second movement on the moving element threw it toward the bottom right.
   const dot = useRef<HTMLDivElement>(null), ring = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let x = -100, y = -100, rx = x, ry = y, raf = 0, moving = false;
-    const loop = () => { rx += (x - rx) * 0.18; ry += (y - ry) * 0.18; if (ring.current) ring.current.style.translate = `${rx}px ${ry}px`; if (Math.abs(x - rx) + Math.abs(y - ry) > 0.3) raf = requestAnimationFrame(loop); else moving = false; };
-    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (dot.current) dot.current.style.translate = `${x}px ${y}px`; if (!moving) { moving = true; raf = requestAnimationFrame(loop); } };
+    const loop = () => { rx += (x - rx) * 0.18; ry += (y - ry) * 0.18; if (ring.current) ring.current.style.transform = `translate(${rx}px,${ry}px)`; if (Math.abs(x - rx) + Math.abs(y - ry) > 0.3) raf = requestAnimationFrame(loop); else moving = false; };
+    const move = (e: PointerEvent) => { x = e.clientX; y = e.clientY; if (dot.current) dot.current.style.transform = `translate(${x}px,${y}px)`; if (!moving) { moving = true; raf = requestAnimationFrame(loop); } };
     const down = () => ring.current?.classList.add('down'), up = () => ring.current?.classList.remove('down');
     window.addEventListener('pointermove', move, { passive: true }); window.addEventListener('pointerdown', down); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
@@ -55,9 +57,9 @@ function Glance() {
         <MiniRing value={adh?.value ?? 0} size={44} />
         <span className="col" style={{ gap: 0 }}><span className="big-num" style={{ fontSize: '1.625rem' }}>{adh ? `${adh.done}/${adh.n}` : '0'}</span><span className="label">blocks done · {fmtMin(min)}</span></span>
       </button>
-      <h2 className="label" style={{ fontWeight: 400 }}>Up next</h2>
+      <h2 className="label">Up next</h2>
       <div className="card tight sep">{next.length ? next.map((b) => <div key={b.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={b.done} label={`Complete: ${b.title}`} onToggle={(el) => toggleBlock(b, el)} /><span className="do-time">{fmtMin(b.start)}</span><span className="grow small" style={{ overflowWrap: 'anywhere' }}>{b.title}</span></div>) : <p className="empty">Nothing planned next.</p>}</div>
-      <h2 className="label" style={{ fontWeight: 400 }}>To-dos · {todos.filter((t) => t.done).length}/{todos.length}</h2>
+      <h2 className="label">To-dos · {todos.filter((t) => t.done).length}/{todos.length}</h2>
       <div className="card tight sep">{open.map((t) => <div key={t.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={t.done} label={`Complete: ${t.text}`} onToggle={(el) => toggleTodo(t, el)} /><span className="grow small">{t.text}</span></div>)}{open.length === 0 && <p className="empty">All clear.</p>}</div>
       <p className="small muted" style={{ marginTop: 'auto', lineHeight: 2 }}><kbd>N</kbd> capture · <kbd>1</kbd>–<kbd>4</kbd> sections · <kbd>T</kbd> today · <kbd>←</kbd><kbd>→</kbd> day · <kbd>/</kbd> search · <kbd>X</kbd> complete the focused row</p>
     </aside>
@@ -119,10 +121,10 @@ const Page = memo(function Page() {
   useLayoutEffect(() => { ref.current!.scrollTop = 0; }, [tab]);
   return <main className="main" ref={ref} id="main"><div key={tab} className="in-tab"><P /></div></main>;
 });
-/** Whether something covers the whole page (a focus session, a meal, a photo). A sheet only pauses what loops. */
+/** Whether something covers the whole page (a focus session, a meal, a photo, the night sky). A sheet only pauses what loops. */
 function useCovered() {
   const focus = useLive(getFocus, [], null, 'focus');
-  const over = useApp((s) => !!s.viewer || !!s.mealOpen), focusHidden = useApp((s) => s.focusHidden);
+  const over = useApp((s) => !!s.viewer || !!s.mealOpen || !!s.skyOpen), focusHidden = useApp((s) => s.focusHidden);
   return over || (!!focus && !focusHidden);
 }
 /** Endless movements stand still under anything that covers them and while the app is in the background. */
@@ -218,6 +220,7 @@ export function App() {
     const s = useApp.getState();
     if (s.viewer) { useApp.setState({ viewer: null }); return true; }
     if (eclipseUp()) { useApp.setState({ focusHidden: true }); return true; }
+    if (s.skyOpen) { useApp.setState({ skyOpen: null }); return true; }
     if (s.mealOpen) { useApp.setState({ mealOpen: null }); return true; }
     if (s.sheet) { s.close(); return true; }
     if (innerBack()) return true;
@@ -239,7 +242,7 @@ export function App() {
       const el = e.target as HTMLElement;
       if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input,textarea,select,[contenteditable],[role=slider]')) return;
       const s = useApp.getState();
-      if (s.sheet || s.viewer || s.mealOpen || eclipseUp()) return;
+      if (s.sheet || s.viewer || s.mealOpen || s.skyOpen || eclipseUp()) return;
       const k = e.key.toLowerCase();
       const stepDay = (n: number) => { if (s.tab === 'calendar' && s.calDay) s.setCalDay(addDays(s.calDay, n)); else if (s.tab !== 'calendar') s.setDate(addDays(s.date, n)); };
       if (k === 'n') { e.preventDefault(); s.open('capture'); }
@@ -260,6 +263,7 @@ export function App() {
       <div style={{ display: 'contents' }} inert={locked || undefined}>
         <Sheets />
         <MealView />
+        <SkyView />
         <FocusOverlay />
         <PhotoViewer />
         <ToastZone />

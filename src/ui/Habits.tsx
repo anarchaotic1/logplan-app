@@ -48,7 +48,7 @@ export function Habits() {
       {habits.length > 0 && <div className={`orbs${first ? ' first' : ''}`} role="group" aria-label="Habits today">
         {habits.map((h, i) => <Orb key={h.id} h={h} i={i} L={data!.logs[h.id] ?? NONE} today={today} pulse={pulse[h.id] ?? 0} onTick={tick} />)}
       </div>}
-      {habits.length > 0 && <h2 className="label" style={{ fontWeight: 400 }}>This week</h2>}
+      {habits.length > 0 && <h2 className="label">This week</h2>}
       {habits.map((h) => <WeekCard key={h.id} h={h} L={data!.logs[h.id] ?? NONE} today={today} onTick={tick} />)}
       {habits.length > 0 && <p className="small muted" style={{ textAlign: 'center' }}>Missed a day? It happens. One miss does not end a streak.</p>}
     </div>
