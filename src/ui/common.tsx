@@ -56,7 +56,7 @@ export function Screen({ how, origin, top, children }: { how: How; origin?: Orig
   }, []);
   return <div ref={ref} className={how ? `in-${how}` : undefined}>{children}</div>;
 }
-/** Rows glide to their new places when the order changes or one is added (children need a `data-k`). */
+/** Rows glide to their new places when the order changes or one is added (children need a `data-k`; one with `data-held` is left alone). */
 export function useGlide(order: string, scope: string) {
   const ref = useRef<HTMLDivElement>(null), was = useRef<{ scope: string; at: Map<string, number> } | null>(null);
   const reduce = useReduce();
@@ -67,7 +67,7 @@ export function useGlide(order: string, scope: string) {
     if (!p || p.scope !== scope || reduce) return;
     for (const el of rows) {
       const from = p.at.get(el.dataset.k!), d = from === undefined ? 0 : from - at.get(el.dataset.k!)!;
-      if (!d) continue;
+      if (!d || el.dataset.held !== undefined) continue; // a row under the finger follows the finger
       const now = el.getAnimations().length ? new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 : 0; // still gliding: go on from there
       el.animate([{ transform: `translateY(${d + now}px)` }, { transform: 'none' }], waapi('screen'));
     }
