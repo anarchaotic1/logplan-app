@@ -25,6 +25,10 @@ completion and every delete can be undone from the notice that appears.
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
 
+### Changed in v2.5.2 (from v2.5.1)
+
+- **Google Drive sync can be turned on**, in Settings, on the phone and on the website. The client ID of the Google project is now part of the code (`src/syncctl.ts`), so no build depends on a GitHub setting any more.
+
 ### Changed in v2.5.1 (from v2.5)
 
 - **A privacy policy and terms of use**, each a page of its own on the website: [privacy.html](https://anarchaotic1.github.io/logplan-app/privacy.html) and [terms.html](https://anarchaotic1.github.io/logplan-app/terms.html) (`public/`). Settings → Privacy links both, and so does the bottom of Today on the website. Google asks for them before sync can stay connected for more than 7 days.
@@ -244,8 +248,8 @@ Secrets:
 | `LP_KEY_ALIAS` | `logplan` |
 | `LP_KEY_PASSWORD` | the same password |
 
-Variable (Variables tab): `GOOGLE_WEB_CLIENT_ID` = the Web client ID from step 3. Client IDs are
-public values, so a variable is fine.
+Optional variable (Variables tab): `GOOGLE_WEB_CLIENT_ID` = a web client ID to use in place of the one in
+`src/syncctl.ts`, for a copy of the app with its own Google project. Client IDs are public values.
 
 ### 3. Google Drive sync (optional; the app works fully without it)
 
@@ -256,7 +260,7 @@ In [Google Cloud Console](https://console.cloud.google.com/):
 3. **Data Access → Add or remove scopes**: `https://www.googleapis.com/auth/drive.appdata` (Google lists it as non-sensitive).
 4. **Branding**: home page `https://anarchaotic1.github.io/logplan-app/`, privacy policy `https://anarchaotic1.github.io/logplan-app/privacy.html`, terms `https://anarchaotic1.github.io/logplan-app/terms.html`, authorized domain `anarchaotic1.github.io`. Leave the logo empty: a logo needs a review by Google.
 5. **Audience → Publish app**. While the app is in "Testing", Google ends every permission after 7 days.
-6. **Clients → Create client → Web application**. Under *Authorized JavaScript origins* add the origin of the Pages address (`https://anarchaotic1.github.io`) and `http://localhost:5173` for development. Its client ID goes into the repository variable `GOOGLE_WEB_CLIENT_ID` (Settings → Secrets and variables → Actions → Variables); the next build has sync on. Without it sync is off. It is public; the client secret is not used anywhere.
+6. **Clients → Create client → Web application**. Under *Authorized JavaScript origins* add the origin of the Pages address (`https://anarchaotic1.github.io`) and `http://localhost:5173` for development. Its client ID goes into `src/syncctl.ts`, or into the repository variable `GOOGLE_WEB_CLIENT_ID`, which wins. It is public; the client secret is not used anywhere.
 7. **Create client → Android**. Package name `com.hari.logplan`, SHA-1 of the signing certificate (printed by the release build, step "The APK carries the fixed key"). Nothing to copy; it only has to exist in the same project.
 
 How sync works: data goes to Drive's hidden *appDataFolder* (scope `drive.appdata`, the narrowest
