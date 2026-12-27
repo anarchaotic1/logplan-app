@@ -1,18 +1,16 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { daysBetween, DOW, fmtMin, parseISO, type ISODate } from '../lib/dates';
+import { DOW, fmtMin, parseISO, type ISODate } from '../lib/dates';
 import { db } from '../lib/db';
 import type { Rec } from '../lib/model';
 import { adherenceByDay } from '../lib/day';
 import { searchRecs, type Hit } from '../lib/search';
 import { useDirection, useEvent, useLiveAt, useNow, useReduce } from '../hooks';
-import { useApp } from '../store';
-import { loadMonth, loadSetup } from '../queries';
+import { setInnerBack, useApp } from '../store';
+import { loadMonth } from '../queries';
 import { DRAG_BACK, nth, originOf, useFirstVisit, type Origin } from '../motion';
-import { saveDayAsTemplate } from '../data';
 import { haptic } from '../lib/native';
-import { applyTemplateNow, removeWithUndo, sayUndo, stopRepeatingNow } from './act';
-import { Icon, Screen, Seg } from './common';
+import { Icon, Screen } from './common';
 import { DayView, longDate } from './Day';
 
 const RR = 16, RC = 2 * Math.PI * RR;
@@ -26,18 +24,13 @@ const openDay = (g: ISODate, el: Element | null) => { from.origin = originOf(el)
 
 export function Calendar() {
   const calDay = useApp((s) => s.calDay), setCalDay = useApp((s) => s.setCalDay);
-  const [view, setView] = useState<'month' | 'setup'>('month'), [chose, setChose] = useState(false);
   const was = useRef({ day: !!calDay, moved: false });
   if (was.current.day !== !!calDay) was.current = { day: !!calDay, moved: true };
   const { moved } = was.current;
   if (calDay) return <Screen key="day" how={moved ? 'grow' : ''} origin={from.origin} top={0}><DayView date={calDay} mode="calendar" onDate={setCalDay} onBack={() => setCalDay(null)} /></Screen>;
   return (
     <Screen key="month" how={moved ? 'back' : ''} origin={from.origin} top={from.top}>
-      <div className="page">
-        <header className="col" style={{ gap: 3 }}><span className="label">Any day, in full</span><h1>Calendar</h1></header>
-        <Seg label="Calendar view" value={view} onChange={(v) => { setChose(true); setView(v); }} options={[{ v: 'month', l: 'Month' }, { v: 'setup', l: 'Setup' }]} />
-        <div key={view} className={`col${chose ? ' in-fade' : ''}`} style={{ gap: 14 }}>{view === 'month' ? <Month /> : <Setup />}</div>
-      </div>
+      <div className="page"><Month /></div>
     </Screen>
   );
 }
@@ -68,6 +61,12 @@ function Month() {
   const target = useApp((s) => s.calMonth);
   const [q, setQState] = useState(lastQuery); // a search survives opening one of its results
   const setQ = (v: string) => { lastQuery = v; setQState(v); };
+  // The search box shows while it is in use. Its icon in the header opens it, and so does "/" on a laptop.
+  const find = useApp((s) => s.calFind), findRef = useRef<HTMLButtonElement>(null), searching = find || !!q;
+  const closeSearch = () => { setQ(''); useApp.setState({ calFind: false }); requestAnimationFrame(() => findRef.current?.focus({ preventScroll: true })); };
+  useEffect(() => () => { useApp.setState({ calFind: false }); }, []);
+  const onClose = useEvent(closeSearch);
+  useEffect(() => { if (!searching) return; setInnerBack(onClose); return () => setInnerBack(null); }, [searching, onClose]); // Android's Back closes the search first
   const [picked, setPickedState] = useState<ISODate | null>(lastPicked); // survives the round trip into a day
   const setPicked = (g: ISODate) => { lastPicked = g; setPickedState(g); };
   const gridRef = useRef<HTMLDivElement>(null);
@@ -97,7 +96,11 @@ function Month() {
   const selBlocks = sel ? blocks.filter((b) => b.date === sel && (b.title.trim() || b.log.trim())).sort((a, b) => a.start - b.start) : [];
   const selA = sel ? byDay.get(sel) : undefined;
   return <>
-    <Search q={q} setQ={setQ} />
+    <header className="row between">
+      <div className="col" style={{ gap: 3 }}><span className="label">Any day, in full</span><h1>Calendar</h1></div>
+      {!searching && <button ref={findRef} type="button" className="icon-btn" aria-label="Search all days" onClick={() => { haptic(); useApp.setState({ calFind: true }); }}><Icon name="search" /></button>}
+    </header>
+    {searching && <Search q={q} setQ={setQ} onClose={closeSearch} />}
     {!q.trim() && data && <>
       <div className="row between">
         <button type="button" className="icon-btn" aria-label="Previous month" onClick={() => shift(-1)}><Icon name="left" /></button>
@@ -140,7 +143,7 @@ function Month() {
 }
 
 /** One search box over everything logged by day: blocks, to-dos, meals and the journal line. */
-function Search({ q, setQ }: { q: string; setQ: (v: string) => void }) {
+function Search({ q, setQ, onClose }: { q: string; setQ: (v: string) => void; onClose: () => void }) {
   const [hits, setHits] = useState<Hit[] | null>(null);
   useEffect(() => {
     if (!q.trim()) { setHits(null); return; }
@@ -149,10 +152,10 @@ function Search({ q, setQ }: { q: string; setQ: (v: string) => void }) {
     return () => { off = true; clearTimeout(t); };
   }, [q]);
   return <>
-    <div role="search" style={{ position: 'relative' }}>
+    <div role="search" className="in-fade" style={{ position: 'relative' }}>
       <span className="muted" style={{ position: 'absolute', left: 14, top: 14, display: 'flex', pointerEvents: 'none' }}><Icon name="search" /></span>
-      <input className="input" type="search" enterKeyHint="search" aria-label="Search all days" placeholder="Search blocks, to-dos, meals, journal" value={q} onChange={(e) => setQ(e.target.value)} style={{ paddingLeft: 44, paddingRight: q ? 52 : 12, borderRadius: 24 }} />
-      {q && <button type="button" className="icon-btn bare" aria-label="Clear search" style={{ position: 'absolute', right: 0, top: 0 }} onClick={() => setQ('')}><Icon name="close" size={18} /></button>}
+      <input className="input" type="search" enterKeyHint="search" aria-label="Search all days" placeholder="Search blocks, to-dos, meals, journal" value={q} autoFocus={!q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }} style={{ paddingLeft: 44, paddingRight: 52, borderRadius: 24 }} />
+      <button type="button" className="icon-btn bare" aria-label="Close search" style={{ position: 'absolute', right: 0, top: 0 }} onClick={onClose}><Icon name="close" size={18} /></button>
     </div>
     {q.trim() && <section aria-label="Search results" className="col" style={{ gap: 8 }}>
       <p className="small muted" role="status">{hits == null ? 'Searching…' : hits.length ? `${hits.length}${hits.length === 60 ? '+' : ''} result${hits.length === 1 ? '' : 's'}, newest day first` : 'Nothing found.'}</p>
@@ -163,56 +166,5 @@ function Search({ q, setQ }: { q: string; setQ: (v: string) => void }) {
           <Icon name="right" size={18} />
         </button>))}</div>}
     </section>}
-  </>;
-}
-
-/** Things that shape future days: countdowns, day templates, repeating items, the day-start hour and categories. */
-function Setup() {
-  const { today } = useNow();
-  const open = useApp((s) => s.open), say = useApp((s) => s.say), date = useApp((s) => s.date);
-  const s = useApp((x) => x.settings), set = useApp((x) => x.setSetting);
-  const data = useLiveAt('setup', '', loadSetup).value;
-  const [tname, setTname] = useState(''), [cat, setCat] = useState('');
-  const label = date === today ? 'today' : longDate(date);
-  if (!data) return null;
-  const { templates, rules, countdowns } = data;
-  return <>
-    <section className="col" style={{ gap: 8 }} aria-label="Countdowns"><div className="head"><h2 className="label">Countdowns</h2><button type="button" className="chip plain" onClick={() => open('countdown')}><Icon name="plus" size={16} />Add</button></div>
-      {countdowns.length === 0 && <p className="empty">Exams, deadlines, trips. They show on the calendar and on the days before.</p>}
-      {countdowns.length > 0 && <div className="card tight sep" style={{ paddingLeft: 12 }}>{countdowns.map((c) => { const n = daysBetween(today, c.target); return (
-        <button type="button" key={c.id} className="row between" style={{ width: '100%', minHeight: 52 }} onClick={() => open('countdown', { id: c.id })}>
-          <span style={{ overflowWrap: 'anywhere' }}><span className="sr">Edit countdown </span>{c.label}</span><span className={`mono small ${n >= 0 && n <= 7 ? 'accent' : 'muted'}`} style={{ whiteSpace: 'nowrap' }}>{n > 0 ? `${n} days` : n === 0 ? 'today' : `${-n}d ago`}</span></button>); })}</div>}
-    </section>
-    <section className="col" style={{ gap: 8 }} aria-label="Day templates"><h2 className="label">Day templates</h2>
-      <form className="row" onSubmit={async (e) => { e.preventDefault(); const name = tname.trim(); if (!name) return; const n = await saveDayAsTemplate(name, date); if (n) { setTname(''); say(`Saved "${name}" with ${n} blocks.`); } else say(`${label === 'today' ? 'Today' : label} has no blocks to save.`); }}>
-        <input className="input grow" aria-label={`Name for a template made from the blocks of ${label}`} placeholder={`Save ${label} as…`} value={tname} onChange={(e) => setTname(e.target.value)} />
-        <button type="submit" className="btn" disabled={!tname.trim()}>Save</button>
-      </form>
-      {templates.length > 0 && <div className="card tight sep" style={{ paddingLeft: 12 }}>{templates.map((t) => (
-        <div key={t.id} className="row" style={{ minHeight: 56, gap: 6 }}>
-          <span className="col grow" style={{ gap: 0 }}><span>{t.name}</span><span className="small muted clip">{t.blocks.length} blocks · {t.blocks.slice(0, 3).map((b) => `${fmtMin(b.start)} ${b.title}`).join(', ')}</span></span>
-          <button type="button" className="chip plain" aria-label={`Apply template ${t.name} to ${label}`} onClick={() => void applyTemplateNow(t, date, label)}>Apply</button>
-          <button type="button" className="icon-btn bare" aria-label={`Delete template ${t.name}`} onClick={() => void removeWithUndo(t, 'Template')}><Icon name="trash" size={18} /></button>
-        </div>))}</div>}
-    </section>
-    <section className="col" style={{ gap: 8 }} aria-label="Repeating"><h2 className="label">Repeating blocks and to-dos</h2>
-      {rules.length === 0 && <p className="empty">Open a block or a to-do and choose "Repeat" to make it recur.</p>}
-      {rules.length > 0 && <div className="card tight sep" style={{ paddingLeft: 12 }}>{rules.map((r) => (
-        <div key={r.id} className="row" style={{ minHeight: 56 }}>
-          <span className="col grow" style={{ gap: 0 }}><span>{r.title || 'Untitled'}</span><span className="small muted">{r.kind === 'todo' ? 'To-do' : 'Block'} · {r.start != null ? `${fmtMin(r.start)} · ` : ''}{[...r.days].sort().map((d) => DOW[d]).join(' ')}</span></span>
-          <button type="button" className="icon-btn bare" aria-label={`Stop repeating ${r.title}`} onClick={() => void stopRepeatingNow(r, today)}><Icon name="trash" size={18} /></button>
-        </div>))}</div>}
-    </section>
-    <section className="col" style={{ gap: 8 }} aria-label="Day and categories"><h2 className="label">Day and categories</h2>
-      <label className="field"><span>Day starts at</span><select className="input" value={s.startHour} onChange={(e) => set('startHour', +e.target.value)}>{[0, 1, 2, 3, 4, 5, 6].map((h) => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}</select></label>
-      <p className="small muted">Before this hour, the app still treats the previous date as today. The timeline always shows 00 to 24.</p>
-      <ul className="chips" aria-label="Block categories" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{s.cats.map((c) => (
-        <li key={c}><button type="button" className="chip plain" aria-label={`Remove category ${c}`} onClick={() => { const all = s.cats; set('cats', all.filter((x) => x !== c)); sayUndo(`Category ${c} removed.`, async () => set('cats', all)); }}>{c}<Icon name="close" size={14} /></button></li>))}</ul>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); const c = cat.trim(); if (c && !s.cats.includes(c)) set('cats', [...s.cats, c]); setCat(''); }}>
-        <input className="input grow" aria-label="New category" placeholder="New category" value={cat} maxLength={20} onChange={(e) => setCat(e.target.value)} />
-        <button type="submit" className="btn" disabled={!cat.trim()}>Add</button>
-      </form>
-      <p className="small muted">Removing a category does not change blocks that already use it.</p>
-    </section>
   </>;
 }

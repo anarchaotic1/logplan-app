@@ -10,6 +10,7 @@ import { useLive } from '../hooks';
 import { useApp } from '../store';
 import { connectGoogle, disconnectSync, signInAndSync, syncConfigured, unlockSync, useSync } from '../syncctl';
 import { Confirm, Icon, PolicyLinks, Seg, Switch } from './common';
+import { PlanningList } from './Planning';
 import { fmtBytes, photoStats } from '../lib/photos';
 import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
 
@@ -168,6 +169,7 @@ export function SettingsSheet() {
     {pending && <Confirm text={pending.text} yes={pending.yes} onYes={() => { const p = pending; setPending(null); void p.run().catch((e) => say(e instanceof Error ? e.message : 'Import failed.')); }} onNo={() => setPending(null)} />}
   </>;
   return <>
+    <PlanningList />
     <section className="col" aria-label="Backup" style={{ gap: 10 }}><h3 className="label">Backup</h3><BackupSection picker={picker} /></section>
     <section className="col" aria-label="You"><h3 className="label">You</h3>
       <label className="field"><span>Name (for the greeting)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
@@ -177,7 +179,7 @@ export function SettingsSheet() {
       <p className="small muted">Reduced replaces movement with short fades and keeps the background still.</p>
       <Switch label="Haptics (vibration on taps)" checked={s.haptics} onChange={(v) => set('haptics', v)} />
       <Switch label="Large text" checked={s.largeText} onChange={(v) => set('largeText', v)} />
-      <button type="button" className="btn block" onClick={() => useApp.getState().open('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
+      <button type="button" className="btn block" onClick={() => useApp.getState().go('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
     </section>
     <section className="col" aria-label="Sunset and focus" style={{ gap: 8 }}><h3 className="label">Sunset and focus</h3>
       <div className="field"><span>Sunset is worked out for</span><Seg label="Place for the sunset" value={s.place.mode} onChange={(v) => {

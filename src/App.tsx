@@ -222,7 +222,7 @@ export function App() {
     if (eclipseUp()) { useApp.setState({ focusHidden: true }); return true; }
     if (s.skyOpen) { useApp.setState({ skyOpen: null }); return true; }
     if (s.mealOpen) { useApp.setState({ mealOpen: null }); return true; }
-    if (s.sheet) { s.close(); return true; }
+    if (s.sheet) { s.back(); return true; }
     if (innerBack()) return true;
     if (s.tab === 'calendar' && s.calDay) { s.setCalDay(null); return true; }
     if (s.tab !== 'today' || s.date !== today) { goToday(today); return true; }
@@ -248,7 +248,7 @@ export function App() {
       if (k === 'n') { e.preventDefault(); s.open('capture'); }
       else if (k === '1' || k === 't') goToday(today);
       else if (k >= '2' && k <= '4') s.setTab(TABS[+k - 1]);
-      else if (k === '/') { e.preventDefault(); s.setCalDay(null); s.setTab('calendar'); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus()); }
+      else if (k === '/') { e.preventDefault(); s.setCalDay(null); s.setTab('calendar'); useApp.setState({ calFind: true }); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus()); }
       else if (k === 'arrowleft') stepDay(-1);
       else if (k === 'arrowright') stepDay(1);
     };
