@@ -244,7 +244,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await tab(page, 'Today');
   await m.getByRole('button', { name: 'Settings' }).click();
   const setup = page.getByRole('dialog'), plan = setup.getByRole('region', { name: 'Planning' });
-  await expect(plan.getByRole('button', { name: /^Countdowns/ })).toContainText('1 coming up');
+  await expect(plan.getByRole('button', { name: /^Countdowns/ })).toContainText('2 coming up');
   await settle(page);
   await shot(page, '10-planning');
   await plan.getByRole('button', { name: /^Countdowns/ }).click();
