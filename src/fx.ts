@@ -125,6 +125,8 @@ export function finishCard(id: string, card: Element | null | undefined) {
 }
 export const dropCard = (id: string) => drop(`card:${id}`);
 
+/** Light is placed from the corner of its host, so the host has to be the box it is measured from. */
+const stand = (host: HTMLElement, b: Bag) => { if (getComputedStyle(host).position === 'static') { host.style.position = 'relative'; b.f(() => { host.style.position = ''; }); } return host; };
 /** A habit was ticked: the small circle of the day, and for today the large one, which fills, shows the tick and then its new count.
  *  `space` is on when the large one is a planet. */
 export function finishHabit(id: string, day: string, today: boolean, el: Element | null | undefined, space = false) {
@@ -135,13 +137,13 @@ export function finishHabit(id: string, day: string, today: boolean, el: Element
   beats(b, orb ? [[0, 'light'], [600, 'medium'], [1200, 'success']] : [[0, 'light'], [420, 'success']]);
   if (dot) {
     dot.dataset.hold = ''; b.f(() => { delete dot.dataset.hold; });
-    const l = pour(dot, 400, b), host = dot.closest('button')!;
+    const l = pour(dot, 400, b), host = stand(dot.closest('button')!, b);
     orbit(dot, 460, b); ink(dot.querySelector('.mk'), 220, 380, b);
     b.a(go(dot, [{ transform: 'none' }, { transform: 'scale(.86)', offset: 0.15 }, { transform: 'scale(1.18)', offset: 0.68 }, { transform: 'none' }], 680))!.onfinish = () => { delete dot.dataset.hold; l.remove(); };
     b.t(() => { const [x, y] = mid(dot, host); bloom(host, x, y, 26, b); }, 420);
-  } else if (!orb && el) { const host = el.closest<HTMLElement>('button') ?? el.parentElement!; if (getComputedStyle(host).position === 'static') { host.style.position = 'relative'; b.f(() => { host.style.position = ''; }); } const [x, y] = mid(el, host); bloom(host, x, y, 34, b); }
+  } else if (!orb && el) { const host = stand(el.closest<HTMLElement>('button') ?? el.parentElement!, b); const [x, y] = mid(el, host); bloom(host, x, y, 34, b); }
   if (!orb) return;
-  const host = orb.parentElement!, mark = orb.querySelector('.orb-mark'), rings = (at: number, size: number) => b.t(() => { const [x, y] = mid(orb, host); bloom(host, x, y, size, b); }, at);
+  const host = stand(orb.parentElement!, b), mark = orb.querySelector('.orb-mark'), rings = (at: number, size: number) => b.t(() => { const [x, y] = mid(orb, host); bloom(host, x, y, size, b); }, at);
   if (space) { // the planet: its night slides away, the tick shows in the middle and fades, a ring of light widens
     b.a(go(orb.querySelector('.sp-pl'), [{ transform: 'none' }, { transform: 'scale(.95)', offset: 0.15 }, { transform: 'scale(1.08)', offset: 0.72 }, { transform: 'none' }], 1000));
     b.a(go(orb.querySelector('.sp-moon'), [{ transform: 'rotate(-360deg)' }, { transform: 'none' }], 1700, { easing: 'cubic-bezier(.4,0,.2,1)' }));
