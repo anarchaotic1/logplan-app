@@ -25,6 +25,10 @@ completion and every delete can be undone from the notice that appears.
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
 
+### Changed in v2.7.1
+
+- **The light and dark switch can be pressed at any moment.** A second press while Sunrise was still running started a second change over the first, and the clean-up of the first took the styling away from the second. Now there is one change at a time (`src/look.ts`): a press halfway turns the sun round, and the opening closes again from where it is. The last press always counts, also with quick presses, from Settings, and right after a flight to or from space.
+
 ### Changed in v2.7 (from v2.6)
 
 - **The phone's calendars among the blocks** (Android; off until it is turned on in Settings or in Calendar). `PhoneCalendarPlugin.java` reads what is on the phone (Google, Outlook, Samsung and others) and can do nothing else: the app has no permission to write. Android works out the repeats. `src/lib/phonecal.ts` puts events on their days, `src/calctl.ts` holds the permission and what is shown, `src/ui/Events.tsx` draws them. Events are never records of the app.

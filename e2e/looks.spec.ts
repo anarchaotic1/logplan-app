@@ -118,6 +118,105 @@ test('space: found by holding the moon, on every screen, and home again', async 
   expect(errors).toEqual([]);
 });
 
+/** Watches every frame: how many changes of look were started, and whether one ever ran without its styles (the browser's own fade shows then). */
+const watch = (page: Page) => page.evaluate(() => {
+  const w = window as any, d = document as any, real = d.startViewTransition?.bind(d);
+  w.__turn = { started: 0, bare: 0, overlap: 0 }; let open = 0;
+  if (real) d.startViewTransition = (f: () => void) => { w.__turn.started++; if (open++) w.__turn.overlap++; const t = real(f); const shut = () => { open--; }; t.finished.then(shut, shut); return t; };
+  const look = () => { const a = document.getAnimations().filter((x) => (x.effect as KeyframeEffect)?.pseudoElement?.startsWith('::view-transition')); if (a.some((x) => 'animationName' in x) || (a.length && !/turning hole to-/.test(document.documentElement.className))) w.__turn.bare++; requestAnimationFrame(look); }; look();
+});
+const watched = (page: Page) => page.evaluate(() => (window as any).__turn);
+/** The page, the switch and what is saved all say the same. */
+const agree = async (page: Page, want: 'dark' | 'light', where: string) => {
+  await calm(page);
+  expect(await look(page), where).toBe(want);
+  await expect(main(page).getByRole('switch', { name: 'Light mode' }), where).toBeChecked({ checked: want === 'light' });
+  await expect.poll(async () => (await settings(page))?.look, { message: where }).toBe(want);
+  expect(await page.evaluate(() => localStorage.getItem('look')), where).toBe(want);
+  expect(await page.evaluate(() => document.getAnimations().filter((x) => (x.effect as KeyframeEffect)?.pseudoElement?.startsWith('::view-transition')).length), where).toBe(0);
+};
+
+test('the switch can be pressed again at any moment of the change, and the last press counts', async ({ page }) => {
+  test.setTimeout(240000);
+  const errors = await start(page), m = main(page), sw = m.getByRole('switch', { name: 'Light mode' });
+  await watch(page);
+  const box = async (name: 'switch' | 'disc') => { const b = (await (name === 'switch' ? sw : m.locator('.hz-disc')).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };
+  let now: 'dark' | 'light' = 'dark';
+  const turnTo = () => { now = now === 'dark' ? 'light' : 'dark'; };
+  // A finger or a mouse, at many moments, from dark and from light.
+  for (const gaps of [[0], [30], [120], [120], [450], [450], [900], [1300], [1300], [60, 60], [400, 300], [300, 200, 400], [80, 80, 80, 80], [700, 60, 60, 500, 40]]) {
+    const [x, y] = await box('switch'), from = now;
+    await page.mouse.click(x, y); turnTo();
+    for (const g of gaps) { await page.waitForTimeout(g); await page.mouse.click(x, y); turnTo(); }
+    await agree(page, now, `mouse from ${from}, ${gaps}`);
+  }
+  // The keyboard reaches the switch itself, which is how two changes came to run at once.
+  await sw.focus();
+  for (const gaps of [[0], [200], [200], [800], [100, 100], [350, 350, 350], [20, 20, 20, 20, 20]]) {
+    const from = now;
+    await page.keyboard.press('Space'); turnTo();
+    for (const g of gaps) { await page.waitForTimeout(g); await page.keyboard.press('Space'); turnTo(); }
+    await agree(page, now, `keyboard from ${from}, ${gaps}`);
+  }
+  // The sun and the moon take it back too, while they are changing into each other.
+  for (const gap of [150, 600]) { const [x, y] = await box('disc'); await page.mouse.click(x, y); await page.waitForTimeout(gap); await page.mouse.click(x, y); await agree(page, now, `disc, ${gap}`); }
+  // Settings, over the page: the buttons there, not what lies under the sheet.
+  await page.getByRole('button', { name: 'Settings' }).first().click(); await settle(page);
+  const seg = page.getByRole('group', { name: 'Look' }); await seg.scrollIntoViewIfNeeded(); await settle(page, 400);
+  const at = async (name: string) => { const b = (await seg.getByRole('button', { name }).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };
+  const light = await at('Light'), dark = await at('Dark');
+  for (const [a, b, gap] of [[light, dark, 300], [light, dark, 900], [dark, light, 40]] as const) {
+    await page.mouse.click(...a); await page.waitForTimeout(gap); await page.mouse.click(...b); now = b === light ? 'light' : 'dark';
+    await calm(page); expect(await look(page)).toBe(now); await expect(seg.getByRole('button', { name: now === 'light' ? 'Light' : 'Dark' })).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.keyboard.press('Escape'); await noDialog(page); await agree(page, now, 'settings');
+  // The window changes size halfway, which ends a change in the browser at once.
+  if (project() === 'laptop') { const [x, y] = await box('switch'); await page.mouse.click(x, y); await page.waitForTimeout(400); await page.mouse.click(x, y); await page.setViewportSize({ width: 1100, height: 760 }); await agree(page, now, 'new size'); }
+  const t = await watched(page);
+  expect(t).toMatchObject({ bare: 0, overlap: 0 });
+  if (!reduced()) expect(t.started).toBeGreaterThan(20); else expect(t.started).toBe(0);
+  // And a change that nobody interrupts still works.
+  await sw.click(); turnTo(); await agree(page, now, 'one press');
+  expect(errors).toEqual([]);
+});
+
+test('presses around the flight to space and home', async ({ page }) => {
+  test.setTimeout(150000);
+  const errors = await start(page), m = main(page), sw = m.getByRole('switch', { name: 'Light mode' });
+  await watch(page);
+  const space = page.getByRole('switch', { name: /^Space/ });
+  await page.evaluate(async () => { const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); const s = db.transaction('kv', 'readwrite').objectStore('kv'); await new Promise<void>((res) => { const g = s.get('settings'); g.onsuccess = () => { const v = g.result ?? { key: 'settings', value: {} }; const p = s.put({ ...v, value: { ...v.value, spaceFound: true } }); p.onsuccess = () => res(); }; }); db.close(); });
+  await page.reload(); await expect(sw).toBeVisible(); await settle(page); await watch(page);
+  // To space while Sunrise is still running: Sunrise gets to its end first.
+  await page.getByRole('button', { name: 'Settings' }).first().click(); await settle(page);
+  await space.scrollIntoViewIfNeeded(); await settle(page, 400);
+  const seg = page.getByRole('group', { name: 'Look' });
+  await seg.getByRole('button', { name: 'Light' }).click(); await page.waitForTimeout(250);
+  await space.focus(); await page.keyboard.press('Space');
+  await expect.poll(() => look(page), { timeout: 12000 }).toBe('space'); await calm(page);
+  if (reduced()) await page.keyboard.press('Escape');
+  await noDialog(page);
+  expect(await settings(page)).toMatchObject({ look: 'light', space: true });
+  // Home, cut short by a tap, and the switch pressed at once and once more, while the picture of the flight still fades.
+  await m.getByRole('button', { name: 'Fly home', exact: true }).click();
+  if (!reduced()) { await expect(page.locator('.sp-film')).toHaveCount(1); await page.waitForTimeout(1200); await page.mouse.click(60, 400); }
+  await expect.poll(() => look(page)).toBe('light');
+  const b = (await sw.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.click(x, y); await agree(page, 'dark', 'after the flight');
+  await page.mouse.click(x, y); await page.waitForTimeout(300); await page.mouse.click(x, y); await agree(page, 'dark', 'after the flight, twice');
+  // Double presses on the way out and on the way home.
+  await m.getByRole('button', { name: 'Settings' }).first().click(); await settle(page); await space.scrollIntoViewIfNeeded(); await settle(page, 400);
+  await space.focus(); await page.keyboard.press('Space'); if (!reduced()) await expect.poll(() => look(page), { timeout: 12000 }).toBe('space'); await calm(page);
+  if (reduced()) await page.keyboard.press('Escape');
+  await noDialog(page);
+  await m.getByRole('button', { name: 'Fly home', exact: true }).dblclick();
+  await expect.poll(() => look(page), { timeout: 12000 }).toBe('dark');
+  await calm(page); await expect(page.locator('canvas')).toHaveCount(0);
+  expect((await settings(page)).space).toBe(false);
+  expect(await watched(page)).toMatchObject({ bare: 0, overlap: 0 });
+  expect(errors).toEqual([]);
+});
+
 test('the row of days: rings from the blocks of the week, one tap to any day, and the sleep record', async ({ page }) => {
   const errors = await start(page), m = main(page), week = m.getByRole('group', { name: 'Week 46' });
   await expect(week.getByRole('button')).toHaveCount(7);
