@@ -1,4 +1,4 @@
-# Log/Plan v2.5
+# Log/Plan v2.6
 
 A local-first app for daily planning and tracking. One codebase builds the Android app
 (`com.hari.logplan`) and the laptop version (an installable web app). Data lives on the device in
@@ -13,7 +13,7 @@ Four tabs and a quick-capture button. Settings opens from the gear in the Today 
 
 | Tab | What it does |
 | --- | --- |
-| **Today** | The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
+| **Today** | The top shows the sun or the moon, the **light switch** and the days of the week. The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (tap it for your record of bed and wake times; locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
 | **Calendar** | A month grid with a completion ring per day and a small diamond on days with a countdown. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. |
 | **Meals** | A header card with the day drawn as the sun's path and a dot per meal. Meals sit on a time line; each shows its photo. Tap a meal to open it full screen: name, time, type, and photos from the camera or gallery. Nothing to count. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
@@ -24,6 +24,18 @@ completion and every delete can be undone from the notice that appears.
 
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.6 (from v2.5.3, which was never released on its own)
+
+- **Looks.** `src/look.ts` holds what is painted: dark, light, or a hidden third look. The choice is the setting `look` (`dark`, `light`, `phone`, `sunset`); a missing one means dark, so nothing changes for an existing installation. A small script in `index.html` sets the look before the first frame.
+- **Sunrise** moves between light and dark with a view transition: the new screen opens in a circle behind a rising sun, on whole pixels. Without view transitions, or with reduced motion, it is a plain change.
+- **A new top for Today** (`src/ui/Horizon.tsx`): the sun or the moon over the hills, the light switch, the weekday, and the seven days of the week, each with a ring for its blocks. A tap opens a day. "Back to today" shows once today is off the row.
+- **Ticks.** The circle fills like water while a light runs round it, the tick is drawn, and the light leaves through the words and strikes them out (`src/fx.ts`). Finished to-dos sink to the bottom once that has played.
+- **Messages** at the bottom show what happened to what, and how long they stay.
+- **Meals without a photo** show a drawing of the food on a plate, chosen by the words of the meal (`src/lib/food.ts`).
+- **Sleep record** (`src/ui/SleepRecord.tsx`, `src/lib/nights.ts`): tap Sleep on Today for 7 or 30 nights, with averages, regularity and nights on target.
+- **New icon**, Star dart. `scripts/icon.mjs` is the one drawing behind every size; Android uses vectors, with a one-colour version for themed icons.
+- The hidden look lives in `src/space/` and is loaded only when it is used.
 
 ### Changed in v2.5.3 (from v2.5.2)
 
