@@ -7,10 +7,9 @@ import type { Meal, MealCat } from '../lib/model';
 import { addPhoto, photoUrl } from '../lib/photos';
 import { remember, useDirection, useLive, useLiveAt, useNow, useReduce } from '../hooks';
 import { loadMealsScreen } from '../queries';
-import { DRAG_BACK, FADE, LEAVE, loopRef, nth, SCREEN, useFirstVisit } from '../motion';
+import { DRAG_BACK, FADE, LEAVE, nth, SCREEN, useFirstVisit } from '../motion';
 import { useApp } from '../store';
 import { addMeal, attachPhoto, detachPhoto, patch, put, tagFor, uid } from '../data';
-import { GROUPS, GROUP_COLORS, mealGroups } from '../lib/day';
 import { arcPoint, arcPos, sunTimes } from '../lib/sky';
 import { noonOf, usePlace } from './Sky';
 import { haptic } from '../lib/native';
@@ -20,6 +19,7 @@ import { dateLabel, longDate } from './Day';
 import { focusSoon } from './Focus';
 
 const TAGS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+const NO_PHOTO = { background: 'linear-gradient(135deg, var(--surface-2), var(--accent))' };
 
 /** Addresses of pictures that were shown before, so they are there on the first frame. */
 const seenUrls = new Map<string, string>();
@@ -107,15 +107,12 @@ const DayArc = memo(function DayArc({ meals, isToday, date, first }: { meals: Me
   );
 });
 
-/** A meal on the spine: its photo (or a plain disc) with four satellites, one per plate group. Lit = it was on the plate. */
+/** A meal on the spine: its photo, or a plain disc. */
 function Plate({ meal }: { meal: Meal }) {
-  const g = mealGroups(meal), id = meal.photos?.[0];
-  const url = usePhotoMaybe(id, true);
+  const url = usePhotoMaybe(meal.photos?.[0], true);
   return (
     <span className="plate" aria-hidden="true">
-      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="var(--line)" strokeWidth="1" /></svg>
-      <svg viewBox="0 0 100 100" className="orbit" ref={loopRef}>{g.map((on, k) => { const a = (k * Math.PI) / 2 - Math.PI / 2; return <circle key={k} cx={50 + 43 * Math.cos(a)} cy={50 + 43 * Math.sin(a)} r={on ? 6.5 : 5} fill={on ? GROUP_COLORS[k] : 'var(--bg)'} stroke={GROUP_COLORS[k]} strokeWidth="2" />; })}</svg>
-      <span className="plate-photo" style={url ? undefined : { background: `linear-gradient(135deg, var(--surface-2), ${GROUP_COLORS[Math.max(0, g.indexOf(true))]})` }}>{url && <img src={url} alt="" draggable={false} />}</span>
+      <span className="plate-photo" style={url ? undefined : NO_PHOTO}>{url && <img src={url} alt="" draggable={false} />}</span>
     </span>
   );
 }
@@ -129,14 +126,14 @@ export function Meals() {
   const dir = useDirection(date), first = useFirstVisit('meals', ready);
   const added = useArrivals(meals.map((m) => m.id), date, day.fresh);
   const spine = useGlide(meals.map((m) => m.id).join(), date);
-  const [name, setName] = useState(''), [time, setTime] = useState<number>(() => snap15(nowMin())), [tag, setTag] = useState<string | null>(null), [groups, setGroups] = useState([false, false, false, false]);
+  const [name, setName] = useState(''), [time, setTime] = useState<number>(() => snap15(nowMin())), [tag, setTag] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const theTag = tag ?? tagFor(time);
   const add = async (n: string, t = theTag) => {
     if (!n.trim()) return; haptic('success');
-    const made = await addMeal(date, time, n.trim(), t, groups.some(Boolean) ? { groups } : {});
+    const made = await addMeal(date, time, n.trim(), t);
     useApp.getState().say(`${n.trim()} added.`, { label: 'Add photo', run: () => { plateAt(document.querySelector(`[data-meal="${made.id}"] .plate`)); useApp.setState({ mealOpen: made.id }); } });
-    setName(''); setTag(null); setGroups([false, false, false, false]); setAdding(false); announce(`${n.trim()} added to ${t}`);
+    setName(''); setTag(null); setAdding(false); announce(`${n.trim()} added to ${t}`);
   };
   const isNew = name.trim() && !cat.some((c) => c.name.toLowerCase() === name.trim().toLowerCase());
   const step = (n: number) => { haptic(); setDate(addDays(target, n)); };
@@ -170,7 +167,6 @@ export function Meals() {
           <label className="field" style={{ flex: '1 1 9rem', minWidth: 0 }}><span>What did you eat?</span><input className="input" value={name} onChange={(e) => setName(e.target.value)} enterKeyHint="done" autoFocus={adding} /></label>
         </div>
         <div className="chips" role="group" aria-label="Meal type">{TAGS.map((t) => <button type="button" key={t} className={`chip${theTag === t ? ' on' : ''}`} aria-pressed={theTag === t} onClick={() => setTag(t)}>{t}</button>)}</div>
-        <GroupChips value={groups} onChange={setGroups} />
         <div className="row"><button type="submit" className="btn primary grow" disabled={!name.trim()}>Add meal</button>{adding && meals.length > 0 && <button type="button" className="btn" onClick={() => setAdding(false)}>Cancel</button>}</div>
         {(cat.length > 0 || isNew) && <div className="col" style={{ gap: 6 }}>
           <span className="label">Favourites · one tap adds it</span>
@@ -185,7 +181,6 @@ export function Meals() {
 }
 /** A meal on the spine. Tapping it opens the meal out of its plate, already filled in. */
 const MealRow = memo(function MealRow({ m, i, arrive }: { m: Meal; i: number; arrive: boolean }) {
-  const lit = mealGroups(m).filter(Boolean).length;
   return (
     <button type="button" className={`meal-row${arrive ? ' arrive' : ''}`} style={nth(i)} data-meal={m.id} data-k={m.id}
       onClick={(e) => { haptic(); remember('meal', m.id, m); plateAt(e.currentTarget.querySelector('.plate')); useApp.setState({ mealOpen: m.id }); }}>
@@ -193,24 +188,13 @@ const MealRow = memo(function MealRow({ m, i, arrive }: { m: Meal; i: number; ar
       <span className="col grow" style={{ gap: 1 }}>
         <span style={{ fontFamily: 'var(--f-head)', fontSize: '1.0625rem', overflowWrap: 'anywhere' }}>{m.name}</span>
         <span className="label" style={{ order: -1 }}>{m.tag} {fmtMin(m.time)}</span>
-        <span className="mono muted tiny">{lit} of 4 groups<span className="sr">{m.photos?.length ? `, ${m.photos.length} photo${m.photos.length === 1 ? '' : 's'}` : ''}. Opens the meal.</span></span>
+        <span className="sr">{m.photos?.length ? `${m.photos.length} photo${m.photos.length === 1 ? '' : 's'}. ` : ''}Opens the meal.</span>
       </span>
       <Icon name="right" size={18} />
     </button>
   );
 });
-/** What was on the plate: four toggles. The name and a tick carry the meaning, the colour is extra. */
-function GroupChips({ value, onChange }: { value: boolean[]; onChange: (v: boolean[]) => void }) {
-  return (
-    <div className="field"><span>What was on the plate</span>
-      <div className="group-chips" role="group" aria-label="What was on the plate">
-        {GROUPS.map((g, k) => <button type="button" key={g} className={`chip gchip${value[k] ? ' on' : ''}`} style={{ ['--g' as string]: GROUP_COLORS[k] }} aria-pressed={value[k]} onClick={() => { haptic(); onChange(value.map((v, i) => (i === k ? !v : v))); }}>{g}</button>)}
-      </div>
-    </div>
-  );
-}
-
-/** One meal, full screen: its photo, what was on the plate, and its pictures. */
+/** One meal, full screen: its photo, name, time and type, and its pictures. */
 export function MealView() {
   const id = useApp((s) => s.mealOpen);
   return <AnimatePresence>{id && <MealBody key={id} id={id} />}</AnimatePresence>;
@@ -257,20 +241,18 @@ function MealBody({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [present]);
   if (!meal) return null;
-  const g = mealGroups(meal);
   return (
     <motion.div ref={ref} className="meal-view" inert={!present} style={{ transformOrigin: plate }}
       initial={reduce ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.86)' }} animate={reduce ? { opacity: 1 } : { opacity: 1, transform: 'scale(1)' }}
       exit={{ opacity: 0, ...(reduce ? {} : { transform: 'scale(0.9)' }), transition: { ...LEAVE, opacity: FADE } }} transition={{ ...SCREEN, opacity: FADE }}
       role="dialog" aria-modal="true" aria-label={`${meal.name}, ${meal.tag}, ${fmtMin(meal.time)}`}>
-      <div className="meal-hero" style={hero ? undefined : { background: `linear-gradient(135deg, var(--surface-2), ${GROUP_COLORS[Math.max(0, g.indexOf(true))]})` }}>{hero && <img src={hero} alt={`Photo of ${meal.name}`} draggable={false} />}</div>
+      <div className="meal-hero" style={hero ? undefined : NO_PHOTO}>{hero && <img src={hero} alt={`Photo of ${meal.name}`} draggable={false} />}</div>
       <div className="meal-bar">
         <button type="button" className="icon-btn" aria-label="Close meal" onClick={close}><Icon name="close" /></button>
         <button type="button" className="icon-btn" aria-label={`Delete ${meal.name}`} onClick={() => { close(); void removeWithUndo(meal, 'Meal'); }}><Icon name="trash" /></button>
       </div>
       <div className="meal-panel">
         <MealBasics meal={meal} />
-        <GroupChips value={g} onChange={(v) => void patch<Meal>(meal.id, { groups: v })} />
         <div className="field"><span>Photos</span>
           <div className="thumbs">
             {(meal.photos || []).map((p, i) => <Thumb key={p} meal={meal} id={p} n={i + 1} />)}

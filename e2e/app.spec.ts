@@ -192,6 +192,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(cell).toHaveAccessibleName(/\d of 9 blocks done/);
   await expect(m.getByRole('button', { name: /^Saturday 14 November, today\..*meals logged, sleep logged/ })).toBeVisible();
   await expect(m.getByRole('button', { name: /^Thursday 19 November\..*countdown: IELTS exam/ })).toBeVisible();
+  await expect(m.locator('.cal-marks')).toHaveCount(0); // no dots or dashes under the dates
   await settle(page, 1300);
   await shot(page, '07-calendar');
   // Tapping a day raises its card; the day opens in full from there and is editable, with the same one-tap checks.
@@ -285,18 +286,13 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(m).not.toContainText(/kcal|macros/i); // no numbers to count on this tab
   await m.getByRole('button', { name: /^Add (breakfast|lunch|dinner|snack|meal)$/ }).click();
   await m.getByLabel('What did you eat?').fill('Paneer wrap');
-  await m.getByRole('group', { name: 'What was on the plate' }).getByRole('button', { name: /Protein$/ }).click();
+  await expect(m).not.toContainText(/on the plate|protein|carbs|groups/i); // kept for a later update
   await m.getByRole('button', { name: 'Add meal' }).click();
   const row = m.getByRole('button', { name: /^Paneer wrap / });
-  await expect(row).toHaveAccessibleName(/1 of 4 groups/);
-  // The meal opens full screen: plate groups and photos, and since 2.5.3 no macros or calories.
+  // The meal opens full screen: name, time, type and photos, and since 2.5.3 no plate groups, macros or calories.
   await row.click();
   const meal = page.getByRole('dialog', { name: /^Paneer wrap, / });
-  const plate = meal.getByRole('group', { name: 'What was on the plate' });
-  await expect(plate.getByRole('button', { name: /Protein$/ })).toHaveAttribute('aria-pressed', 'true');
-  await plate.getByRole('button', { name: /Veg$/ }).click();
-  await expect(plate.getByRole('button', { name: /Veg$/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(meal).not.toContainText(/macros|grams|kcal|calories/i);
+  await expect(meal).not.toContainText(/macros|grams|kcal|calories|on the plate|protein|carbs/i);
   await meal.getByLabel('Choose photos for Paneer wrap').setInputFiles({ name: 'lunch.png', mimeType: 'image/png', buffer: await pngBuffer(page) });
   const thumb = meal.getByRole('button', { name: /Photo 1 of Paneer wrap/ });
   await expect(thumb.locator('img')).toBeVisible();
@@ -336,7 +332,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape');
   await noDialog(page);
   await expect(row).toBeFocused();
-  await expect(row).toHaveAccessibleName(/2 of 4 groups ?, 1 photo/);
+  await expect(row).toHaveAccessibleName(/1 photo\. Opens the meal/);
   // The header is the day as the sun's path, with a dot per meal. Nothing on it flips.
   await expect(m.getByRole('button', { name: /flip/i })).toHaveCount(0);
   await expect(m.getByRole('img', { name: /^Meals along the day: .*Paneer wrap at \d\d:\d\d/ })).toBeVisible();
@@ -345,10 +341,10 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await shot(page, '11-meals');
   // The sun stands at the current time (14:20), over the arc's own point for it.
   await expect(m.locator('.day-arc svg > g').first()).toHaveAttribute('transform', `translate(${arcPoint(arcPos(860)).x.toFixed(1)} ${arcPoint(arcPos(860)).y.toFixed(1)})`);
-  // With reduced motion nothing orbits: the satellites sit still.
-  const still = await m.evaluate((el) => ({ orbit: getComputedStyle(el.querySelector('.plate .orbit')!).animationName, star: parseFloat(getComputedStyle(document.querySelector('.sky-bg i.tw')!).animationDuration) }));
-  if (reduced()) { expect(still.orbit).toBe('none'); expect(still.star).toBeLessThan(0.001); }
-  else expect(still.orbit).toBe('orbit');
+  // Nothing turns around a meal any more, and with reduced motion the stars do not twinkle.
+  await expect(m.locator('.orbit')).toHaveCount(0);
+  const still = await m.evaluate(() => ({ star: parseFloat(getComputedStyle(document.querySelector('.sky-bg i.tw')!).animationDuration) }));
+  if (reduced()) expect(still.star).toBeLessThan(0.001);
   // Meals of another day.
   await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(m.getByText('No meals logged for this day.')).toBeVisible();
