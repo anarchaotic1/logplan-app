@@ -40,7 +40,7 @@ function SyncSection() {
   if (!syncConfigured) return <p className="small muted">Off in this version of the app. It needs a one-time setup in Google Cloud (README, "Google Drive sync"). {isNative ? 'Automatic backup above works without it.' : 'Until then, export a backup now and then.'}</p>;
   if (step === 'recovery') return <>
     <p><b>Save your recovery key now.</b> It is shown only once.</p>
-    <p className="mono" style={{ wordBreak: 'break-all', fontSize: '.875rem', background: 'rgba(255,255,255,.05)', padding: 12, borderRadius: 12 }} data-testid="recovery">{recovery}</p>
+    <p className="mono" style={{ wordBreak: 'break-all', fontSize: '.875rem', background: 'var(--surface-2)', padding: 12, borderRadius: 12 }} data-testid="recovery">{recovery}</p>
     <p className="small muted">If you forget your passphrase, this key is the only other way to open your synced data. Without either, the data in your Drive cannot be recovered by anyone. Data on this device is not affected.</p>
     <div className="row"><button type="button" className="btn grow" onClick={() => { void navigator.clipboard?.writeText(recovery); say('Recovery key copied.'); }}>Copy</button>
       <button type="button" className="btn primary grow" onClick={() => { setRecovery(''); setStep('idle'); }}>I saved it</button></div>
@@ -172,9 +172,12 @@ export function SettingsSheet() {
     <PlanningList />
     <section className="col" aria-label="Backup" style={{ gap: 10 }}><h3 className="label">Backup</h3><BackupSection picker={picker} /></section>
     <section className="col" aria-label="You"><h3 className="label">You</h3>
-      <label className="field"><span>Name (for the greeting)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
+      <label className="field"><span>Name (for a perfect day)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
     </section>
     <section className="col" aria-label="Display and touch" style={{ gap: 8 }}><h3 className="label">Display and touch</h3>
+      <div className="field"><span>Look</span><Seg label="Look" value={s.look} onChange={(v) => set('look', v)} options={[{ v: 'dark', l: 'Dark' }, { v: 'light', l: 'Light' }, { v: 'phone', l: 'Phone' }, { v: 'sunset', l: 'Sunset' }]} /></div>
+      <p className="small muted">{{ dark: 'Always dark.', light: 'Always light.', phone: `Follows the light or dark setting of your ${isNative ? 'phone' : 'device'}.`, sunset: 'Light from sunrise to sunset, dark at night.' }[s.look]}{s.space ? ' Shows once you are back from space.' : ''}</p>
+      {s.spaceFound && <Switch label={<span className="col" style={{ gap: 0 }}><span>Space</span><span className="small muted">You found it. Holding the sun or the moon works too.</span></span>} checked={s.space} onChange={(v) => set('space', v)} />}
       <div className="field"><span id="rm-l">Motion</span><Seg label="Motion" value={s.motion} onChange={(v) => set('motion', v)} options={[{ v: 'system', l: 'Follow phone' }, { v: 'reduce', l: 'Reduced' }, { v: 'full', l: 'Full' }]} /></div>
       <p className="small muted">Reduced replaces movement with short fades and keeps the background still.</p>
       <Switch label="Haptics (vibration on taps)" checked={s.haptics} onChange={(v) => set('haptics', v)} />

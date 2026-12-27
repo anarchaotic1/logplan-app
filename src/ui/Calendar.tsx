@@ -12,6 +12,8 @@ import { DRAG_BACK, nth, originOf, useFirstVisit, type Origin } from '../motion'
 import { haptic } from '../lib/native';
 import { Icon, Screen } from './common';
 import { DayView, longDate } from './Day';
+import { useSpace } from '../look';
+import { noonOf } from './Sky';
 
 const RR = 16, RC = 2 * Math.PI * RR;
 const monthName = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
@@ -37,8 +39,9 @@ export function Calendar() {
 /** One day of the month. Memoized: picking a day redraws two of the 42. */
 const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSleep, cds, onPick }: { g: ISODate; i: number; out: boolean; today: boolean; sel: boolean; n: number; done: number; hasMeal: boolean; hasSleep: boolean; cds?: string; onPick: (g: ISODate) => void }) {
   const label = `${longDate(g)}${today ? ', today' : ''}. ${n ? `${done} of ${n} blocks done, ${Math.round((done / n) * 100)} percent` : 'No blocks'}${hasMeal ? ', meals logged' : ''}${hasSleep ? ', sleep logged' : ''}${cds ? `, countdown: ${cds}` : ''}.`;
+  const sp = useSpace();
   return (
-    <button type="button" className={`cal-cell${out ? ' out' : ''}${today ? ' today' : ''}${sel ? ' sel' : ''}`} aria-label={label} aria-current={today ? 'date' : undefined} aria-pressed={sel} onClick={() => onPick(g)}>
+    <button type="button" className={`cal-cell${n > 0 && done >= n ? ' whole' : ''}${out ? ' out' : ''}${today ? ' today' : ''}${sel ? ' sel' : ''}`} aria-label={label} aria-current={today ? 'date' : undefined} aria-pressed={sel} onClick={() => onPick(g)}>
       <span className="ringbox">
         {today && <i className="breathe" aria-hidden="true" />}
         <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style={nth(Math.floor(i / 7))}>
@@ -46,6 +49,7 @@ const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSl
           {n > 0 && done >= n && <circle cx="20" cy="20" r={RR} fill="none" stroke="var(--a22)" strokeWidth="7" />}
           {n > 0 && done > 0 && <circle className="cal-ring" cx="20" cy="20" r={RR} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" transform="rotate(-90 20 20)"
             strokeDasharray={RC} strokeDashoffset={RC * (1 - done / n)} />}
+          {sp && n > 0 && <sp.Sat v={done / n} />}
         </svg>
         <span className="num">{parseISO(g).getDate()}</span>
       </span>
@@ -55,6 +59,7 @@ const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSl
 });
 
 function Month() {
+  const sp = useSpace();
   const { today } = useNow();
   const reduce = useReduce();
   const target = useApp((s) => s.calMonth);
@@ -116,14 +121,14 @@ function Month() {
       {sel && <section key={sel} className={`card col day-card${chosen ? ' arrive' : ''}`} aria-label={`${longDate(sel)}, summary`}>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div className="col" style={{ gap: 0 }}><span className="label">{DOW[(parseISO(sel).getDay() + 6) % 7]}{sel === today ? ' · today' : ''}</span><h2 style={{ fontSize: '1.5rem' }}>{parseISO(sel).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</h2></div>
-          <svg width="96" height="56" viewBox="0 0 120 70" role="img" aria-label={selA ? `${selA.done} of ${selA.n} blocks done` : 'No blocks'}>
+          {sp ? <sp.MoonPhase at={noonOf(sel)} /> : <svg width="96" height="56" viewBox="0 0 120 70" role="img" aria-label={selA ? `${selA.done} of ${selA.n} blocks done` : 'No blocks'}>
             <g transform="translate(60,35) rotate(-14)">
               <path d="M-48 0 A48 15 0 0 1 48 0" fill="none" stroke="var(--line)" strokeWidth="3" />
               <circle r="17" fill="var(--surface-2)" stroke="var(--line)" />
               <path d="M-48 0 A48 15 0 0 0 48 0" fill="none" stroke="var(--line)" strokeWidth="3" />
               {selA && selA.value > 0 && <path className={chosen ? 'ring-draw' : undefined} d="M-48 0 A48 15 0 0 0 48 0" pathLength={100} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" style={{ strokeDasharray: `${(selA.value * 100).toFixed(1)} 100` }} />}
             </g>
-          </svg>
+          </svg>}
         </div>
         {selBlocks.length === 0 && <p className="muted small">No blocks planned.</p>}
         {selBlocks.slice(0, 4).map((b) => <div key={b.id} className="row between" style={{ gap: 10 }}><span className={`clip${b.done ? ' struck' : ''}`}>{b.done && <span className="sr">Done: </span>}{b.title || b.log}</span><span className="mono muted small">{fmtMin(b.start)}</span></div>)}

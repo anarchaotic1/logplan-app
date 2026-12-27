@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { addDays, DOW, mondayOf, weekDays } from '../lib/dates';
 import type { Habit } from '../lib/model';
 import { bestStreak, forgivingStreak, isDone, isDue, MILESTONES, rate, tapValue, type LogMap } from '../lib/habits';
@@ -9,7 +9,8 @@ import { useApp } from '../store';
 import { setHabitLog } from '../data';
 import { haptic } from '../lib/native';
 import { tickHabit } from './act';
-import { Count, Icon } from './common';
+import { Count, Icon, Mark } from './common';
+import { useSpace } from '../look';
 import { dateLabel } from './Day';
 import { eggSeen } from './Sky';
 
@@ -18,7 +19,6 @@ const NONE: LogMap = {};
 
 export function Habits() {
   const { today } = useNow();
-  const [pulse, setPulse] = useState<Record<string, number>>({});
   const data = useLiveAt('habits', today, loadHabits(today)).value;
   const habits = data?.habits ?? [], first = useFirstVisit('habits', !!data);
   const { open, say } = useApp.getState();
@@ -26,9 +26,8 @@ export function Habits() {
   /** Tick today from the orb. A streak that reaches 7, 21, 50 or 100 gets one small flourish, once. */
   const tick = useEvent((h: Habit, el: Element | null) => {
     const L = data?.logs[h.id] ?? NONE, cur = L[today], was = isDone(h, cur);
-    tickHabit(h, today, cur, el);
+    tickHabit(h, today, cur, el, true);
     if (was || !isDone(h, tapValue(h, cur))) return;
-    setPulse((p) => ({ ...p, [h.id]: (p[h.id] || 0) + 1 }));
     const n = forgivingStreak(h, { ...L, [today]: h.target.kind === 'count' ? h.target.count || 1 : 1 }, today);
     if (MILESTONES.includes(n)) void eggSeen(`streak:${h.id}:${n}`).then((seen) => { if (!seen) { haptic('medium'); say(`${n} ${unitOf(h)}s of ${h.name}.`); } });
   });
@@ -46,7 +45,7 @@ export function Habits() {
         <button type="button" className="btn primary" onClick={() => open('habit')}>Add your first habit</button>
       </div>}
       {habits.length > 0 && <div className={`orbs${first ? ' first' : ''}`} role="group" aria-label="Habits today">
-        {habits.map((h, i) => <Orb key={h.id} h={h} i={i} L={data!.logs[h.id] ?? NONE} today={today} pulse={pulse[h.id] ?? 0} onTick={tick} />)}
+        {habits.map((h, i) => <Orb key={h.id} h={h} i={i} L={data!.logs[h.id] ?? NONE} today={today} onTick={tick} />)}
       </div>}
       {habits.length > 0 && <h2 className="label">This week</h2>}
       {habits.map((h) => <WeekCard key={h.id} h={h} L={data!.logs[h.id] ?? NONE} today={today} onTick={tick} />)}
@@ -56,20 +55,22 @@ export function Habits() {
 }
 
 /** Today's orb. The liquid is a full-height layer that is moved up, so filling it never changes the layout. */
-const Orb = memo(function Orb({ h, i, L, today, pulse, onTick }: { h: Habit; i: number; L: LogMap; today: string; pulse: number; onTick: (h: Habit, el: Element | null) => void }) {
+const Orb = memo(function Orb({ h, i, L, today, onTick }: { h: Habit; i: number; L: LogMap; today: string; onTick: (h: Habit, el: Element | null) => void }) {
   const cur = L[today], done = isDone(h, cur), streak = forgivingStreak(h, L, today);
   const fill = h.target.kind === 'count' ? Math.min(1, (cur || 0) / (h.target.count || 1)) : done ? 1 : 0;
   const label = h.target.kind === 'count' ? `${h.name}: ${cur || 0} of ${h.target.count} ${h.target.unit || ''} today. ${done ? 'Tap to clear.' : 'Tap to add one.'}` : `${done ? 'Completed' : 'Complete'} today: ${h.name}`;
+  const sp = useSpace();
   return (
     <div className="orb-box" style={nth(i)}>
-      <button type="button" className={`orb${done ? ' on' : ''}`} role={h.target.kind === 'count' ? undefined : 'checkbox'} aria-checked={h.target.kind === 'count' ? undefined : done} aria-label={label} onClick={(e) => onTick(h, e.currentTarget)}>
-        {pulse ? <span key={pulse} className="orb-burst" aria-hidden="true" /> : null}
-        <span className="orb-clip" aria-hidden="true"><span className="orb-liq" style={{ transform: `translateY(${((1 - fill) * 100).toFixed(1)}%)`, opacity: fill > 0 ? 1 : 0 }}>
+      <button type="button" data-h={h.id} className={`orb${sp ? ' sp-orb' : ''}${done ? ' on' : ''}`} role={h.target.kind === 'count' ? undefined : 'checkbox'} aria-checked={h.target.kind === 'count' ? undefined : done} aria-label={label} onClick={(e) => onTick(h, e.currentTarget)}>
+        {sp ? <sp.Planet i={i} streak={streak} fill={fill} /> : <><span className="orb-clip" aria-hidden="true"><span className="orb-liq" style={{ transform: `translateY(${((1 - fill) * 100).toFixed(1)}%)`, opacity: fill > 0 ? 1 : 0 }}>
           <svg viewBox="0 0 144 10" preserveAspectRatio="none"><path d="M0 5 Q18 -1 36 5 T72 5 T108 5 T144 5 V10 H0 Z" fill="var(--accent)" /></svg>
         </span></span>
-        <span className="orb-num" aria-hidden="true"><Count value={streak} /></span>
+        <span className="orb-num" aria-hidden="true"><Count value={streak} /></span></>}
+        <span className="orb-mark" aria-hidden="true"><Mark /></span>
       </button>
-      <span className="mono muted tiny clip" style={{ maxWidth: '100%' }} aria-hidden="true">{h.name}</span>
+      {sp ? <><span className="sp-name clip" style={{ maxWidth: '100%' }} aria-hidden="true">{h.name}</span><span className="mono muted small" aria-hidden="true">{streak} {unitOf(h)}{streak === 1 ? '' : 's'}</span></>
+        : <span className="mono muted tiny clip" style={{ maxWidth: '100%' }} aria-hidden="true">{h.name}</span>}
     </div>);
 });
 /** One habit's week, with a check for every day so far. */
@@ -87,8 +88,8 @@ const WeekCard = memo(function WeekCard({ h, L, today, onTick }: { h: Habit; L: 
       </button>
       <div className="dots" role="group" aria-label={`${h.name} this week`}>
         {week.map((d, i) => { const on = isDone(h, L[d]), rest = h.target.kind !== 'weekly' && !isDue(h, d) && d >= h.createdOn; return (
-          <button type="button" key={d} disabled={d > today} role="checkbox" aria-checked={on} aria-label={`${DOW[i]}${rest ? ', rest day' : ''}`} className={`${on ? 'on' : ''}${rest ? ' rest' : ''}${d === today ? ' today' : ''}`}
-            onClick={(e) => (d === today && h.target.kind !== 'count' ? onTick(h, e.currentTarget.querySelector('i')) : tickHabit(h, d, L[d], e.currentTarget.querySelector('i')))}>{DOW[i][0]}<i /></button>); })}
+          <button type="button" key={d} data-h={h.id} data-d={d} disabled={d > today} role="checkbox" aria-checked={on} aria-label={`${DOW[i]}${rest ? ', rest day' : ''}`} className={`${on ? 'on' : ''}${rest ? ' rest' : ''}${d === today ? ' today' : ''}`}
+            onClick={(e) => (d === today && h.target.kind !== 'count' ? onTick(h, e.currentTarget.querySelector('i')) : tickHabit(h, d, L[d], e.currentTarget.querySelector('i'), d === today))}>{DOW[i][0]}<i><Mark /></i></button>); })}
       </div>
     </section>
   );

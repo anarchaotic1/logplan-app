@@ -9,6 +9,10 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>Log/Plan</title>
+<script>
+// The look of last time, before anything is drawn (src/look.ts keeps it).
+try { var l = localStorage.getItem('look'); if (l === 'light') { document.documentElement.dataset.look = l; document.querySelector('meta[name=theme-color]').content = '#FFFFFF'; } else if (l === 'space') document.documentElement.style.background = '#000'; } catch (e) {}
+</script>
 </head>
 <body>
 <div id="root"></div>

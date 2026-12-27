@@ -17,12 +17,17 @@ export interface Settings {
   place: { mode: 'default' | 'device' | 'manual'; lat: number; lon: number };
   /** The order of the parts of a day, the same on every day. Read it through dayOrder(). */
   dayOrder: DayPart[];
+  /** v2.6: the look. 'phone' follows the phone's own light or dark setting, 'sunset' is light from sunrise to sunset. The hidden space look
+   *  lies on top of it: `space` is whether it is on, `spaceFound` whether it was ever found (only then do the Settings mention it). */
+  look: LookChoice; space: boolean; spaceFound: boolean;
 }
+export type LookChoice = 'dark' | 'light' | 'phone' | 'sunset';
 export const DEFAULTS: Settings = { name: '', startHour: 0, lock: false, remindLead: 10, sleepTarget: 480, motion: 'system', haptics: true, largeText: false, cats: [...CATS],
-  sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS] };
+  sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS],
+  look: 'dark', space: false, spaceFound: false };
 /** `back` is the sheet this one was opened from. */
 export interface SheetState { kind: string; props?: any; back?: SheetState }
-export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
+export interface Toast { id: number; text: string; ms: number; action?: { label: string; run: () => void } }
 
 interface State {
   tab: Tab; date: ISODate; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; focusHidden: boolean; mealOpen: string | null;
@@ -70,9 +75,9 @@ export const useApp = create<State>((set, get) => ({
   back: () => { const b = get().sheet?.back; if (b) set({ sheet: b }); else get().close(); },
   say: (text, action) => {
     clearTimeout(toastTimer);
-    const id = Date.now();
-    set({ toast: { id, text, action } });
-    toastTimer = setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, action ? 7000 : 3000);
+    const id = Date.now(), ms = action ? 7000 : 3000;
+    set({ toast: { id, text, ms, action } });
+    toastTimer = setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, ms);
   },
   // Screen readers only announce a change, so the same sentence twice in a row gets an invisible suffix.
   announce: (text) => set({ live: text === get().live ? `${text} ` : text }),

@@ -4,7 +4,7 @@ import { arcPoint, arcPos } from '../src/lib/sky';
 
 /** The hidden way to the night sky: seven quick taps on the date. */
 async function openSky(page: Page) {
-  const date = main(page).getByText(/^[A-Z][a-z]{2} \d+ [A-Z][a-z]{2} · Week \d+$/), sky = page.getByRole('dialog', { name: 'Night sky' });
+  const date = main(page).getByText(/^[A-Z][a-z]+ · Week \d+$/), sky = page.getByRole('dialog', { name: 'Night sky' });
   for (let i = 0; i < 6; i++) await date.click();
   await expect(sky).toHaveCount(0);
   await date.click();
@@ -27,7 +27,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(m.locator('.segs i')).toHaveCount(9);
   await expect(m.locator('.segs i.done')).toHaveCount(5);
   await expect(page.locator('.sky')).toHaveCount(0);
-  await expect(m).toContainText('Sat 14 Nov · Week 46');
+  await expect(m).toContainText('November · Week 46');
   await expect(page.locator('html')).toHaveClass(reduced() ? /rm/ : /^(?!.*rm)/);
   await settle(page, 1600);
   await shot(page, '01-today');
@@ -129,7 +129,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('');
   await settle(page);
   await shot(page, '03-yesterday');
-  await m.getByRole('button', { name: 'Back to today' }).click();
+  await tab(page, 'Today');
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('Ship the review calmly');
 
   // Sleep: log, then adjust with the typed field and with the keyboard slider.
@@ -159,7 +159,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await sleep.getByRole('button', { name: 'Unlock sleep' }).click();
   await expect(sleep.getByRole('slider', { name: 'Wake time' })).toBeVisible();
   await m.getByRole('button', { name: 'Previous day' }).click();
-  await m.getByRole('button', { name: 'Back to today' }).click();
+  await tab(page, 'Today');
   await expect(sleep.getByRole('button', { name: 'Unlock sleep' })).toBeVisible();
   await expect(sleep.getByRole('slider')).toHaveCount(0);
   // Meals and habits have their own tabs; Today does not repeat them.
@@ -490,12 +490,11 @@ test('an empty day starts from the day before, Today always means today, and the
   await expect(m.getByRole('checkbox', { name: 'Complete: Morning run' })).toHaveCount(0);
   // From any other day, one tap on Today is today.
   await tab(page, 'Today');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   // The app stays open past midnight.
   await page.clock.setFixedTime(new Date('2026-11-15T07:30:00+05:30'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning');
-  await expect(m).toContainText('Sun 15 Nov');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today, Sunday 15 November');
   await expect(m.getByRole('button', { name: 'Back to today' })).toHaveCount(0);
   // Evening: what is left moves to tomorrow together.
   await page.clock.setFixedTime(new Date('2026-11-15T21:30:00+05:30'));
@@ -536,7 +535,7 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sunday 15 November');
   expect(await drawn(['Journal', 'Blocks', 'To-dos'])).toBe('Blocks To-dos Journal');
   await m.getByRole('button', { name: 'Back to today' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   // Back to how it was, in one tap.
   await open();
   await sheet.getByRole('button', { name: 'Back to the usual order' }).click();
@@ -578,6 +577,6 @@ test('the block that is on now is marked, on the strip, the card, the list and t
   await m.getByRole('button', { name: /^Complete now: / }).click();
   await expect(m.locator('.segs i.done')).toHaveCount(6);
   await expect(m.locator('.segs i.live')).toHaveCount(0);
-  await expect(m.locator('.sweep, .runner')).toHaveCount(0);
+  await expect(m.locator('.runner, .fx-comet, .fx-glint, .fx-liq, .fx-btn, [data-line], [data-hold]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -13,7 +13,11 @@ import { referencedPhotos } from './lib/sync';
 import { useLive, useMedia, useNow, useReduce } from './hooks';
 import { comingCopies, getFocus } from './data';
 import { goToday, innerBack, TABS, useApp, type Tab } from './store';
-import { Check, Icon } from './ui/common';
+import { Check, Icon, Mark } from './ui/common';
+import { useSun } from './ui/Horizon';
+import { baseLook, paint, showLook, useLook } from './look';
+import { useHeld } from './fx';
+import { Logo } from './ui/Logo';
 import { DayView, dateLabel } from './ui/Day';
 import { Calendar } from './ui/Calendar';
 import { Meals, MealView, PhotoViewer } from './ui/Meals';
@@ -46,10 +50,11 @@ function Glance() {
   const { today, min } = useNow();
   const blocks = useLive(() => loadBlocks(today), [today], null, 'glance-blocks');
   const todos = useLive(() => byTypeDate<Todo>('todo', today), [today], null, 'glance-todos');
+  const held = useHeld((s) => s.rows); // a finished one stays for the moment its finish takes
   if (!blocks || !todos) return <aside className="glance" aria-label="Today at a glance" />;
   const adh = adherence(blocks);
-  const next = blocks.filter((b) => !b.done && b.title.trim() && b.start + b.dur > min).slice(0, 4);
-  const open = todos.filter((t) => !t.done).slice(0, 6);
+  const next = blocks.filter((b) => (!b.done || held.has(b.id)) && b.title.trim() && b.start + b.dur > min).slice(0, 4);
+  const open = todos.filter((t) => !t.done || held.has(t.id)).slice(0, 6);
   return (
     <aside className="glance" aria-label="Today at a glance">
       <span className="label">{dateLabel(today)}</span>
@@ -66,6 +71,12 @@ function Glance() {
   );
 }
 
+/** "Done: Gym" becomes a tick, the name, and the state under it. Every other message is one line. */
+function ToastText({ text }: { text: string }) {
+  const m = /^(Done|Not done): ([\s\S]*)$/.exec(text);
+  if (!m) return <span className="t-tx"><b>{text}</b></span>;
+  return <><span className={`t-ic${m[1] === 'Done' ? ' on' : ''}`} aria-hidden="true">{m[1] === 'Done' && <Mark />}</span><span className="t-tx"><b><span className="sr">{m[1]}: </span>{m[2]}</b><small aria-hidden="true">{m[1]}</small></span></>;
+}
 /** Leaf components for everything that changes often, so a toast, a spoken line or a sheet never redraws the page under it. */
 function ToastZone() {
   const toast = useApp((s) => s.toast), up = useApp((s) => !!s.sheet), reduce = useReduce();
@@ -75,7 +86,8 @@ function ToastZone() {
       <AnimatePresence>
         {toast && <motion.div key={toast.id} className="toast" initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }} animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, ...(reduce ? {} : { y: 4 }), transition: reduce ? FADE : LEAVE }} transition={reduce ? FADE : { ...ENTER, opacity: FADE }}>
-          <span style={{ overflowWrap: 'anywhere' }}>{toast.text}</span>{toast.action && <button type="button" onClick={() => { toast.action!.run(); useApp.setState({ toast: null }); useApp.getState().announce('Undone'); }}>{toast.action.label}</button>}
+          <ToastText text={toast.text} />{toast.action && <button type="button" onClick={() => { toast.action!.run(); useApp.setState({ toast: null }); useApp.getState().announce('Undone'); }}>{toast.action.label}</button>}
+          <i className="t-time" aria-hidden="true" style={{ animationDuration: `${toast.ms}ms` }} />
         </motion.div>}
       </AnimatePresence>
     </div>
@@ -119,7 +131,9 @@ const Page = memo(function Page() {
   const tab = useApp((s) => s.tab), P = PAGES[tab];
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => { ref.current!.scrollTop = 0; }, [tab]);
-  return <main className="main" ref={ref} id="main"><div key={tab} className="in-tab"><P /></div></main>;
+  // Once the page has moved up, the clock of the phone gets a plain ground.
+  const scrolled = useRef(false), onScroll = () => { const on = ref.current!.scrollTop > (tab === 'today' ? 90 : 6); if (on !== scrolled.current) { scrolled.current = on; ref.current!.parentElement!.classList.toggle('scrolled', on); } };
+  return <main className="main" ref={ref} id="main" onScroll={onScroll}><div key={tab} className="in-tab"><P /></div></main>;
 });
 /** Whether something covers the whole page (a focus session, a meal, a photo, the night sky). A sheet only pauses what loops. */
 function useCovered() {
@@ -139,7 +153,7 @@ function Shell({ locked, wide }: { locked: boolean; wide: boolean }) {
   return (
     <div className="shell" inert={locked || covered || undefined}>
       {wide && <nav className="side" aria-label="Sections">
-        <div className="row" style={{ padding: '0 14px 18px', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: '1.125rem' }}>LOG<span className="muted" style={{ fontWeight: 400 }}>/PLAN</span></div>
+        <div className="row" style={{ padding: '0 14px 18px', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: '1.125rem', gap: 10 }}><Logo size={30} /><span>LOG<span className="muted" style={{ fontWeight: 400 }}>/PLAN</span></span></div>
         <Tabs side />
         <button type="button" className="tab" style={{ marginTop: 'auto' }} onClick={() => useApp.getState().open('settings')}><Icon name="gear" />Settings</button>
       </nav>}
@@ -151,6 +165,14 @@ function Shell({ locked, wide }: { locked: boolean; wide: boolean }) {
   );
 }
 const GlancePane = memo(Glance);
+/** Keeps the look on screen in step with what was chosen, with the phone's own setting and with the sun. */
+function LookKeeper() {
+  const { today, min } = useNow(), sun = useSun(today), phoneLight = useMedia('(prefers-color-scheme: light)');
+  const choice = useApp((s) => s.settings.look), space = useApp((s) => s.settings.space);
+  const want = space ? 'space' : baseLook(choice, min, sun, phoneLight), first = useRef(true);
+  useLayoutEffect(() => { const start = first.current; first.current = false; if (start && useLook.getState().look === want) paint(want); else void showLook(want, !start); }, [want]);
+  return null;
+}
 const eclipseUp = () => !!document.querySelector('.eclipse:not([inert])');
 
 export function App() {
@@ -269,6 +291,7 @@ export function App() {
         <ToastZone />
       </div>
       <LiveText />
+      <LookKeeper />
       <LoopPause />
       {locked && <div className="lock" role="dialog" aria-modal="true" aria-label="Log/Plan is locked">
         <span className="accent"><Icon name="lock" size={40} /></span><h1>Locked</h1>

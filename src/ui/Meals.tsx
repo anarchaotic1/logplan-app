@@ -17,9 +17,12 @@ import { removeWithUndo } from './act';
 import { Icon, useArrivals, useGlide } from './common';
 import { dateLabel, longDate } from './Day';
 import { focusSoon } from './Focus';
+import { FOOD, foodOf } from '../lib/food';
+import { useSpace } from '../look';
 
 const TAGS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
-const NO_PHOTO = { background: 'linear-gradient(135deg, var(--surface-2), var(--accent))' };
+/** What a meal without a photo looks like: its food on a plate, found by its name. */
+const Food = ({ name }: { name: string }) => { const [, soft, lines] = FOOD[foodOf(name)]; return <svg viewBox="0 0 64 64" className="food" aria-hidden="true"><circle className="pl" cx="32" cy="32" r="30.5" /><g className="fd"><path className="fs" d={soft} /><path className="fl" d={lines} /></g></svg>; };
 
 /** Addresses of pictures that were shown before, so they are there on the first frame. */
 const seenUrls = new Map<string, string>();
@@ -85,34 +88,35 @@ const DayArc = memo(function DayArc({ meals, isToday, date, first }: { meals: Me
     return () => run.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, isToday, reduce, night]);
-  const sp = arcPoint(at.current);
+  const at0 = arcPoint(at.current), space = useSpace(), label = meals.length ? `Meals along the day: ${meals.map((m) => `${m.name} at ${fmtMin(m.time)}`).join(', ')}` : 'No meals on the day arc yet';
   let lastX = -99;
   return (
     <section className="day-arc" aria-label="Meals along the day">
-      <div className="row between"><span className="label">Horizon{isToday ? ` · now ${fmtMin(min)}` : ''}</span><span className="label">{sun ? `Sunset ${fmtMin(toMin(sun.set))}` : 'No sunset'}</span></div>
-      <svg viewBox="0 0 342 122" role="img" aria-label={meals.length ? `Meals along the day: ${meals.map((m) => `${m.name} at ${fmtMin(m.time)}`).join(', ')}` : 'No meals on the day arc yet'}>
+      <div className="row between"><span className="label">{space ? 'Orbit' : 'Horizon'}{isToday ? ` · now ${fmtMin(min)}` : ''}</span><span className="label">{sun ? `Sunset ${fmtMin(toMin(sun.set))}` : 'No sunset'}</span></div>
+      {space ? <space.MealOrbit meals={meals} min={isToday ? min : null} label={label} /> : <svg viewBox="0 0 342 122" role="img" aria-label={label}>
         <polyline points={line(0, 1)} fill="none" stroke="var(--line-2)" strokeWidth="2" strokeDasharray="3 5" />
         {sun && <polyline points={line(riseT, setT)} fill="none" stroke="var(--muted)" strokeWidth="2" strokeDasharray="3 5" />}
         <line x1="0" y1="96" x2="342" y2="96" stroke="var(--accent)" strokeWidth="1" opacity=".5" />
-        {isToday && <g ref={sunRef} transform={`translate(${sp.x.toFixed(1)} ${sp.y.toFixed(1)})`}>{night
+        {isToday && <g ref={sunRef} transform={`translate(${at0.x.toFixed(1)} ${at0.y.toFixed(1)})`}>{night
           ? <circle r="9" fill="var(--bg)" stroke="var(--text)" strokeWidth="2" />
-          : <><circle r="20" fill="var(--accent)" opacity=".22" /><circle r="11" fill="var(--text)" /></>}</g>}
+          : <><circle r="20" fill="var(--sun-air)" opacity=".25" /><circle r="11" fill="var(--sun)" /></>}</g>}
         {meals.map((m) => { const p = arcPoint(arcPos(m.time)); const show = p.x - lastX > 40; if (show) lastX = p.x; return (
           <g key={m.id}>
             <circle cx={p.x} cy={p.y} r="5.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
             {show && <text x={p.x} y="114" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="11" fill="var(--muted)" aria-hidden="true">{fmtMin(m.time)}</text>}
           </g>); })}
-      </svg>
+      </svg>}
     </section>
   );
 });
 
-/** A meal on the spine: its photo, or a plain disc. */
-function Plate({ meal }: { meal: Meal }) {
-  const url = usePhotoMaybe(meal.photos?.[0], true);
+/** A meal on the spine: its photo, or a drawing of its food. */
+function Plate({ meal, i }: { meal: Meal; i: number }) {
+  const url = usePhotoMaybe(meal.photos?.[0], true), sp = useSpace();
   return (
     <span className="plate" aria-hidden="true">
-      <span className="plate-photo" style={url ? undefined : NO_PHOTO}>{url && <img src={url} alt="" draggable={false} />}</span>
+      {sp && <sp.World i={i} />}
+      {url ? <span className="plate-photo"><img src={url} alt="" draggable={false} /></span> : <Food name={meal.name} />}
     </span>
   );
 }
@@ -184,7 +188,7 @@ const MealRow = memo(function MealRow({ m, i, arrive }: { m: Meal; i: number; ar
   return (
     <button type="button" className={`meal-row${arrive ? ' arrive' : ''}`} style={nth(i)} data-meal={m.id} data-k={m.id}
       onClick={(e) => { haptic(); remember('meal', m.id, m); plateAt(e.currentTarget.querySelector('.plate')); useApp.setState({ mealOpen: m.id }); }}>
-      <Plate meal={m} />
+      <Plate meal={m} i={i} />
       <span className="col grow" style={{ gap: 1 }}>
         <span style={{ fontFamily: 'var(--f-head)', fontSize: '1.0625rem', overflowWrap: 'anywhere' }}>{m.name}</span>
         <span className="label" style={{ order: -1 }}>{m.tag} {fmtMin(m.time)}</span>
@@ -219,7 +223,7 @@ function MealBody({ id }: { id: string }) {
   const got = useLive(async () => { const m = (await db.rec.get(id)) as Meal | undefined; return m && !m.deleted ? m : null; }, [id], undefined as Meal | null | undefined, 'meal');
   const kept = useRef(got); if (got) kept.current = got; // a deleted meal is still drawn while it leaves
   const meal = got ?? kept.current;
-  const reduce = useReduce(), present = useIsPresent();
+  const reduce = useReduce(), present = useIsPresent(), sp = useSpace();
   const hero = usePhotoMaybe(meal?.photos?.[0], false);
   const ref = useRef<HTMLDivElement>(null);
   const close = () => useApp.setState({ mealOpen: null });
@@ -246,7 +250,7 @@ function MealBody({ id }: { id: string }) {
       initial={reduce ? { opacity: 0 } : { opacity: 0, transform: 'scale(0.86)' }} animate={reduce ? { opacity: 1 } : { opacity: 1, transform: 'scale(1)' }}
       exit={{ opacity: 0, ...(reduce ? {} : { transform: 'scale(0.9)' }), transition: { ...LEAVE, opacity: FADE } }} transition={{ ...SCREEN, opacity: FADE }}
       role="dialog" aria-modal="true" aria-label={`${meal.name}, ${meal.tag}, ${fmtMin(meal.time)}`}>
-      <div className="meal-hero" style={hero ? undefined : NO_PHOTO}>{hero && <img src={hero} alt={`Photo of ${meal.name}`} draggable={false} />}</div>
+      <div className={`meal-hero${hero ? '' : ' art'}`}>{!hero && <>{sp && <sp.World i={0} />}<Food name={meal.name} /></>}{hero && <img src={hero} alt={`Photo of ${meal.name}`} draggable={false} />}</div>
       <div className="meal-bar">
         <button type="button" className="icon-btn" aria-label="Close meal" onClick={close}><Icon name="close" /></button>
         <button type="button" className="icon-btn" aria-label={`Delete ${meal.name}`} onClick={() => { close(); void removeWithUndo(meal, 'Meal'); }}><Icon name="trash" /></button>

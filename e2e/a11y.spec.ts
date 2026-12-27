@@ -181,7 +181,7 @@ test('keyboard: visible focus, sheets trap focus and give it back, Escape closes
   await expect(page.getByRole('searchbox')).toBeFocused();
   await page.getByRole('searchbox').blur();
   await page.keyboard.press('t');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday 13 November');
 });

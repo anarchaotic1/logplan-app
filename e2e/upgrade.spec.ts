@@ -17,7 +17,7 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   test.skip(test.info().project.name !== 'phone', 'checked once');
   await page.clock.setFixedTime(NOW);
   await page.goto('/'); // creates the empty database with the real schema
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   await page.evaluate(async (recs) => {
     const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
     await new Promise<void>((res) => { const tx = db.transaction(['rec', 'kv', 'photos'], 'readwrite'); for (const r of recs) tx.objectStore('rec').put(r);
@@ -27,7 +27,7 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
       tx.oncomplete = () => { db.close(); res(); }; });
   }, V2_RECORDS as any[]);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good afternoon, Hari');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today, Saturday 14 November');
   const m = main(page);
   // Walk through the app the way a first launch after the update would.
   await m.getByRole('button', { name: 'Previous day' }).click();
@@ -76,7 +76,7 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   expect(after2).toHaveLength(V2_RECORDS.length); // nothing added, nothing removed (hidden journal, review and study records included)
   // Old settings were kept and the new ones got their defaults. Today has the strip, whatever was chosen for the sky.
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good afternoon, Hari');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today, Saturday 14 November');
   await expect(main(page).locator('.strip')).toHaveCount(1);
   const st = await page.evaluate(async () => {
     const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
@@ -91,7 +91,7 @@ test('plate groups, macros and calories logged before 2.5.3 are off every screen
   test.skip(test.info().project.name !== 'phone', 'checked once');
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   const old = { id: 'mx', type: 'meal', updatedAt: V2_RECORDS[0].updatedAt, date: '2026-11-14', time: 780, name: 'Dal rice', tag: 'Lunch', groups: [true, false, true, false], macros: { protein: 31, carbs: 77, fat: 13 }, calories: 547 };
   const targets = { protein: 111, carbs: 222, fat: 66 };
   await page.evaluate(async ({ old, targets }) => {
@@ -101,7 +101,7 @@ test('plate groups, macros and calories logged before 2.5.3 are off every screen
       tx.oncomplete = () => { db.close(); res(); }; });
   }, { old, targets });
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good afternoon, Hari');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today, Saturday 14 November');
   const m = main(page), numbers = /kcal|calories|macros|grams|groups|protein|carbs|547|\b31\b|\b77\b/i;
   await tab(page, 'Meals');
   await expect(m.getByRole('button', { name: /^Dal rice Lunch 13:00/ })).toBeVisible();
