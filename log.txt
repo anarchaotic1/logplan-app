@@ -1,0 +1,86 @@
+sdk 28 Sun Dec 27 14:10:00 IST 2026
+--- 2.6 with data, then 2.7 over it
+FAIL 2.6 with data, then 2.7 over it Error: the app did not come up
+    at page (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:36:9)
+    at async start (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:44:83)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:62:40
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:61:1
+--- widgets before and after they are added from the app
+FAIL widgets before and after they are added from the app Error: "SyntaxError: Unexpected token ."
+    at js (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:39:189)
+    at async click (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:40:67)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:72:3
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:71:1
+--- a tick on Horizon
+FAIL a tick on Horizon Error: no widget with /^Complete: /
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:82:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:84:11
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:83:1
+--- tick and take back at once
+FAIL tick and take back at once Error: no widget with /^Complete: Mail/
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:82:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:91:11
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:90:1
+--- habits
+FAIL habits Error: no widget with /^Water, /
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:82:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:95:11
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:94:1
+--- Quick add
+FAIL Quick add Error: no widget with /^Add a to-do$/
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:82:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:101:9
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:99:1
+--- the calendar
+
+
+
+
+
+
+
+
+Row: 0 _id=1, title=Design review, calendar_id=1, dtstart=1798371000000
+Row: 1 _id=2, title=Stand-up, calendar_id=1, dtstart=1797825600000
+Row: 2 _id=3, title=Call Mom, calendar_id=2, dtstart=1798380000000
+Row: 3 _id=4, title=Derby, calendar_id=3, dtstart=1798381800000
+Row: 4 _id=5, title=Diwali holiday, calendar_id=2, dtstart=1798329600000
+FAIL the calendar Error: the app did not come up
+    at page (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:36:9)
+    at async start (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:44:83)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:113:3
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:107:1
+--- looks
+FAIL looks Error: the app did not come up
+    at page (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:36:9)
+    at async start (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:44:83)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:127:5
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:125:1
+--- the lock
+FAIL the lock Error: "SyntaxError: Unexpected token ."
+    at js (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:39:189)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:133:3
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:132:1
+--- time goes on without the app
+FAIL time goes on without the app Error: the app did not come up
+    at page (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:36:9)
+    at async start (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:44:83)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:139:3
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:137:1
+--- after a restart of the phone
+FAIL after a restart of the phone Error: no widget with /^Complete: /
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:82:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:147:13
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:146:1
+FAILED: 2.6 with data, then 2.7 over it; widgets before and after they are added from the app; a tick on Horizon; tick and take back at once; habits; Quick add; the calendar; looks; the lock; time goes on without the app; after a restart of the phone
