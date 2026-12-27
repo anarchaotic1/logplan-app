@@ -430,7 +430,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape'); await noDialog(page);
   await m.getByRole('button', { name: 'Settings' }).click();
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.7.0');
+  await expect(set).toContainText('Log/Plan 2.7.1');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);

@@ -43,21 +43,30 @@ export async function loadSpace(): Promise<Space> {
   return space;
 }
 
-/** What is moving now. Asking for another look, or for the same one again, first puts the last change to its end. */
-let end: (() => void) | null = null, asked = 0;
-export const turning = () => !!end;
+/** What is moving now. A flight can only be put to its end; Sunrise can also turn round halfway, or hurry when something else has to follow it. */
+interface Moving { stop(): void; steer?(look: Look): void; rush?(): Promise<void> }
+let moving: Moving | null = null, asked = 0, heading: Look | null = null;
+export const turning = () => !!moving;
+/** The look that was asked for last. While one opens over the other this is where it is going, which a second press has to take back. */
+export const headed = () => heading ?? useLook.getState().look;
+/** The end of a flight fades out over the app. A new change waits for it, so that it is not in the picture of the old screen. */
+const landed = () => { const f = [...document.querySelectorAll('.sp-film')].flatMap((e) => e.getAnimations()); f.forEach((a) => a.updatePlaybackRate(3)); return f.length ? Promise.allSettled(f.map((a) => a.finished)) : null; };
 export async function showLook(look: Look, move = true) {
   const mine = ++asked;
-  end?.();
+  heading = look;
   if (look === 'space') { await loadSpace(); if (mine !== asked) return; }
+  if (moving?.steer && look !== 'space') { moving.steer(look); return; }
+  if (moving?.rush) { await moving.rush(); if (mine !== asked) return; }
+  moving?.stop();
+  if (look !== useLook.getState().look && move && !document.hidden) { const fade = landed(); if (fade) { await fade; if (mine !== asked) return; } }
   const from = useLook.getState().look;
   if (look === from) { paint(look); return; }
   if (!move || document.hidden) { apply(look); return; }
-  const done = () => { if (end === stop) end = null; };
-  let stop: () => void;
-  if ((look === 'space' || from === 'space') && !reducedNow()) stop = useLook.getState().space!.fly(look, from, () => apply(look), done);
-  else stop = turn(look, done);
-  end = stop;
+  let me: Moving | null = null, over = false;
+  const done = () => { over = true; if (moving === me) moving = null; };
+  if ((look === 'space' || from === 'space') && !reducedNow()) me = { stop: useLook.getState().space!.fly(look, from, () => apply(look), done) };
+  else me = turn(look, done);
+  if (me && !over) moving = me;
 }
 
 const sine = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
@@ -65,10 +74,13 @@ const MS = { light: 1500, dark: 1400 };
 interface Turn { ready: Promise<void>; finished: Promise<void>; skipTransition(): void }
 /** Sunrise. The browser takes a picture of the old screen; the new one opens in a circle behind a sun that climbs from below the edge
  *  to the sun on Today. Going dark, the same path runs backwards. With reduced motion, and in a WebView without view transitions, it
- *  is a plain change. */
-function turn(look: Look, done: () => void): () => void {
+ *  is a plain change.
+ *
+ *  There is one transition at a time. Asking for the look it came from does not start a second one: the sun turns round where it is and the
+ *  opening closes again, as often as it is asked. Two transitions that overlap would share their names and the classes on the page. */
+function turn(look: Look, done: () => void): Moving | null {
   const doc = document as Document & { startViewTransition?: (f: () => void) => Turn };
-  if (!doc.startViewTransition || reducedNow()) { apply(look); done(); return () => {}; }
+  if (!doc.startViewTransition || reducedNow()) { apply(look); done(); return null; }
   const root = document.documentElement, toLight = look === 'light', w = innerWidth, h = innerHeight;
   const at = document.querySelector('.hz-disc')?.getBoundingClientRect(), seen = at && at.top > -10 && at.bottom < h && !document.querySelector('.sheet');
   const bx = seen ? at.left + at.width / 2 : w - 44, by = seen ? at.top + at.height / 2 : h * 0.13;
@@ -76,9 +88,34 @@ function turn(look: Look, done: () => void): () => void {
   if (extra[2]) extra[2].innerHTML = Array.from({ length: 20 }, (_, k) => { const r = k % 4 ? 1.5 : 2.6; return `<i style="left:${(k * 61.8 + 7) % 100}%;top:${(k * 38.2 + (k % 5) * 9) % 86}%;width:${r}px;height:${r}px"></i>`; }).join('');
   root.classList.add(...cls);
   const run: Animation[] = [];
-  const clean = () => { run.forEach((a) => a.cancel()); extra.forEach((e) => e.remove()); root.classList.remove(...cls); done(); };
-  const vt = doc.startViewTransition(() => { apply(look); document.body.append(...extra); });
+  let to: Look = look, speed = 1, over = false, hold: Animation | undefined;
+  /** Runs once, whatever ends the turn: its last frame, a new size of the window, the page going out of sight, or `stop`. */
+  const finish = () => {
+    if (over) return; over = true;
+    // The look that was asked for last is in place, and its styles are worked out, before the pictures go and colours may fade again.
+    if (useLook.getState().look !== to) { apply(to); void root.offsetWidth; }
+    vt.skipTransition(); hold?.cancel(); run.forEach((a) => a.cancel()); extra.forEach((e) => e.remove()); root.classList.remove(...cls, 'back');
+    removeEventListener('pointerdown', press, true); done();
+  };
+  const play = () => {
+    const back = to !== look, rate = back ? -speed : speed;
+    if (back && !Number(run[0]?.currentTime)) return finish(); // nothing has opened yet
+    root.classList.toggle('back', back);
+    // Going back, the transition must not end by itself at the first frame: the app underneath still has the other look then.
+    if (back) hold ??= root.animate(null, { duration: 1e8, pseudoElement: '::view-transition' }); else { hold?.cancel(); hold = undefined; }
+    run.forEach((a) => { a.updatePlaybackRate(rate); a.play(); });
+  };
+  /** Chrome gives every press during a transition to the page itself, not to what is under the finger. The switches still take theirs. */
+  const press = (e: PointerEvent) => {
+    if (e.target !== root || e.button || !e.isPrimary) return;
+    const b = [...document.querySelectorAll<HTMLElement>('.dn,.hz-disc,[data-looks] button')].find((x) => { const r = x.getBoundingClientRect(); return !x.closest('[inert]') && e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom; });
+    b?.click();
+  };
+  addEventListener('pointerdown', press, true);
+  const vt = doc.startViewTransition(() => { if (over) return; apply(look); document.body.append(...extra); });
   vt.ready.then(() => {
+    if (over) return;
+    if (to !== look) return finish();
     // Everything on whole pixels of the screen, one step per frame at 120 Hz, so the picture in the opening cannot shift or shimmer.
     const d = devicePixelRatio || 1, q = (v: number) => Math.round(v * d) / d, ms = MS[toLight ? 'light' : 'dark'], n = Math.round(ms / 8.33);
     const R = Math.max(Math.hypot(bx, by), Math.hypot(w - bx, by), Math.hypot(bx, h - by), Math.hypot(w - bx, h - by)) * 1.02 + 4;
@@ -97,7 +134,13 @@ function turn(look: Look, done: () => void): () => void {
     const go = (what: string, frames: Keyframe[]) => run.push(root.animate(frames, { duration: ms, fill: 'both', easing: 'linear', pseudoElement: `::view-transition-${what}` }));
     go(toLight ? 'new(root)' : 'old(root)', hole); go('group(vt-rim)', rim); go('group(vt-sun)', sun);
     if (!toLight) go('group(vt-stars)', [{ opacity: 0 }, { opacity: 0, offset: 0.36 }, { opacity: 1, offset: 0.62 }, { opacity: 1, offset: 0.76 }, { opacity: 0 }]);
+    run[0].onfinish = () => { if (to !== look) finish(); };
+    if (speed !== 1) play();
   }).catch(() => {});
-  vt.finished.then(clean, clean);
-  return () => { vt.skipTransition(); clean(); };
+  vt.finished.then(finish, finish);
+  return {
+    stop: finish,
+    steer: (next) => { if (over || next === to) return; to = next; speed = 1; if (run.length) play(); },
+    rush: () => { speed = 6; if (run.length) play(); return vt.finished.then(finish, finish); },
+  };
 }
