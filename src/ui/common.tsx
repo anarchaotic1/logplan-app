@@ -113,10 +113,11 @@ export function SwipeRow({ onCommit, children, k, arrive }: { onCommit: (el: HTM
 }
 const FOCUSABLE = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 /** Modal sheet: traps focus and closes on Escape. The store gives focus back to what opened it. */
-export function Sheet({ open, ...p }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export interface SheetBack { to: string; go: () => void }
+export function Sheet({ open, ...p }: { open: boolean; onClose: () => void; title: string; back?: SheetBack; children: ReactNode }) {
   return <AnimatePresence>{open && <SheetParts key="sheet" {...p} />}</AnimatePresence>;
 }
-function SheetParts({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
+function SheetParts({ onClose, title, back, children }: { onClose: () => void; title: string; back?: SheetBack; children: ReactNode }) {
   const reduce = useReduce(), present = useIsPresent();
   const ref = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
   const drag = useDragControls();
@@ -130,6 +131,14 @@ function SheetParts({ onClose, title, children }: { onClose: () => void; title: 
     mo.observe(b, { childList: true });
     return () => { mo.disconnect(); clearTimeout(t); };
   }, []);
+  // Another page in the same sheet starts at its top, with the focus in the sheet.
+  const page = useRef(title);
+  useEffect(() => {
+    if (page.current === title) return;
+    page.current = title;
+    body.current!.scrollTop = 0;
+    if (!ref.current!.contains(document.activeElement)) ref.current!.focus({ preventScroll: true });
+  }, [title]);
   useEffect(() => {
     if (!present) return;
     const key = (e: KeyboardEvent) => {
@@ -158,7 +167,8 @@ function SheetParts({ onClose, title, children }: { onClose: () => void; title: 
       onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) { speed.current = Math.max(0, i.velocity.y); onClose(); } }}>
       <div className="grab" aria-hidden="true" onPointerDown={(e) => drag.start(e)} style={{ touchAction: 'none' }} />
       <div className="row between" style={{ marginBottom: 8, touchAction: 'none' }} onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) drag.start(e); }}>
-        <h2>{title}</h2>
+        {back && <button type="button" className="icon-btn bare" style={{ marginLeft: -12 }} aria-label={`Back to ${back.to}`} onClick={back.go}><Icon name="left" /></button>}
+        <h2 className="grow">{title}</h2>
         <button type="button" className="icon-btn bare" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
       </div>
       <div className="sheet-body" ref={body}>{children}</div>

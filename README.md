@@ -9,12 +9,12 @@ Screenshots of every screen are in [`docs/screenshots`](docs/screenshots).
 
 ## What is in the app
 
-Four tabs and a quick-capture button. Settings opens from the gear in the Today header.
+Four tabs and a quick-capture button. Settings opens from the gear in the Today header. Its first part, **Planning**, has the countdowns, day templates, repeating blocks and to-dos, the day-start hour and the categories.
 
 | Tab | What it does |
 | --- | --- |
 | **Today** | The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
-| **Calendar** | A month grid with a completion ring per day and marks for meals, sleep and countdowns. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. One search box finds blocks, to-dos, meals and journal lines on any day. **Setup** (countdowns, day templates, repeating blocks and to-dos, day-start hour, categories) is the second segment at the top. |
+| **Calendar** | A month grid with a completion ring per day and marks for meals, sleep and countdowns. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. |
 | **Meals** | A header card with the day drawn as the sun's path and a dot per meal. Meals sit on a time line; each shows its photo with four small satellites for what was on the plate (protein, veg, carbs, fruit or dairy). Tap a meal to open it full screen: plate groups, and photos from the camera or gallery. Nothing to count. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
 
@@ -30,6 +30,8 @@ today, `←` `→` change day, `/` searches.
 - **Meals has a new icon**, a steaming bowl, in the tab bar and in the side bar of the laptop version. No other icon changed.
 - **No macros or calories on screen.** The macro rings, the fields for grams and calories in a meal, and their settings are gone. The header of Meals is now the sun's path alone, so it no longer flips. What was on the plate (protein, veg, carbs, fruit or dairy) is still four taps.
 - **What was logged is kept.** `macros` and `calories` on a meal and `showCalories` and `macroTargets` in the settings are stored, backed up and synced as before. A later version can show them again behind an optional Pro Mode switch.
+- **Calendar is only the calendar.** The month, and the day you pick (today when it opens). **Setup moved into Settings**, at the top, as **Planning**: countdowns, day templates, repeating blocks and to-dos, and day and categories each open a page of their own, with a way back. Everything in them is kept.
+- **Search in the Calendar is an icon** at the top right. It opens the search box; the cross, `Esc` or Android's Back closes it. `/` works as before.
 - The line with the date reads "Sun 27 Dec · Week 52", with a capital W.
 
 ### Changed in v2.5.2 (from v2.5.1)

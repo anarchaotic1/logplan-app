@@ -215,7 +215,10 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await m.getByRole('button', { name: 'Back to the month' }).click();
   await expect(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
   // Search across all days, then jump to the day.
-  await m.getByRole('searchbox', { name: 'Search all days' }).fill('dal rice');
+  await expect(m.getByRole('searchbox')).toHaveCount(0); // a small icon until it is needed
+  await m.getByRole('button', { name: 'Search all days' }).click();
+  await expect(m.getByRole('searchbox', { name: 'Search all days' })).toBeFocused();
+  await m.getByRole('searchbox').fill('dal rice');
   await expect(m.getByRole('region', { name: 'Search results' })).toContainText('Meal');
   await m.getByRole('searchbox').fill('rtl review');
   await expect(m.getByRole('status')).toContainText('60+ results');
@@ -229,23 +232,51 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/ (November|October)$/);
   await m.getByRole('button', { name: 'Back to the month' }).click();
   await expect(m.getByRole('searchbox')).toHaveValue('rtl review');
-  await m.getByRole('button', { name: 'Clear search' }).click();
+  await m.getByRole('button', { name: 'Close search' }).click();
+  await expect(m.getByRole('searchbox')).toHaveCount(0);
+  await expect(m.getByRole('button', { name: 'Search all days' })).toBeFocused();
   // Month navigation.
   await m.getByRole('button', { name: 'Previous month' }).click();
   await expect(page.getByRole('heading', { name: 'October 2026' })).toBeVisible();
   await m.getByRole('button', { name: 'This month' }).click();
-  // Setup lives here.
-  await m.getByRole('button', { name: 'Setup' }).click();
-  await expect(m.getByRole('button', { name: /Edit countdown IELTS exam/ })).toBeVisible();
-  await m.getByRole('textbox', { name: /Name for a template/ }).fill('Standard day');
-  await m.getByRole('region', { name: 'Day templates' }).getByRole('button', { name: 'Save' }).click();
-  await expect(m.getByText(/Standard day/).first()).toBeVisible();
-  await m.getByRole('textbox', { name: 'New category' }).fill('Errands');
-  await m.getByRole('region', { name: 'Day and categories' }).getByRole('button', { name: 'Add' }).click();
-  await expect(m.getByRole('button', { name: 'Remove category Errands' })).toBeVisible();
+  // What was Setup in the Calendar is Planning in Settings since 2.5.3: four rows, each a page of its own with a way back.
+  await expect(m.getByRole('button', { name: 'Setup' })).toHaveCount(0);
+  await tab(page, 'Today');
+  await m.getByRole('button', { name: 'Settings' }).click();
+  const setup = page.getByRole('dialog'), plan = setup.getByRole('region', { name: 'Planning' });
+  await expect(plan.getByRole('button', { name: /^Countdowns/ })).toContainText('1 coming up');
   await settle(page);
-  await shot(page, '10-setup');
-  await m.getByRole('button', { name: 'Month', exact: true }).click();
+  await shot(page, '10-planning');
+  await plan.getByRole('button', { name: /^Countdowns/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Countdowns' })).toBeVisible();
+  await setup.getByRole('button', { name: /Edit countdown IELTS exam/ }).click();
+  await expect(setup.getByLabel('Label')).toHaveValue('IELTS exam');
+  await setup.getByRole('button', { name: 'Back to Countdowns' }).click();
+  await setup.getByRole('button', { name: 'Add countdown' }).click();
+  await setup.getByLabel('Label').fill('Trip'); await setup.getByLabel('Date').fill('2026-12-20');
+  await setup.getByRole('button', { name: 'Save' }).click(); // saving goes back to the list
+  await expect(setup.getByRole('button', { name: /Edit countdown Trip/ })).toContainText('36 days');
+  await setup.getByRole('button', { name: /Edit countdown Trip/ }).click();
+  await setup.getByRole('button', { name: 'Delete countdown' }).click();
+  await expect(setup.getByRole('button', { name: /Edit countdown Trip/ })).toHaveCount(0);
+  await setup.getByRole('button', { name: 'Back to Settings' }).click();
+  await plan.getByRole('button', { name: /^Day templates/ }).click();
+  await setup.getByRole('textbox', { name: /Name for a template/ }).fill('Standard day');
+  await setup.getByRole('button', { name: 'Save' }).click();
+  await expect(setup.getByText(/^Standard day/).first()).toBeVisible();
+  await setup.getByRole('button', { name: 'Back to Settings' }).click();
+  await expect(plan.getByRole('button', { name: /^Day templates/ })).toContainText('1 template');
+  await plan.getByRole('button', { name: /^Repeating/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Repeating blocks and to-dos' })).toBeVisible();
+  await setup.getByRole('button', { name: 'Back to Settings' }).click();
+  await plan.getByRole('button', { name: /^Day and categories/ }).click();
+  await setup.getByRole('textbox', { name: 'New category' }).fill('Errands');
+  await setup.getByRole('button', { name: 'Add' }).click();
+  await expect(setup.getByRole('button', { name: 'Remove category Errands' })).toBeVisible();
+  await settle(page);
+  await shot(page, '10b-day-and-categories');
+  await page.keyboard.press('Escape'); // closes the whole sheet, not one level
+  await noDialog(page);
 
   // ---- Meals, with a photo ----
   await tab(page, 'Meals');
