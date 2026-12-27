@@ -46,7 +46,7 @@ const check = async (page: Page, where: string) => {
   await settle(page, 700);
   let seen = await axe(page, where);
   // A notice caught halfway through its fade-out has no contrast to measure: look again. A real fault is still there the second time.
-  if (seen.some((v) => v.includes('.toast'))) { await settle(page, 600); seen = await axe(page, where); }
+  for (let i = 0; i < 3 && seen.some((v) => /\.toast|\.t-tx/.test(v)); i++) { await settle(page, 600); seen = await axe(page, where); }
   found.push(...seen, ...(await targetsAndText(page, where)));
 };
 

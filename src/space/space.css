@@ -45,7 +45,7 @@ html[data-look=space] .cal-cell.sel{border-color:#BDA4FF;background:rgba(60,40,1
 /* meals as small worlds */
 .sp-world{position:absolute;inset:0;width:100%;height:100%;overflow:visible}html[data-look=space] .plate .food .pl,html[data-look=space] .meal-hero .pl{fill:none;stroke:none}html[data-look=space] .plate .food{position:absolute;inset:14px;width:56px;height:56px}
 html[data-look=space] .food .fs{fill:rgba(92,225,230,.26);stroke:#8FF3FF}html[data-look=space] .food .fl{stroke:#fff}
-html[data-look=space] .meal-hero{background:radial-gradient(circle at 50% 60%,#2A1766,#0A0A28 62%,#000)}html[data-look=space] .meal-hero .sp-world{inset:auto;position:relative;width:180px;height:180px;grid-area:1/1;margin-top:28px}html[data-look=space] .meal-hero .food{grid-area:1/1;width:104px;height:104px}
+html[data-look=space] .meal-hero{background:radial-gradient(circle at 50% 60%,#2A1766,#0A0A28 62%,#000)}html[data-look=space] .meal-hero .sp-world{inset:auto;position:relative;width:180px;height:180px;grid-area:1/1;margin-top:28px}html[data-look=space] .meal-hero .food{position:relative;grid-area:1/1;width:104px;height:104px}
 html[data-look=space] .spine::before{background:repeating-linear-gradient(#8E97D6 0 2px,transparent 2px 9px);width:2px;opacity:.8}
 html[data-look=space] .tl-now{background:linear-gradient(90deg,#FFC46B,#FF7AC8)}.tl-now .sp-ship{position:absolute;right:4px;top:-14px}
 html[data-look=space] .legend i{box-shadow:0 0 6px var(--a50)}

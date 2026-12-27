@@ -357,6 +357,7 @@ html.rm .orb-liq svg{animation:none!important}
   .sheet{bottom:auto;top:50%;border-bottom:1px solid var(--line-2);border-radius:var(--r-xl);max-height:86%;translate:0 -50%;padding-top:20px}
   .sheet .grab{display:none}
   .toast-zone{left:0;right:0;justify-items:center;bottom:28px}
+  .toast{width:min(440px,calc(100% - 32px));transform-origin:50% 100%}
 }
 @media (pointer:fine){
   .cursor-dot,.cursor-ring{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;z-index:200;transform:translate(-100px,-100px);will-change:transform}
