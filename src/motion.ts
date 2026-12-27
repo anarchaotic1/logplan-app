@@ -99,12 +99,3 @@ export function initPress(): () => void {
   evs.forEach((n) => window.addEventListener(n, off, { capture: true, passive: true }));
   return () => { off(); document.removeEventListener('pointerdown', down, { capture: true }); evs.forEach((n) => window.removeEventListener(n, off, { capture: true })); };
 }
-
-/** Endless movements (a plate's satellites) stop while they are off screen. Use as a ref. */
-let io: IntersectionObserver | undefined;
-export const loopRef = (el: Element | null) => {
-  if (!el || typeof IntersectionObserver === 'undefined') return;
-  io ??= new IntersectionObserver((es) => { for (const e of es) e.target.toggleAttribute('data-off', !e.isIntersecting); });
-  const o = io; o.observe(el);
-  return () => o.unobserve(el);
-};

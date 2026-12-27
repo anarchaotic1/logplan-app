@@ -11,24 +11,34 @@ export interface Settings {
   name: string; startHour: number; lock: boolean; remindLead: number; sleepTarget: number;
   /** 'system' follows the phone's "remove animations" setting; the other two override it. */
   motion: 'system' | 'reduce' | 'full'; haptics: boolean; largeText: boolean; cats: string[];
-  /** v2.2: `sky` chose between the night sky and a ring until 2.4; nothing reads it since 2.5, it is kept for older versions. Calories hidden unless asked for, daily macro targets in grams,
+  /** v2.2: `sky` chose between the night sky and a ring until 2.4; nothing reads it since 2.5, it is kept for older versions. `showCalories` and `macroTargets` (grams a day) are kept in the same way since 2.5.3, for Pro Mode. Also new in 2.2:
    *  focus length in minutes, and where the sky is computed for ('default' = Bengaluru; the position never leaves the device unless settings sync). */
   sky: boolean; showCalories: boolean; macroTargets: { protein: number; carbs: number; fat: number }; focusLen: number;
   place: { mode: 'default' | 'device' | 'manual'; lat: number; lon: number };
   /** The order of the parts of a day, the same on every day. Read it through dayOrder(). */
   dayOrder: DayPart[];
+  /** v2.6: the look. 'phone' follows the phone's own light or dark setting, 'sunset' is light from sunrise to sunset. The hidden space look
+   *  lies on top of it: `space` is whether it is on, `spaceFound` whether it was ever found (only then do the Settings mention it). */
+  look: LookChoice; space: boolean; spaceFound: boolean;
 }
+export type LookChoice = 'dark' | 'light' | 'phone' | 'sunset';
 export const DEFAULTS: Settings = { name: '', startHour: 0, lock: false, remindLead: 10, sleepTarget: 480, motion: 'system', haptics: true, largeText: false, cats: [...CATS],
-  sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS] };
-export interface SheetState { kind: string; props?: any }
-export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
+  sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS],
+  look: 'dark', space: false, spaceFound: false };
+/** `back` is the sheet this one was opened from. */
+export interface SheetState { kind: string; props?: any; back?: SheetState }
+export interface Toast { id: number; text: string; ms: number; action?: { label: string; run: () => void } }
 
 interface State {
   tab: Tab; date: ISODate; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; focusHidden: boolean; mealOpen: string | null;
   /** The night sky: the day it belongs to, and the point on screen it opens from. */
   skyOpen: { date: ISODate; x: number; y: number } | null;
+  /** The search box of the Calendar is open. */
+  calFind: boolean;
   sheet: SheetState | null; toast: Toast | null; live: string; settings: Settings; ready: boolean;
   setTab(t: Tab): void; setDate(d: ISODate): void; setCalDay(d: ISODate | null): void; open(kind: string, props?: any): void; close(): void;
+  /** One level deeper in the open sheet, and back up (closes the sheet at the top level). */
+  go(kind: string, props?: any): void; back(): void;
   say(text: string, action?: Toast['action']): void; announce(text: string): void;
   setSetting<K extends keyof Settings>(k: K, v: Settings[K]): void; load(): Promise<void>;
 }
@@ -52,7 +62,7 @@ const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useApp = create<State>((set, get) => ({
-  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null, skyOpen: null,
+  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null, skyOpen: null, calFind: false,
   sheet: null, toast: null, live: '', settings: DEFAULTS, ready: false,
   // Tabs swap at once and nothing is held back while a page settles, so quick taps always end on the last one.
   setTab: (tab) => { if (tab !== get().tab) set({ tab }); },
@@ -61,11 +71,13 @@ export const useApp = create<State>((set, get) => ({
   // The control that opened a sheet gets focus back when the sheet closes (it may be hidden while the sheet is up).
   open: (kind, props) => { if (!get().sheet) opener = document.activeElement as HTMLElement | null; set({ sheet: { kind, props } }); },
   close: () => { set({ sheet: null }); const el = opener; opener = null; requestAnimationFrame(() => { if (el?.isConnected && !get().sheet) el.focus({ preventScroll: true }); }); },
+  go: (kind, props) => { const back = get().sheet; if (back) set({ sheet: { kind, props, back } }); else get().open(kind, props); },
+  back: () => { const b = get().sheet?.back; if (b) set({ sheet: b }); else get().close(); },
   say: (text, action) => {
     clearTimeout(toastTimer);
-    const id = Date.now();
-    set({ toast: { id, text, action } });
-    toastTimer = setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, action ? 7000 : 3000);
+    const id = Date.now(), ms = action ? 7000 : 3000;
+    set({ toast: { id, text, ms, action } });
+    toastTimer = setTimeout(() => { if (get().toast?.id === id) set({ toast: null }); }, ms);
   },
   // Screen readers only announce a change, so the same sentence twice in a row gets an invisible suffix.
   announce: (text) => set({ live: text === get().live ? `${text} ` : text }),

@@ -5,6 +5,7 @@ import { DEFAULT_PLACE, moon as moonAt, shower, starsLit, sunTimes, tonight, typ
 import { haptic } from '../lib/native';
 import { useReduce } from '../hooks';
 import { useApp } from '../store';
+import { useSpace } from '../look';
 
 /** Where the sky is computed for: the chosen coordinates, or Bengaluru. */
 export function usePlace(): Place {
@@ -18,7 +19,8 @@ const hm = (d: Date) => fmtMin(d.getHours() * 60 + d.getMinutes());
 /** The quiet background: nine still stars, three of them twinkle. CSS only. */
 const BG: [number, number, number][] = [[9, 12, 2], [84, 8, 2], [93, 37, 1.5], [5, 64, 1.5], [91, 86, 2], [52, 4, 1.5], [76, 55, 1.5], [28, 30, 1.5], [15, 92, 1.5]];
 export function SkyBackground() {
-  return <div className="sky-bg" aria-hidden="true">{BG.map(([x, y, r], i) => <i key={i} className={i < 3 ? 'tw' : ''} style={{ left: `${x}%`, top: `${y}%`, width: r, height: r, animationDelay: `${i * 1.3}s` }} />)}</div>;
+  const sp = useSpace();
+  return <div className="sky-bg" aria-hidden="true">{sp && <sp.Night />}{BG.map(([x, y, r], i) => <i key={i} className={i < 3 ? 'tw' : ''} style={{ left: `${x}%`, top: `${y}%`, width: r, height: r, animationDelay: `${i * 1.3}s` }} />)}</div>;
 }
 
 /** Things found once are remembered, so the first-time flourish is not repeated. */

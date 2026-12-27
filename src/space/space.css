@@ -1,0 +1,53 @@
+/* The hidden space look. Tokens first, then what only space has. Loaded with the look itself; the light and dark looks use nothing from here but the ship behind the hills. */
+html[data-look=space]{
+  --accent:#5CE1E6;--bg:#000;--text:#F5F7FF;--muted:#AEB8DA;--ink:#04051A;--danger:#FF9D9D;
+  --blue:#7FA6FF;--violet:#BDA4FF;--green:#7CF5B8;--warm:#FFC46B;--pink:#FF9CD3;--lime:#D8F07A;--pill:#2A1F66;
+  --sheet:#080919;--bar:#0A0C20;--toast:#12143A;--surface:#080A1C;--surface-2:#12143A;--line:#262B5C;--line-2:#5058A0;
+  --track:rgba(170,180,255,.2);--focus:#fff;--glow:#1B1450;--scrim:rgba(0,0,6,.72);--shadow:rgba(0,0,0,.7);--spark:#fff;--glint:#fff;--glint-2:#C2A8FF;--sun:#fff;--sun-air:#8FF3FF;color-scheme:dark}
+/* the ship behind the hills, unseen until the sun or moon is held */
+.hz-bay{position:absolute;left:0;right:0;top:0;height:160px;overflow:hidden}.hz-pad{position:absolute;top:102.8px;margin-left:-27.2px;visibility:hidden}.hz-bay[data-side=left] .hz-pad{left:26%}.hz-bay[data-side=right] .hz-pad{left:74%}.sp-ship{display:block;overflow:visible;flex:none}
+.sp-hold{position:absolute;inset:-6px;pointer-events:none;color:#5CE1E6;z-index:2}html[data-look=light] .sp-hold{color:#2C52D0}html[data-look=space] .sp-hold{color:#FF9CD3}
+.sp-hold svg{position:absolute;inset:0;width:100%;height:100%}.sp-hold b{position:absolute;inset:0;display:grid;place-items:center;font:600 19px/1 'Space Grotesk',sans-serif;color:#0B1736}
+.sp-film{position:fixed;inset:0;width:100%;height:100%;z-index:95;cursor:pointer;background:#000;touch-action:manipulation}
+/* sky */
+html[data-look=space] .sky-bg i{opacity:.7}
+.sp-sky{position:absolute;left:0;top:0;height:100%;width:126%;background:#000 var(--sp-sky) 0 0/100% 100% no-repeat;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.sp-dim{position:absolute;inset:0;background:linear-gradient(rgba(0,0,8,.62),rgba(0,0,8,.5));opacity:1;transition:opacity .5s}
+html:has(.hz) .sp-dim{opacity:0}
+.sp-limb{inset:0;background:var(--sp-limb) 0 0/100% 100% no-repeat;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+.sp-stop{width:8px;height:8px;margin:-4px;border-radius:50%;background:#05061A;box-shadow:0 0 0 1.6px #C9D2FF}
+.sp-stop.on{background:#5CE1E6;box-shadow:0 0 0 2px #05061A,0 0 10px 2px rgba(92,225,230,.8)}.sp-stop.cur{background:#FFC46B;box-shadow:0 0 0 2px #05061A,0 0 12px 3px rgba(255,196,107,.8)}
+.sp-stop.small{width:6px;height:6px;margin:-3px}
+.sp-shoot{left:4%;top:10px;width:92px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#BFA9FF 60%,#fff);opacity:0;transform-origin:100% 50%}
+.hz-disc.ship-d::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(closest-side,rgba(123,92,255,.55),rgba(92,225,230,.16) 55%,transparent)}.ship-d .sp-ship{position:relative}
+html[data-look=space] .hz-bar .icon-btn{background:rgba(8,9,30,.8);border-color:var(--line-2)}
+.sp-home{width:60px;height:48px;display:grid;place-items:center start;border-radius:24px;flex:none}.sp-home .dn-track{background:rgba(8,9,30,.8);box-shadow:inset 0 0 0 1.5px var(--line-2)}.sp-home .sp-ship{position:absolute;left:25px;top:2px}
+.sp-home .dn-track::before{content:'';position:absolute;left:5px;top:5px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#9CF6E4,#2F6BFF 58%,#0B2C9E)}
+/* cards: dark glass with a lit rim. No blur, which would slow scrolling. */
+html[data-look=space] :is(.card,.strip,.wk,.now,.z-tile,.day-arc){background:linear-gradient(160deg,#10123A,#080A1C 46%,#070817);border-color:#2B3168;box-shadow:inset 0 1px 0 rgba(190,180,255,.16)}
+html[data-look=space] .now{border-color:#6A4FD8;background:radial-gradient(120% 140% at 88% 10%,#3A1F7A,#170F45 46%,#080A1C)}html[data-look=space] .now.live{border-color:#B9804A;background:radial-gradient(120% 140% at 88% 10%,#5A2A5E,#1E1040 48%,#080A1C)}
+html[data-look=space] .btn.primary{background:linear-gradient(95deg,#5CE1E6,#9FB4FF 62%,#D9A8FF)}
+html[data-look=space] .nav{border-color:#343A7C;box-shadow:0 -1px 24px rgba(123,92,255,.22)}
+html[data-look=space] .fab{background:linear-gradient(140deg,#8FF3F6,#5CE1E6 40%,#A48BFF);box-shadow:0 0 26px rgba(123,92,255,.6)}
+html[data-look=space] .fab::before,html[data-look=space] .fab::after{content:'';position:absolute;left:-12px;top:17px;width:80px;height:22px;border-radius:50%;border:2.5px solid #FF9CD3;transform:rotate(-20deg);clip-path:inset(50% -4px -4px -4px);pointer-events:none}html[data-look=space] .fab::before{z-index:-1;clip-path:inset(-4px -4px 50% -4px);opacity:.6}
+html[data-look=space] .sheet{border-color:#4A3FA8;background:linear-gradient(#141040,#080919 170px)}
+.sat{fill:#fff}html[data-look=space] .cal-cell.whole .num,html[data-look=space] .wk em{font-weight:600}
+html[data-look=space] .cal-cell.whole .ringbox{background:radial-gradient(circle,#1E5C78,#0B1440 72%)}html[data-look=space] .cal-cell .ringbox{background:#06071A}
+html[data-look=space] .cal-cell.sel{border-color:#BDA4FF;background:rgba(60,40,140,.4)}
+.sp-tonight{text-align:right;gap:12px}.sp-phase{flex:none;overflow:visible}
+/* the constellation */
+.cs{display:block;width:100%;height:auto;overflow:visible}.cs-l{fill:none;stroke:#8E97D6;stroke-opacity:.4;stroke-width:1;stroke-dasharray:1 5;stroke-linecap:round}.cs-l.on{stroke:#8FF3FF;stroke-opacity:.95;stroke-width:1.4;stroke-dasharray:none}
+.cs-s path{fill:#fff}.cs-s .o{fill:#080A1C;stroke:#AEB8DA;stroke-width:1.3}.cs-s .c{fill:#FFC46B}.cs-hull{fill:#5CE1E6;fill-opacity:.16}
+/* habits as planets */
+.orb.sp-orb{width:96px;height:96px;border:0;background:none}html[data-look=space] .orb-box{width:6.5rem;gap:0;text-align:center}.sp-pl{width:96px;height:96px;flex:none;overflow:visible}.sp-name{font-family:var(--f-head);font-weight:600;font-size:1.0625rem;margin-top:2px}
+.sp-shade{fill:#03021A;fill-opacity:.84;transition:transform 1s cubic-bezier(.45,.05,.3,1)}.sp-air{opacity:.35}.sp-pl.on .sp-air{opacity:1}.sp-moon{transform-origin:50px 50px;transform-box:view-box}
+.sp-orb .orb-mark path{stroke:#fff}
+/* meals as small worlds */
+.sp-world{position:absolute;inset:0;width:100%;height:100%;overflow:visible}html[data-look=space] .plate .food .pl,html[data-look=space] .meal-hero .pl{fill:none;stroke:none}html[data-look=space] .plate .food{position:absolute;inset:14px;width:56px;height:56px}
+html[data-look=space] .food .fs{fill:rgba(92,225,230,.26);stroke:#8FF3FF}html[data-look=space] .food .fl{stroke:#fff}
+html[data-look=space] .meal-hero{background:radial-gradient(circle at 50% 60%,#2A1766,#0A0A28 62%,#000)}html[data-look=space] .meal-hero .sp-world{inset:auto;position:relative;width:180px;height:180px;grid-area:1/1;margin-top:28px}html[data-look=space] .meal-hero .food{position:relative;grid-area:1/1;width:104px;height:104px}
+html[data-look=space] .spine::before{background:repeating-linear-gradient(#8E97D6 0 2px,transparent 2px 9px);width:2px;opacity:.8}
+html[data-look=space] .tl-now{background:linear-gradient(90deg,#FFC46B,#FF7AC8)}.tl-now .sp-ship{position:absolute;right:4px;top:-14px}
+html[data-look=space] .legend i{box-shadow:0 0 6px var(--a50)}
+@media (min-width:860px){html[data-look=space] :is(.side,.glance){background:rgba(3,4,18,.78)}}
+

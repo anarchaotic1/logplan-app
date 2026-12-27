@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { fmtDur, fmtMin, parseHM, type ISODate } from '../lib/dates';
+import { addDays, fmtDur, fmtMin, parseHM, type ISODate } from '../lib/dates';
 import { byTypeDate } from '../lib/db';
 import type { Sleep } from '../lib/model';
 import { sleepDur, sleepMin, sleepPos } from '../lib/day';
@@ -8,6 +8,7 @@ import { useApp } from '../store';
 import { haptic } from '../lib/native';
 import { removeWithUndo } from './act';
 import { Icon } from './common';
+import { useNights } from './SleepRecord';
 
 const W = 300, H = 158, CX = 150, CY = 146, R = 118, LEN = Math.PI * R;
 const pt = (p: number) => { const a = Math.PI * (1 - p); return { x: CX + R * Math.cos(a), y: CY - R * Math.sin(a) }; };
@@ -17,7 +18,7 @@ const GAP = 30 / (18 * 60); // bedtime and wake time stay at least 30 minutes ap
  *  A saved night is locked: nothing on the card changes it until the lock is tapped. Unlocked, it has two draggable handles that are
  *  also keyboard sliders, two time fields that do the same job, and Clear. It locks again with Done, when the day or tab is left,
  *  and when the app goes to the background. */
-export const SleepCard = memo(function SleepCard({ date, isToday, rec }: { date: ISODate; isToday: boolean; rec: Sleep | null }) {
+export const SleepCard = memo(function SleepCard({ date, today, isToday, rec, onRecord }: { date: ISODate; today: ISODate; isToday: boolean; rec: Sleep | null; onRecord: (el: Element) => void }) {
   const announce = useApp((s) => s.announce);
   const [unlocked, setUnlocked] = useState(false);
   useEffect(() => {
@@ -70,7 +71,7 @@ export const SleepCard = memo(function SleepCard({ date, isToday, rec }: { date:
       {face(which, P)}
     </g>
   );
-  if (!rec && !drag) return <EmptySleep date={date} isToday={isToday} onLog={(b, w) => { setUnlocked(true); void save(b, w); }} />;
+  if (!rec && !drag) return <EmptySleep date={date} isToday={isToday} today={today} onRecord={onRecord} onLog={(b, w) => { setUnlocked(true); void save(b, w); }} />;
   return (
     <section className="card col" aria-label="Sleep" style={{ gap: 6 }}>
       <div className="head"><h2 className="label">Sleep · {isToday ? 'last night' : 'the night before'}</h2>
@@ -80,7 +81,7 @@ export const SleepCard = memo(function SleepCard({ date, isToday, rec }: { date:
         </span></div>
       <div style={{ position: 'relative' }}>
         <svg ref={svg} className={`sleep-arc${drag ? ' drag' : ''}`} viewBox={`0 0 ${W} ${H}`} {...(unlocked ? {} : { role: 'img', 'aria-label': `Slept ${fmtDur(dur)}, ${fmtMin(bed)} to ${fmtMin(wake)}` })}>
-          <path d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="8" strokeLinecap="round" />
+          <path d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none" stroke="var(--track)" strokeWidth="8" strokeLinecap="round" />
           <path className="sleep-fill" d={`M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`} fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round"
             strokeDasharray={`${Math.max(0.1, (pw - pb) * LEN)} ${LEN * 2}`} strokeDashoffset={-pb * LEN} />
           <g fontFamily="Inter, sans-serif" fontSize="12" fill="var(--muted)" textAnchor="middle" aria-hidden="true">
@@ -98,18 +99,33 @@ export const SleepCard = memo(function SleepCard({ date, isToday, rec }: { date:
           <label className="field grow"><span>Woke up</span><input className="input" type="time" value={fmtMin(wake)} onChange={(e) => e.target.value && void save(bed, parseHM(e.target.value))} /></label>
         </div>
         : <div className="sleep-times"><span><span className="label">Bedtime</span><b>{fmtMin(bed)}</b></span><span><span className="label">Woke up</span><b>{fmtMin(wake)}</b></span></div>}
+      <RecordButton today={today} onRecord={onRecord} />
     </section>
   );
 });
-function EmptySleep({ date, isToday, onLog }: { date: ISODate; isToday: boolean; onLog: (bed: number, wake: number) => void }) {
+/** The way into the sleep record, with the last seven nights as small bars. */
+function RecordButton({ today, onRecord }: { today: ISODate; onRecord: (el: Element) => void }) {
+  const nights = useNights(today), by = new Map(nights?.map((n) => [n.date, n.dur]));
+  if (!nights?.length) return null;
+  return (
+    <button type="button" className="btn quiet small z-open" onClick={(e) => { haptic(); onRecord(e.currentTarget); }}>
+      <span className="z-spark" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => { const m = by.get(addDays(today, i - 6)); return <i key={i} className={m ? undefined : 'no'} style={m ? { height: Math.max(4, Math.min(22, (m / 600) * 22)) } : undefined} />; })}</span>
+      <span>Your sleep record</span><Icon name="right" size={18} />
+    </button>
+  );
+}
+function EmptySleep({ date, today, isToday, onLog, onRecord }: { date: ISODate; today: ISODate; isToday: boolean; onLog: (bed: number, wake: number) => void; onRecord: (el: Element) => void }) {
   // Start from the most recent night that was logged, so a regular sleeper only nudges the handles.
   const [last, setLast] = useState<Sleep | null>(null);
   useEffect(() => { void byTypeDate<Sleep>('sleep', '0000-00-00', date).then((r) => setLast(r.sort((a, b) => (a.date < b.date ? 1 : -1))[0] || null)); }, [date]);
   return (
-    <section className="card row" aria-label="Sleep">
+    <section className="card col" aria-label="Sleep" style={{ gap: 6 }}>
+      <div className="row">
       <span className="accent"><Icon name="moon" size={22} /></span>
       <span className="col grow" style={{ gap: 0 }}><span>Sleep</span><span className="muted small">{isToday ? 'Last night is not logged yet.' : 'Not logged for this night.'}</span></span>
       <button type="button" className="btn" onClick={() => { haptic(); onLog(last?.bed ?? 23 * 60, last?.wake ?? 7 * 60); }}>Log sleep</button>
+      </div>
+      <RecordButton today={today} onRecord={onRecord} />
     </section>
   );
 }

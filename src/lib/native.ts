@@ -1,5 +1,5 @@
 /** Bridges to the Android shell. Every function is a safe no-op in the browser. */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { App as CapApp } from '@capacitor/app';
@@ -13,11 +13,17 @@ export const isNative = Capacitor.isNativePlatform();
 let hapticsOn = true;
 /** The in-app Haptics switch. */
 export function setHaptics(on: boolean) { hapticsOn = on; }
-export function haptic(kind: 'light' | 'medium' | 'success' = 'light') {
+export type Feel = 'light' | 'medium' | 'heavy' | 'success' | 'rumble';
+/** The engines of the ship: seven small beats that grow. */
+const RUMBLE: Feel[] = ['light', 'light', 'medium', 'medium', 'medium', 'heavy', 'heavy'];
+export function haptic(kind: Feel = 'light') {
   if (!isNative || !hapticsOn) return;
+  if (kind === 'rumble') { RUMBLE.forEach((f, i) => setTimeout(() => haptic(f), i * 85)); return; }
   if (kind === 'success') void Haptics.notification({ type: NotificationType.Success }).catch(() => {});
-  else void Haptics.impact({ style: kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light }).catch(() => {});
+  else void Haptics.impact({ style: kind === 'heavy' ? ImpactStyle.Heavy : kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light }).catch(() => {});
 }
+/** Dark or light clock and icons in the phone's own bars, whichever reads on the look of the app. */
+export function systemBars(onLight: boolean) { if (isNative) void SystemBars.setStyle({ style: onLight ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => {}); }
 export async function notifPermission(request: boolean): Promise<'granted' | 'denied' | 'prompt' | 'unsupported'> {
   if (!isNative) return 'unsupported';
   try {

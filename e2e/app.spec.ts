@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { isPhone, main, noDialog, pngBuffer, project, reduced, settle, shot, start, tab } from './helpers';
+import { arcPoint, arcPos } from '../src/lib/sky';
 
 /** The hidden way to the night sky: seven quick taps on the date. */
 async function openSky(page: Page) {
-  const date = main(page).getByText(/^[A-Z][a-z]{2} \d+ [A-Z][a-z]{2} · week \d+$/), sky = page.getByRole('dialog', { name: 'Night sky' });
+  const date = main(page).getByText(/^[A-Z][a-z]+ · Week \d+$/), sky = page.getByRole('dialog', { name: 'Night sky' });
   for (let i = 0; i < 6; i++) await date.click();
   await expect(sky).toHaveCount(0);
   await date.click();
@@ -26,7 +27,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(m.locator('.segs i')).toHaveCount(9);
   await expect(m.locator('.segs i.done')).toHaveCount(5);
   await expect(page.locator('.sky')).toHaveCount(0);
-  await expect(m).toContainText('Sat 14 Nov · week 46');
+  await expect(m).toContainText('November · Week 46');
   await expect(page.locator('html')).toHaveClass(reduced() ? /rm/ : /^(?!.*rm)/);
   await settle(page, 1600);
   await shot(page, '01-today');
@@ -128,7 +129,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('');
   await settle(page);
   await shot(page, '03-yesterday');
-  await m.getByRole('button', { name: 'Back to today' }).click();
+  await tab(page, 'Today');
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('Ship the review calmly');
 
   // Sleep: log, then adjust with the typed field and with the keyboard slider.
@@ -158,7 +159,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await sleep.getByRole('button', { name: 'Unlock sleep' }).click();
   await expect(sleep.getByRole('slider', { name: 'Wake time' })).toBeVisible();
   await m.getByRole('button', { name: 'Previous day' }).click();
-  await m.getByRole('button', { name: 'Back to today' }).click();
+  await tab(page, 'Today');
   await expect(sleep.getByRole('button', { name: 'Unlock sleep' })).toBeVisible();
   await expect(sleep.getByRole('slider')).toHaveCount(0);
   // Meals and habits have their own tabs; Today does not repeat them.
@@ -191,6 +192,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(cell).toHaveAccessibleName(/\d of 9 blocks done/);
   await expect(m.getByRole('button', { name: /^Saturday 14 November, today\..*meals logged, sleep logged/ })).toBeVisible();
   await expect(m.getByRole('button', { name: /^Thursday 19 November\..*countdown: IELTS exam/ })).toBeVisible();
+  await expect(m.locator('.cal-marks')).toHaveCount(0); // no dots or dashes under the dates
   await settle(page, 1300);
   await shot(page, '07-calendar');
   // Tapping a day raises its card; the day opens in full from there and is editable, with the same one-tap checks.
@@ -214,7 +216,11 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await m.getByRole('button', { name: 'Back to the month' }).click();
   await expect(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
   // Search across all days, then jump to the day.
-  await m.getByRole('searchbox', { name: 'Search all days' }).fill('dal rice');
+  await expect(m.getByRole('searchbox')).toHaveCount(0); // a small icon until it is needed
+  await expect(m).not.toContainText('Any day, in full');
+  await m.getByRole('button', { name: 'Search all days' }).click();
+  await expect(m.getByRole('searchbox', { name: 'Search all days' })).toBeFocused();
+  await m.getByRole('searchbox').fill('dal rice');
   await expect(m.getByRole('region', { name: 'Search results' })).toContainText('Meal');
   await m.getByRole('searchbox').fill('rtl review');
   await expect(m.getByRole('status')).toContainText('60+ results');
@@ -228,43 +234,65 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/ (November|October)$/);
   await m.getByRole('button', { name: 'Back to the month' }).click();
   await expect(m.getByRole('searchbox')).toHaveValue('rtl review');
-  await m.getByRole('button', { name: 'Clear search' }).click();
+  await m.getByRole('button', { name: 'Close search' }).click();
+  await expect(m.getByRole('searchbox')).toHaveCount(0);
+  await expect(m.getByRole('button', { name: 'Search all days' })).toBeFocused();
   // Month navigation.
   await m.getByRole('button', { name: 'Previous month' }).click();
   await expect(page.getByRole('heading', { name: 'October 2026' })).toBeVisible();
   await m.getByRole('button', { name: 'This month' }).click();
-  // Setup lives here.
-  await m.getByRole('button', { name: 'Setup' }).click();
-  await expect(m.getByRole('button', { name: /Edit countdown IELTS exam/ })).toBeVisible();
-  await m.getByRole('textbox', { name: /Name for a template/ }).fill('Standard day');
-  await m.getByRole('region', { name: 'Day templates' }).getByRole('button', { name: 'Save' }).click();
-  await expect(m.getByText(/Standard day/).first()).toBeVisible();
-  await m.getByRole('textbox', { name: 'New category' }).fill('Errands');
-  await m.getByRole('region', { name: 'Day and categories' }).getByRole('button', { name: 'Add' }).click();
-  await expect(m.getByRole('button', { name: 'Remove category Errands' })).toBeVisible();
+  // What was Setup in the Calendar is Planning in Settings since 2.5.3: four rows, each a page of its own with a way back.
+  await expect(m.getByRole('button', { name: 'Setup' })).toHaveCount(0);
+  await tab(page, 'Today');
+  await m.getByRole('button', { name: 'Settings' }).click();
+  const setup = page.getByRole('dialog'), plan = setup.getByRole('region', { name: 'Planning' });
+  await expect(plan.getByRole('button', { name: /^Countdowns/ })).toContainText('2 coming up');
   await settle(page);
-  await shot(page, '10-setup');
-  await m.getByRole('button', { name: 'Month', exact: true }).click();
+  await shot(page, '10-planning');
+  await plan.getByRole('button', { name: /^Countdowns/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Countdowns' })).toBeVisible();
+  await setup.getByRole('button', { name: /Edit countdown IELTS exam/ }).click();
+  await expect(setup.getByLabel('Label')).toHaveValue('IELTS exam');
+  await setup.getByRole('button', { name: 'Back to Countdowns' }).click();
+  await setup.getByRole('button', { name: 'Add countdown' }).click();
+  await setup.getByLabel('Label').fill('Trip'); await setup.getByLabel('Date').fill('2026-12-20');
+  await setup.getByRole('button', { name: 'Save' }).click(); // saving goes back to the list
+  await expect(setup.getByRole('button', { name: /Edit countdown Trip/ })).toContainText('36 days');
+  await setup.getByRole('button', { name: /Edit countdown Trip/ }).click();
+  await setup.getByRole('button', { name: 'Delete countdown' }).click();
+  await expect(setup.getByRole('button', { name: /Edit countdown Trip/ })).toHaveCount(0);
+  await setup.getByRole('button', { name: 'Back to Settings' }).click();
+  await plan.getByRole('button', { name: /^Day templates/ }).click();
+  await setup.getByRole('textbox', { name: /Name for a template/ }).fill('Standard day');
+  await setup.getByRole('button', { name: 'Save' }).click();
+  await expect(setup.getByText(/^Standard day/).first()).toBeVisible();
+  await setup.getByRole('button', { name: 'Back to Settings' }).click();
+  await expect(plan.getByRole('button', { name: /^Day templates/ })).toContainText('1 template');
+  await plan.getByRole('button', { name: /^Repeating/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Repeating blocks and to-dos' })).toBeVisible();
+  await setup.getByRole('button', { name: 'Back to Settings' }).click();
+  await plan.getByRole('button', { name: /^Day and categories/ }).click();
+  await setup.getByRole('textbox', { name: 'New category' }).fill('Errands');
+  await setup.getByRole('button', { name: 'Add' }).click();
+  await expect(setup.getByRole('button', { name: 'Remove category Errands' })).toBeVisible();
+  await settle(page);
+  await shot(page, '10b-day-and-categories');
+  await page.keyboard.press('Escape'); // closes the whole sheet, not one level
+  await noDialog(page);
 
   // ---- Meals, with a photo ----
   await tab(page, 'Meals');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meals');
-  await expect(m).not.toContainText('kcal'); // calories are off unless asked for
+  await expect(m).not.toContainText(/kcal|macros/i); // no numbers to count on this tab
   await m.getByRole('button', { name: /^Add (breakfast|lunch|dinner|snack|meal)$/ }).click();
   await m.getByLabel('What did you eat?').fill('Paneer wrap');
-  await m.getByRole('group', { name: 'What was on the plate' }).getByRole('button', { name: /Protein$/ }).click();
+  await expect(m).not.toContainText(/on the plate|protein|carbs|groups/i); // kept for a later update
   await m.getByRole('button', { name: 'Add meal' }).click();
   const row = m.getByRole('button', { name: /^Paneer wrap / });
-  await expect(row).toHaveAccessibleName(/1 of 4 groups/);
-  // The meal opens full screen: plate groups, optional macros, photos.
+  // The meal opens full screen: name, time, type and photos, and since 2.5.3 no plate groups, macros or calories.
   await row.click();
   const meal = page.getByRole('dialog', { name: /^Paneer wrap, / });
-  const plate = meal.getByRole('group', { name: 'What was on the plate' });
-  await expect(plate.getByRole('button', { name: /Protein$/ })).toHaveAttribute('aria-pressed', 'true');
-  await plate.getByRole('button', { name: /Veg$/ }).click();
-  await expect(plate.getByRole('button', { name: /Veg$/ })).toHaveAttribute('aria-pressed', 'true');
-  await meal.getByRole('button', { name: 'protein medium, 20 grams' }).click();
-  await expect(meal.getByLabel('protein in grams')).toHaveValue('20');
+  await expect(meal).not.toContainText(/macros|grams|kcal|calories|on the plate|protein|carbs/i);
   await meal.getByLabel('Choose photos for Paneer wrap').setInputFiles({ name: 'lunch.png', mimeType: 'image/png', buffer: await pngBuffer(page) });
   const thumb = meal.getByRole('button', { name: /Photo 1 of Paneer wrap/ });
   await expect(thumb.locator('img')).toBeVisible();
@@ -304,23 +332,19 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape');
   await noDialog(page);
   await expect(row).toBeFocused();
-  await expect(row).toHaveAccessibleName(/2 of 4 groups ?, 1 photo/);
-  // The header has two faces. Macros first, then the day as the sun's path with a dot per meal.
-  await expect(m.getByRole('img', { name: 'protein: 20 of 90 grams' })).toBeVisible();
-  await settle(page, 1300);
-  await shot(page, '11-meals');
-  await m.getByRole('button', { name: 'Flip to horizon view' }).click();
-  await expect(m.getByRole('button', { name: 'Flip to macros' })).toBeVisible();
+  await expect(row).toHaveAccessibleName(/1 photo\. Opens the meal/);
+  // The header is the day as the sun's path, with a dot per meal. Nothing on it flips.
+  await expect(m.getByRole('button', { name: /flip/i })).toHaveCount(0);
   await expect(m.getByRole('img', { name: /^Meals along the day: .*Paneer wrap at \d\d:\d\d/ })).toBeVisible();
   await expect(m.getByRole('region', { name: 'Meals along the day' })).toContainText(/Sunset 17:5\d/);
-  await settle(page, 2400);
-  await shot(page, '11c-meals-horizon');
-  // With reduced motion nothing turns or orbits: the faces swap in place and the satellites sit still.
-  const still = await m.evaluate((el) => ({ flip: getComputedStyle(el.querySelector('.flip-inner')!).transform, orbit: getComputedStyle(el.querySelector('.plate .orbit')!).animationName, star: parseFloat(getComputedStyle(document.querySelector('.sky-bg i.tw')!).animationDuration) }));
-  if (reduced()) { expect(still.flip).toBe('none'); expect(still.orbit).toBe('none'); expect(still.star).toBeLessThan(0.001); }
-  else { expect(still.flip).not.toBe('none'); expect(still.orbit).toBe('orbit'); }
-  await m.getByRole('button', { name: 'Flip to macros' }).click();
-  await expect(m.getByRole('button', { name: 'Flip to horizon view' })).toBeVisible();
+  await settle(page, 1300);
+  await shot(page, '11-meals');
+  // The sun stands at the current time (14:20), over the arc's own point for it.
+  await expect(m.locator('.day-arc svg > g').first()).toHaveAttribute('transform', `translate(${arcPoint(arcPos(860)).x.toFixed(1)} ${arcPoint(arcPos(860)).y.toFixed(1)})`);
+  // Nothing turns around a meal any more, and with reduced motion the stars do not twinkle.
+  await expect(m.locator('.orbit')).toHaveCount(0);
+  const still = await m.evaluate(() => ({ star: parseFloat(getComputedStyle(document.querySelector('.sky-bg i.tw')!).animationDuration) }));
+  if (reduced()) expect(still.star).toBeLessThan(0.001);
   // Meals of another day.
   await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(m.getByText('No meals logged for this day.')).toBeVisible();
@@ -395,9 +419,8 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/rm/);
   await set.getByRole('button', { name: 'Full', exact: true }).click();
   await expect(page.locator('html')).not.toHaveClass(/rm/);
-  // New in 2.2: calories are off, focus length and place can be set. The switch for the sky is gone since 2.5.
-  await expect(set.getByRole('switch', { name: 'Show calories' })).not.toBeChecked();
-  await expect(set).not.toContainText(/night sky/i);
+  // New in 2.2: focus length and place can be set. The switch for the sky is gone since 2.5, calories and macro targets since 2.5.3.
+  await expect(set).not.toContainText(/night sky|calories|macro|protein/i);
   await set.getByRole('button', { name: '45', exact: true }).click();
   await expect(set.getByRole('button', { name: '45', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await set.getByRole('button', { name: 'Manual' }).click();
@@ -407,7 +430,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape'); await noDialog(page);
   await m.getByRole('button', { name: 'Settings' }).click();
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.5.2');
+  await expect(set).toContainText('Log/Plan 2.6.0');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);
@@ -467,12 +490,11 @@ test('an empty day starts from the day before, Today always means today, and the
   await expect(m.getByRole('checkbox', { name: 'Complete: Morning run' })).toHaveCount(0);
   // From any other day, one tap on Today is today.
   await tab(page, 'Today');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   // The app stays open past midnight.
   await page.clock.setFixedTime(new Date('2026-11-15T07:30:00+05:30'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning');
-  await expect(m).toContainText('Sun 15 Nov');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today, Sunday 15 November');
   await expect(m.getByRole('button', { name: 'Back to today' })).toHaveCount(0);
   // Evening: what is left moves to tomorrow together.
   await page.clock.setFixedTime(new Date('2026-11-15T21:30:00+05:30'));
@@ -512,8 +534,8 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   await m.getByRole('button', { name: 'Next day' }).click(); await m.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sunday 15 November');
   expect(await drawn(['Journal', 'Blocks', 'To-dos'])).toBe('Blocks To-dos Journal');
-  await m.getByRole('button', { name: 'Back to today' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await tab(page, 'Today');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   // Back to how it was, in one tap.
   await open();
   await sheet.getByRole('button', { name: 'Back to the usual order' }).click();
@@ -555,6 +577,6 @@ test('the block that is on now is marked, on the strip, the card, the list and t
   await m.getByRole('button', { name: /^Complete now: / }).click();
   await expect(m.locator('.segs i.done')).toHaveCount(6);
   await expect(m.locator('.segs i.live')).toHaveCount(0);
-  await expect(m.locator('.sweep, .runner')).toHaveCount(0);
+  await expect(m.locator('.runner, .fx-comet, .fx-glint, .fx-liq, .fx-btn, [data-line], [data-hold]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

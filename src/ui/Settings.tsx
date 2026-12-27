@@ -10,6 +10,7 @@ import { useLive } from '../hooks';
 import { useApp } from '../store';
 import { connectGoogle, disconnectSync, signInAndSync, syncConfigured, unlockSync, useSync } from '../syncctl';
 import { Confirm, Icon, PolicyLinks, Seg, Switch } from './common';
+import { PlanningList } from './Planning';
 import { fmtBytes, photoStats } from '../lib/photos';
 import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
 
@@ -39,7 +40,7 @@ function SyncSection() {
   if (!syncConfigured) return <p className="small muted">Off in this version of the app. It needs a one-time setup in Google Cloud (README, "Google Drive sync"). {isNative ? 'Automatic backup above works without it.' : 'Until then, export a backup now and then.'}</p>;
   if (step === 'recovery') return <>
     <p><b>Save your recovery key now.</b> It is shown only once.</p>
-    <p className="mono" style={{ wordBreak: 'break-all', fontSize: '.875rem', background: 'rgba(255,255,255,.05)', padding: 12, borderRadius: 12 }} data-testid="recovery">{recovery}</p>
+    <p className="mono" style={{ wordBreak: 'break-all', fontSize: '.875rem', background: 'var(--surface-2)', padding: 12, borderRadius: 12 }} data-testid="recovery">{recovery}</p>
     <p className="small muted">If you forget your passphrase, this key is the only other way to open your synced data. Without either, the data in your Drive cannot be recovered by anyone. Data on this device is not affected.</p>
     <div className="row"><button type="button" className="btn grow" onClick={() => { void navigator.clipboard?.writeText(recovery); say('Recovery key copied.'); }}>Copy</button>
       <button type="button" className="btn primary grow" onClick={() => { setRecovery(''); setStep('idle'); }}>I saved it</button></div>
@@ -168,16 +169,20 @@ export function SettingsSheet() {
     {pending && <Confirm text={pending.text} yes={pending.yes} onYes={() => { const p = pending; setPending(null); void p.run().catch((e) => say(e instanceof Error ? e.message : 'Import failed.')); }} onNo={() => setPending(null)} />}
   </>;
   return <>
+    <PlanningList />
     <section className="col" aria-label="Backup" style={{ gap: 10 }}><h3 className="label">Backup</h3><BackupSection picker={picker} /></section>
     <section className="col" aria-label="You"><h3 className="label">You</h3>
-      <label className="field"><span>Name (for the greeting)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
+      <label className="field"><span>Name (for a perfect day)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
     </section>
     <section className="col" aria-label="Display and touch" style={{ gap: 8 }}><h3 className="label">Display and touch</h3>
+      <div className="field"><span>Look</span><Seg label="Look" value={s.look} onChange={(v) => set('look', v)} options={[{ v: 'dark', l: 'Dark' }, { v: 'light', l: 'Light' }, { v: 'phone', l: 'Phone' }, { v: 'sunset', l: 'Sunset' }]} /></div>
+      <p className="small muted">{{ dark: 'Always dark.', light: 'Always light.', phone: `Follows the light or dark setting of your ${isNative ? 'phone' : 'device'}.`, sunset: 'Light from sunrise to sunset, dark at night.' }[s.look]}{s.space ? ' Shows once you are back from space.' : ''}</p>
+      {s.spaceFound && <Switch label={<span className="col" style={{ gap: 0 }}><span>Space</span><span className="small muted">You found it. Holding the sun or the moon works too.</span></span>} checked={s.space} onChange={(v) => set('space', v)} />}
       <div className="field"><span id="rm-l">Motion</span><Seg label="Motion" value={s.motion} onChange={(v) => set('motion', v)} options={[{ v: 'system', l: 'Follow phone' }, { v: 'reduce', l: 'Reduced' }, { v: 'full', l: 'Full' }]} /></div>
       <p className="small muted">Reduced replaces movement with short fades and keeps the background still.</p>
       <Switch label="Haptics (vibration on taps)" checked={s.haptics} onChange={(v) => set('haptics', v)} />
       <Switch label="Large text" checked={s.largeText} onChange={(v) => set('largeText', v)} />
-      <button type="button" className="btn block" onClick={() => useApp.getState().open('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
+      <button type="button" className="btn block" onClick={() => useApp.getState().go('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
     </section>
     <section className="col" aria-label="Sunset and focus" style={{ gap: 8 }}><h3 className="label">Sunset and focus</h3>
       <div className="field"><span>Sunset is worked out for</span><Seg label="Place for the sunset" value={s.place.mode} onChange={(v) => {
@@ -193,12 +198,6 @@ export function SettingsSheet() {
       </div>}
       <p className="small muted">Sunset is computed on this device, without the network, and is approximate. The place is rounded to about a kilometre and stays in this device's settings.</p>
       <div className="field"><span>Focus length, minutes</span><Seg label="Focus length in minutes" value={String(s.focusLen)} onChange={(v) => set('focusLen', +v)} options={[15, 25, 45, 60].map((n) => ({ v: String(n), l: String(n) }))} /></div>
-    </section>
-    <section className="col" aria-label="Meals" style={{ gap: 8 }}><h3 className="label">Meals</h3>
-      <Switch label="Show calories" checked={s.showCalories} onChange={(v) => set('showCalories', v)} />
-      <div className="row">{(['protein', 'carbs', 'fat'] as const).map((k) => (
-        <label key={k} className="field grow"><span>{k} g</span><input className="input" type="number" inputMode="numeric" min={1} max={999} value={s.macroTargets[k] || ''} onChange={(e) => set('macroTargets', { ...s.macroTargets, [k]: Math.max(0, Math.min(999, Math.round(+e.target.value) || 0)) })} /></label>))}</div>
-      <p className="small muted">Daily macro targets for the rings on Meals. Macros and calories are optional on every meal.</p>
     </section>
     <section className="col" aria-label="Sync"><h3 className="label">Google Drive sync</h3><SyncSection /></section>
     <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label">Privacy</h3>

@@ -8,7 +8,7 @@ import { main, pngBuffer, start, tab } from './helpers';
  *  - firstFrameMs: from the touch (pointer down) to the frame that shows the first change, which is the press feedback on most controls;
  *  - contentMs: from the touch to the frame in which the page's content first changed (new elements, or a state such as aria-checked);
  *  - settledMs: from the touch until nothing moves any more: no finite animation running and no script moving anything. Loops do not count
- *    (twinkling stars, a plate's satellites), nor do sparks, the flare and wash of a completion, or toasts, which never block anything.
+ *    (twinkling stars), nor do sparks, the flare and wash of a completion, or toasts, which never block anything.
  *  This is desktop Chrome without a GPU, so the numbers say that the animations are cheap to compute, not how a
  *  particular phone will draw them. There is no canvas or shader any more: the background is static CSS. */
 const IGNORE = '.sparks, .sweep, .runner, .date-star, .sky-wash, .toast-zone, .sr, .cursor-dot, .cursor-ring, .eclipse-time, .disc, .moon-wrap, .orb-burst, .meteor';
@@ -120,8 +120,6 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   out.push(await measure(page, 'Calendar: the card grows into the day', async () => { await m.getByRole('button', { name: /^Open (this day|today)$/ }).click(); }, 1200));
   out.push(await measure(page, 'Calendar: the day goes back into the month', () => m.getByRole('button', { name: 'Back to the month' }).click(), 900));
   out.push(await measure(page, 'Tab change to Meals (seen before)', async () => { await tab(page, 'Meals'); }, 1600));
-  out.push(await measure(page, 'Meals header flips to the horizon, the sun travels', async () => { await m.getByRole('button', { name: 'Flip to horizon view' }).click(); }, 2300));
-  out.push(await measure(page, 'Meals header flips back', async () => { await m.getByRole('button', { name: 'Flip to macros' }).click(); }, 1600));
   out.push(await measure(page, 'Meal opens full screen', async () => { await m.getByRole('button', { name: /^Dal rice / }).click(); }, 1100));
   out.push(await measure(page, 'Meal photo: thumbnail grows to full screen', async () => { await page.getByRole('dialog').getByRole('button', { name: /Photo 1/ }).click(); }, 1100));
   out.push(await measure(page, 'Meal photo: drag down to dismiss', async () => {

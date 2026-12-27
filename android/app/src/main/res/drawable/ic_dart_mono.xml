@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One colour, for phones that tint their icons (Android 13 and newer). Only the opacity counts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.6336" android:scaleY="0.6336" android:translateX="22.320" android:translateY="22.320">
+        <path android:pathData="M18,82L38,62" android:strokeColor="#FFFFFF" android:strokeAlpha="0.7" android:strokeWidth="4.4" android:strokeLineCap="round" />
+        <path android:pathData="M30,88L46,72" android:strokeColor="#FFFFFF" android:strokeAlpha="0.7" android:strokeWidth="4.4" android:strokeLineCap="round" />
+        <path android:pathData="M12,70L28,54" android:strokeColor="#FFFFFF" android:strokeAlpha="0.7" android:strokeWidth="4.4" android:strokeLineCap="round" />
+        <path android:fillColor="#FFFFFF" android:pathData="M84,16L26,44L46,54Z" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.75" android:pathData="M84,16L56,74L46,54Z" />
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.5" android:pathData="M46,54L42,66L53,61Z" />
+    </group>
+</vector>

@@ -7,9 +7,10 @@ import { DRAG_BACK, ENTER, FADE, LEAVE, waapi, type Origin } from '../motion';
 const P: Record<string, ReactNode> = {
   today: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>,
   calendar: <><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
-  meals: <path d="M6 2v8a2 2 0 002 2v10M6 2v8M9 2v8M18 2c-2 1-2 4-2 6s0 4 2 4v10" />,
+  meals: <><path d="M4.5 16a7.5 7.5 0 0115 0zM3 19.5h18M12 8.5V6.8" /><circle cx="12" cy="5.4" r="1.4" /></>,
   habits: <path d="M12 3c3 4 4 6 2 9 1 0 3 1 3 4a5 5 0 01-10 0c0-3 3-4 3-6 0-2 1-4 2-7z" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   left: <path d="M15 18l-6-6 6-6" />, right: <path d="M9 6l6 6-6 6" />,
   bell: <><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 01-3.4 0" /></>,
@@ -33,12 +34,14 @@ const P: Record<string, ReactNode> = {
 export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>{P[name]}</svg>;
 }
+/** The tick, drawn on a finished circle. */
+export const Mark = () => <svg className="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M7.63 15.35L10.93 18.72L20.44 9.21" /></svg>;
 /** One-tap completion control: a 48 px target. `onToggle` receives the element so effects can start from it. */
 export function Check({ on, onToggle, label, big }: { on: boolean; onToggle: (el: HTMLElement) => void; label: string; big?: boolean }) {
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={label} className={`check${big ? ' big' : ''}`}
       onClick={(e) => { e.stopPropagation(); onToggle(e.currentTarget); }}>
-      <span className="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+      <span className="box"><Mark /></span>
     </button>
   );
 }
@@ -63,7 +66,7 @@ export function useGlide(order: string, scope: string) {
   const reduce = useReduce();
   useLayoutEffect(() => {
     if (!ref.current) return;
-    const rows = ([...ref.current.children] as HTMLElement[]).filter((el) => el.dataset.k), at = new Map(rows.map((el) => [el.dataset.k!, el.offsetTop]));
+    const rows = ([...ref.current.children] as HTMLElement[]).filter((el) => el.dataset.k), base = rows[0]?.offsetParent === ref.current ? 0 : ref.current.offsetTop, at = new Map(rows.map((el) => [el.dataset.k!, el.offsetTop - base])); // measured from the list, since what stands above it can come and go
     const p = was.current; was.current = { scope, at };
     if (!p || p.scope !== scope || reduce) return;
     for (const el of rows) {
@@ -113,10 +116,11 @@ export function SwipeRow({ onCommit, children, k, arrive }: { onCommit: (el: HTM
 }
 const FOCUSABLE = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 /** Modal sheet: traps focus and closes on Escape. The store gives focus back to what opened it. */
-export function Sheet({ open, ...p }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export interface SheetBack { to: string; go: () => void }
+export function Sheet({ open, ...p }: { open: boolean; onClose: () => void; title: string; back?: SheetBack; children: ReactNode }) {
   return <AnimatePresence>{open && <SheetParts key="sheet" {...p} />}</AnimatePresence>;
 }
-function SheetParts({ onClose, title, children }: { onClose: () => void; title: string; children: ReactNode }) {
+function SheetParts({ onClose, title, back, children }: { onClose: () => void; title: string; back?: SheetBack; children: ReactNode }) {
   const reduce = useReduce(), present = useIsPresent();
   const ref = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null);
   const drag = useDragControls();
@@ -130,6 +134,14 @@ function SheetParts({ onClose, title, children }: { onClose: () => void; title: 
     mo.observe(b, { childList: true });
     return () => { mo.disconnect(); clearTimeout(t); };
   }, []);
+  // Another page in the same sheet starts at its top, with the focus in the sheet.
+  const page = useRef(title);
+  useEffect(() => {
+    if (page.current === title) return;
+    page.current = title;
+    body.current!.scrollTop = 0;
+    if (!ref.current!.contains(document.activeElement)) ref.current!.focus({ preventScroll: true });
+  }, [title]);
   useEffect(() => {
     if (!present) return;
     const key = (e: KeyboardEvent) => {
@@ -158,7 +170,8 @@ function SheetParts({ onClose, title, children }: { onClose: () => void; title: 
       onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) { speed.current = Math.max(0, i.velocity.y); onClose(); } }}>
       <div className="grab" aria-hidden="true" onPointerDown={(e) => drag.start(e)} style={{ touchAction: 'none' }} />
       <div className="row between" style={{ marginBottom: 8, touchAction: 'none' }} onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) drag.start(e); }}>
-        <h2>{title}</h2>
+        {back && <button type="button" className="icon-btn bare" style={{ marginLeft: -12 }} aria-label={`Back to ${back.to}`} onClick={back.go}><Icon name="left" /></button>}
+        <h2 className="grow">{title}</h2>
         <button type="button" className="icon-btn bare" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
       </div>
       <div className="sheet-body" ref={body}>{children}</div>

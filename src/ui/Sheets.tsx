@@ -5,7 +5,7 @@ import type { Block, Countdown, Habit, HabitLog, MealCat, Recurring, Todo } from
 import { nextSlot, slotAfter } from '../lib/day';
 import { reminderTime } from '../lib/notif';
 import { useLive, useNow } from '../hooks';
-import { useApp } from '../store';
+import { useApp, type SheetState } from '../store';
 import { HabitInfo } from './Habits';
 import { addBlock, addHabit, addMeal, addTodo, dropIfEmpty, getFocus, makeRepeat, moveItem, patch, put, ruleFor, shiftBlock, startFocus, stopRepeating, tagFor, uid } from '../data';
 import { isDone } from '../lib/habits';
@@ -14,6 +14,7 @@ import { AutoText, Check, Icon, Seg, Sheet } from './common';
 import { longDate } from './Day';
 import { SettingsSheet } from './Settings';
 import { ArrangeSheet } from './Arrange';
+import { PLANNING, PlanningSheet, type PlanPart } from './Planning';
 import { endFocus, removeWithUndo, sayUndo, stopRepeatingNow, tickHabit, toggleBlock, toggleTodo } from './act';
 
 function useRec<T>(id: string | undefined): T | undefined {
@@ -95,7 +96,7 @@ function Repeat({ item, name }: { item: Block | Todo; name: string }) {
     if (!cur || cur.deleted) return;
     const made = await makeRepeat(cur, days);
     setOpen(false);
-    say('Repeats from the next day. Manage it in Calendar, Setup.', { label: 'Undo', run: () => void stopRepeating(made, today) });
+    say('Repeats from the next day. Manage it in Settings, Planning.', { label: 'Undo', run: () => void stopRepeating(made, today) });
   };
   const stop = async (r: Recurring) => {
     await writes;
@@ -344,7 +345,7 @@ function HabitSheet({ id }: { id?: string }) {
 
 function CountdownSheet({ id }: { id?: string }) {
   const ex = useRec<Countdown>(id);
-  const close = useApp((s) => s.close);
+  const close = useApp((s) => s.back); // to the list it was opened from, if there is one
   const [label, setLabel] = useState(''), [target, setTarget] = useState('');
   useEffect(() => { if (ex) { setLabel(ex.label); setTarget(ex.target); } }, [ex?.id]);
   return <>
@@ -355,14 +356,15 @@ function CountdownSheet({ id }: { id?: string }) {
   </>;
 }
 const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections' };
+const titleOf = (s: SheetState) => (s.kind === 'planning' ? PLANNING[s.props.part as PlanPart] : TITLES[s.kind] || '');
 export function Sheets() {
-  const sheet = useApp((s) => s.sheet), close = useApp((s) => s.close);
+  const sheet = useApp((s) => s.sheet), close = useApp((s) => s.close), goBack = useApp((s) => s.back);
   const last = useRef(sheet);
   if (sheet) last.current = sheet;
   const s = sheet || last.current;
   const p = s?.props || {};
   return (
-    <Sheet open={!!sheet} onClose={close} title={s ? TITLES[s.kind] || '' : ''}>
+    <Sheet open={!!sheet} onClose={close} title={s ? titleOf(s) : ''} back={s?.back && { to: titleOf(s.back), go: goBack }}>
       {s?.kind === 'block' && <BlockSheet key={p.id} id={p.id} fresh={p.fresh} />}
       {s?.kind === 'todo' && <TodoSheet key={p.id} id={p.id} />}
       {s?.kind === 'capture' && <CaptureSheet mode={p.mode} date={p.date} />}
@@ -370,6 +372,7 @@ export function Sheets() {
       {s?.kind === 'habitInfo' && <HabitInfo key={p.id} id={p.id} />}
       {s?.kind === 'countdown' && <CountdownSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'settings' && <SettingsSheet />}
+      {s?.kind === 'planning' && <PlanningSheet part={p.part} />}
       {s?.kind === 'arrange' && <ArrangeSheet />}
     </Sheet>
   );

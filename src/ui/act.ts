@@ -4,7 +4,8 @@ import type { Block, Habit, Rec, Recurring, Template, Todo } from '../lib/model'
 import type { NotifTarget } from '../lib/notif';
 import type { ISODate } from '../lib/dates';
 import { haptic } from '../lib/native';
-import { celebrate } from '../fx';
+import { finish, finishCard, finishHabit, unfinish, unfinishHabit } from '../fx';
+import { useLook } from '../look';
 import { useApp } from '../store';
 import { applyTemplate, carryOver, copyDay, dismissCarry, ensureRecurring, moveUnfinished, removeRec, setBlockDone, stopFocus, stopRepeating, toggleHabit, type Undo } from '../data';
 import { tapValue } from '../lib/habits';
@@ -15,24 +16,21 @@ const n = (count: number, one: string, many = `${one}s`) => `${count} ${count ==
 
 /** Finishing the block a focus timer runs on stops the timer too; Undo starts it again where it was. */
 export function toggleBlock(b: Block, el?: Element | null) {
-  const done = !b.done, name = b.title || b.log || 'Block';
-  haptic(done ? 'success' : 'light');
+  const done = !b.done, name = b.title || b.log || 'Block', card = el?.closest('.now');
   const undo = setBlockDone(b, done);
-  if (done) celebrate(el, b.id);
-  sayUndo(done ? `Done: ${name}` : `Not done: ${name}`, undo);
+  if (!done) unfinish(b.id, el); else if (card) finishCard(b.id, card); else finish(b.id, el);
+  sayUndo(done ? `Done: ${name}` : `Not done: ${name}`, () => undo.then((u) => { unfinish(b.id); return u(); }));
 }
 export function toggleTodo(t: Todo, el?: Element | null) {
   const done = !t.done;
-  haptic(done ? 'success' : 'light');
   void patch<Todo>(t.id, { done });
-  if (done) celebrate(el, t.id);
-  sayUndo(done ? `Done: ${t.text}` : `Not done: ${t.text}`, () => patch<Todo>(t.id, { done: t.done }));
+  if (done) finish(t.id, el); else unfinish(t.id, el);
+  sayUndo(done ? `Done: ${t.text}` : `Not done: ${t.text}`, () => { unfinish(t.id); return patch<Todo>(t.id, { done: t.done }); });
 }
 /** A tap adds one to a count, or switches any other habit on; on a finished one it clears the day. */
-export function tickHabit(h: Habit, date: string, cur: number | undefined, el?: Element | null) {
+export function tickHabit(h: Habit, date: string, cur: number | undefined, el?: Element | null, today = false) {
   const full = h.target.kind === 'count' ? h.target.count || 1 : 1, reach = tapValue(h, cur) >= full;
-  haptic(reach ? 'success' : 'light');
-  if (reach) celebrate(el);
+  if (reach) finishHabit(h.id, date, today, el, useLook.getState().look === 'space'); else unfinishHabit(h.id, date);
   void toggleHabit(h, date).then(({ after, undo }) => {
     sayUndo(h.target.kind === 'count' && after ? `${h.name}: ${after} of ${full}` : `${after ? 'Done' : 'Not done'}: ${h.name}`, undo);
   });

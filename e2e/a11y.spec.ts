@@ -46,7 +46,7 @@ const check = async (page: Page, where: string) => {
   await settle(page, 700);
   let seen = await axe(page, where);
   // A notice caught halfway through its fade-out has no contrast to measure: look again. A real fault is still there the second time.
-  if (seen.some((v) => v.includes('.toast'))) { await settle(page, 600); seen = await axe(page, where); }
+  for (let i = 0; i < 3 && seen.some((v) => /\.toast|\.t-tx/.test(v)); i++) { await settle(page, 600); seen = await axe(page, where); }
   found.push(...seen, ...(await targetsAndText(page, where)));
 };
 
@@ -69,7 +69,7 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await check(page, 'Arrange sections');
   await page.keyboard.press('Escape');
   await m.evaluate((el) => el.scrollTo({ top: 0 }));
-  for (let i = 0; i < 7; i++) await m.getByText(/· week \d+$/).first().click();
+  for (let i = 0; i < 7; i++) await m.getByText(/· Week \d+$/).first().click();
   await expect(page.getByRole('dialog', { name: 'Night sky' })).toBeVisible();
   await check(page, 'Night sky');
   await page.keyboard.press('Escape');
@@ -90,27 +90,32 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
 
   await tab(page, 'Calendar');
   await check(page, 'Calendar month');
+  await m.getByRole('button', { name: 'Search all days' }).click();
+  await check(page, 'Search, open');
   await m.getByRole('searchbox').fill('gym');
   await expect(m.getByRole('region', { name: 'Search results' })).toBeVisible();
   await check(page, 'Search results');
-  await m.getByRole('button', { name: 'Clear search' }).click();
+  await m.getByRole('button', { name: 'Close search' }).click();
   await m.getByRole('button', { name: /^Friday 13 November\./ }).click();
   await check(page, 'Calendar month with a day card');
   await m.getByRole('button', { name: 'Open this day' }).click();
   await check(page, 'Calendar day');
   await m.getByRole('button', { name: 'Back to the month' }).click();
-  await m.getByRole('button', { name: 'Setup' }).click();
-  await m.getByRole('textbox', { name: /Name for a template/ }).fill('Standard day');
-  await m.getByRole('region', { name: 'Day templates' }).getByRole('button', { name: 'Save' }).click();
-  await check(page, 'Setup');
-  await m.getByRole('region', { name: 'Countdowns' }).getByRole('button', { name: 'Add' }).click();
-  await check(page, 'Countdown sheet');
+  await tab(page, 'Today');
+  await m.getByRole('button', { name: 'Settings' }).click();
+  const set = page.getByRole('dialog');
+  for (const [row, title] of [['Countdowns', 'Countdowns'], ['Day templates', 'Day templates'], ['Repeating', 'Repeating blocks and to-dos'], ['Day and categories', 'Day and categories']]) {
+    await set.getByRole('button', { name: new RegExp(`^${row}`) }).click();
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role=dialog]')), `${title}: the focus stays in the sheet`).toBe(true);
+    if (row === 'Day templates') { await set.getByRole('textbox', { name: /Name for a template/ }).fill('Standard day'); await set.getByRole('button', { name: 'Save' }).click(); }
+    await check(page, `Settings, ${title}`);
+    if (row === 'Countdowns') { await set.getByRole('button', { name: 'Add countdown' }).click(); await check(page, 'Countdown sheet'); await set.getByRole('button', { name: 'Back to Countdowns' }).click(); }
+    await set.getByRole('button', { name: 'Back to Settings' }).click();
+  }
   await page.keyboard.press('Escape');
 
   await tab(page, 'Meals');
-  await check(page, 'Meals, macros face');
-  await m.getByRole('button', { name: 'Flip to horizon view' }).click();
-  await check(page, 'Meals, horizon face');
+  await check(page, 'Meals');
   await m.getByRole('button', { name: /^Add (breakfast|lunch|dinner|snack|meal)$/ }).click();
   await check(page, 'Meals, add form');
   await m.getByRole('button', { name: /^Dal rice / }).click();
@@ -138,8 +143,8 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await m.getByRole('button', { name: 'Settings' }).click();
   await check(page, 'Settings');
   await page.getByRole('dialog').getByRole('button', { name: 'Manual' }).click();
-  await page.getByRole('dialog').getByRole('switch', { name: 'Show calories' }).scrollIntoViewIfNeeded();
-  await check(page, 'Settings, sunset and meals');
+  await page.getByRole('dialog').getByText('Focus length, minutes').scrollIntoViewIfNeeded();
+  await check(page, 'Settings, sunset and focus');
   await page.getByRole('dialog').getByRole('button', { name: 'Export encrypted' }).scrollIntoViewIfNeeded();
   await check(page, 'Settings, data section');
   expect(found).toEqual([]);
@@ -176,7 +181,7 @@ test('keyboard: visible focus, sheets trap focus and give it back, Escape closes
   await expect(page.getByRole('searchbox')).toBeFocused();
   await page.getByRole('searchbox').blur();
   await page.keyboard.press('t');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday 13 November');
 });
@@ -202,9 +207,9 @@ test('layout survives 200% text and 400% zoom without sideways scrolling or clip
   });
   const visit = async (label: string) => {
     for (const t of ['Today', 'Calendar', 'Meals', 'Habits']) { await tab(page, t); await settle(page, 500); expect(await overflow(), `${label}: ${t}`).toEqual([]); }
-    await tab(page, 'Calendar'); await m.getByRole('button', { name: 'Setup' }).click(); await settle(page, 400);
-    expect(await overflow(), `${label}: Setup`).toEqual([]);
-    await m.getByRole('button', { name: 'Month', exact: true }).click();
+    await tab(page, 'Calendar'); await m.getByRole('button', { name: 'Search all days' }).click(); await settle(page, 400);
+    expect(await overflow(), `${label}: Calendar, search open`).toEqual([]);
+    await m.getByRole('button', { name: 'Close search' }).click();
     await tab(page, 'Today');
     await m.getByRole('button', { name: /Edit block Gym/ }).click(); await settle(page, 500);
     expect(await overflow(), `${label}: block sheet`).toEqual([]);
@@ -212,15 +217,19 @@ test('layout survives 200% text and 400% zoom without sideways scrolling or clip
     await m.getByRole('button', { name: 'Settings' }).click(); await settle(page, 500);
     await page.getByRole('dialog').getByRole('button', { name: 'Manual' }).click();
     expect(await overflow(), `${label}: settings`).toEqual([]);
+    for (const p of ['Countdowns', 'Day templates', 'Repeating', 'Day and categories']) {
+      await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${p}`) }).click(); await settle(page, 300);
+      expect(await overflow(), `${label}: settings, ${p}`).toEqual([]);
+      await page.getByRole('dialog').getByRole('button', { name: 'Back to Settings' }).click();
+    }
     await page.getByRole('dialog').getByRole('button', { name: 'Bengaluru' }).click();
     await page.keyboard.press('Escape'); await settle(page, 400);
     // New in 2.2: the eclipse focus screen, the meal opened full screen, the habit history sheet.
     await m.getByRole('button', { name: /^Start a focus timer for / }).click(); await settle(page, 600);
     expect(await overflow(), `${label}: eclipse focus`).toEqual([]);
     await page.getByRole('dialog').getByRole('button', { name: 'End focus' }).click();
-    await tab(page, 'Meals'); await m.getByRole('button', { name: 'Flip to horizon view' }).click(); await settle(page, 500);
-    expect(await overflow(), `${label}: Meals, horizon`).toEqual([]);
-    await m.getByRole('button', { name: 'Flip to macros' }).click();
+    await tab(page, 'Meals'); await settle(page, 500);
+    expect(await overflow(), `${label}: Meals`).toEqual([]);
     await m.getByRole('button', { name: /^Dal rice / }).click(); await settle(page, 700);
     expect(await overflow(), `${label}: meal open`).toEqual([]);
     await page.keyboard.press('Escape');

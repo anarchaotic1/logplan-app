@@ -10,6 +10,10 @@ const byStart = (a: Block, b: Block) => a.start - b.start;
 export const loadBlocks = async (date: ISODate) => (await byTypeDate<Block>('block', date)).sort(byStart);
 const activeHabits = async () => (await byType<Habit>('habit')).filter((h) => !h.archived).sort((a, b) => a.order - b.order);
 
+/** The blocks of the seven days from a Monday on, and the nights of the last 60 days. */
+export const loadWeek = (monday: ISODate) => () => byTypeDate<Block>('block', monday, addDays(monday, 6));
+export const loadNights = (today: ISODate) => () => byTypeDate<Sleep>('sleep', addDays(today, -59), today);
+
 export interface DayData { blocks: Block[]; todos: Todo[]; carry: Todo[]; countdowns: Countdown[]; journal: string; sleep: Sleep | null; habits: Habit[]; weekLogs: HabitLog[]; meals: Meal[] }
 export type DayMode = 'today' | 'calendar';
 /** The query name carries what else changes the answer: whether the day is today, and whether habits and meals are shown. */
