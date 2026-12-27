@@ -205,7 +205,6 @@ final class Art {
         t.setColor(color);
         t.setTextAlign(align);
         t.setStrikeThruText(false);
-        t.setFontFeatureSettings("'tnum'");
     }
 
     /** One line, cut with three dots where it would leave its room. */
@@ -538,7 +537,9 @@ final class Art {
     private static final String[] QUICK_ICONS = { "M5 12.5l4.5 4.5L19 7.5", "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0 -17M12 7v5l3 2", "M4.5 16a7.5 7.5 0 0 1 15 0zM3 19.5h18M12 8.5V6.8M12 4a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0 -2.8" };
 
     private void quick() {
-        float cell = (w - 12) / 3, r = Math.min(20, (h - 30) / 2), y = h / 2 - 8.5f * zoom;
+        float cell = (w - 12) / 3, r = Math.min(20, Math.min((h - 30) / 2, cell / 2 - 4)), y = h / 2 - 8.5f * zoom, size = 13;
+        type(medium, size, k.text, Paint.Align.CENTER);
+        for (String s : QUICK_NAMES) while (t.measureText(s) > cell - 6) t.setTextSize((size -= 0.5f) * zoom); // all three alike
         for (int i = 0; i < 3; i++) {
             float x = 6 + cell * (i + 0.5f);
             fill(i == 0 ? k.accent : mix(k.accent, k.bg, 0.16f));
@@ -549,14 +550,7 @@ final class Art {
             stroke(i == 0 ? k.ink : k.accent, 1.8f);
             c.drawPath(path(QUICK_ICONS[i]), p);
             c.restore();
-            type(medium, 13, k.text, Paint.Align.CENTER);
-            line2(QUICK_NAMES[i], x, y + r + 4 + 11.5f * zoom, cell - 2);
+            c.drawText(QUICK_NAMES[i], x, y + r + 4 + 11.5f * zoom, t);
         }
-    }
-
-    /** Centred: made smaller instead of cut. */
-    private void line2(String s, float x, float y, float room) {
-        while (t.measureText(s) > room) t.setTextSize(t.getTextSize() - 0.5f);
-        c.drawText(s, x, y, t);
     }
 }
