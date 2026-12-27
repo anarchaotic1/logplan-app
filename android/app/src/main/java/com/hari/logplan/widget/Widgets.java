@@ -45,7 +45,9 @@ public final class Widgets {
     /** In the intent that opens the app: what was tapped. */
     public static final String EXTRA_OPEN = "logplan.open";
     /** How long a block that was just ticked still shows, so that the tick is seen and can be taken back. */
-    private static final long HOLD = 2200;
+    private static final long HOLD = 3000;
+    /** A tap that comes just as the next block takes its place was meant for the one before. */
+    private static final long GUARD = 700;
     /** The sun moves on this often, while the phone is awake. */
     private static final int STEP = 15;
 
@@ -169,6 +171,7 @@ public final class Widgets {
         } else {
             Copy.Item b = copy.item(day, id);
             if (b == null) return;
+            if (heldId != null && !heldId.equals(id) && SystemClock.elapsedRealtime() < heldUntil + GUARD) return;
             was = b.done ? 1 : 0;
             t.put("title", b.title).put("start", b.start).put("dur", b.dur).put("cat", b.cat);
             if (to > 0) quiet(c, "block:" + id);

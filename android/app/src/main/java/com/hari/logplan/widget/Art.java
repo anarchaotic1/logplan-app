@@ -80,6 +80,11 @@ final class Art {
             return i != null && !i.done && copy.at(i.start) <= now && copy.at(i.start) + i.dur > now;
         }
 
+        /** Its time has come: it is on, or late. Amber means this and nothing else, as in the app. */
+        boolean due(Copy.Item i) {
+            return i != null && !i.done && copy.at(i.start) <= now;
+        }
+
         /** What stands where a block's name would, when there is none. */
         String title() {
             if (copy == null || day == null) return "Open Log/Plan";
@@ -297,7 +302,7 @@ final class Art {
             fill(i.done ? k.accent : hole);
             c.drawCircle(px, py, i.done ? 5 : 4.2f, p);
             if (i.done) stroke(hole, 2);
-            else if (i == cur) stroke(k.warm, 2.6f);
+            else if (i == cur) stroke(s.due(i) ? k.warm : k.accent, 2.6f);
             else stroke(k.faint, 1.8f);
             c.drawCircle(px, py, i.done ? 5 : 4.2f, p);
         }
@@ -341,7 +346,7 @@ final class Art {
         type(head, 18, cur != null && cur.done ? k.muted : k.text, Paint.Align.LEFT);
         t.setStrikeThruText(cur != null && cur.done);
         line(s.title(), left, mid - 2.5f, w - left - 14);
-        type(regular, 14, s.running(cur) ? k.warm : k.muted, Paint.Align.LEFT);
+        type(regular, 14, s.due(cur) ? k.warm : k.muted, Paint.Align.LEFT);
         line(s.sub(), left, mid + 15.5f * Math.min(zoom, 1.12f), w - left - 14);
     }
 
@@ -420,7 +425,7 @@ final class Art {
         RectF ring = new RectF(15, 15, 155, 155);
         if (s.day != null && !s.copy.locked) for (int pass = 0; pass < 2; pass++) for (Copy.Item i : s.day.items) {
             if ((i == cur) != (pass == 1)) continue; // the block of the moment lies on top
-            stroke(i.done ? k.accent : i == cur ? k.light ? 0xFFD98200 : k.warm : mix(k.accent, k.bg, 0.38f), 13);
+            stroke(i.done ? k.accent : s.due(i) && i == cur ? k.light ? 0xFFD98200 : k.warm : mix(k.accent, k.bg, i == cur ? 0.62f : 0.38f), 13);
             p.setStrokeCap(Paint.Cap.BUTT);
             float gap = i.dur > 20 ? 1 : 0.4f;
             c.drawArc(ring, angle(i.start) + gap, Math.max(2, Math.min(i.dur, 1440) / 4f - 2 * gap), false, p);
