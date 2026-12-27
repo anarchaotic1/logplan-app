@@ -16,7 +16,7 @@ async function food(page: Page): Promise<Buffer> {
   return Buffer.from(b64, 'base64');
 }
 test('pictures', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   const pic = (n: string) => page.screenshot({ path: `${dir()}/${n}.png` });
   await page.addInitScript((o) => {
     const D = Date;
@@ -42,4 +42,14 @@ test('pictures', async ({ page }) => {
   await nav.getByRole('button', { name: /^Meals/ }).locator('svg').evaluate((s) => { s.innerHTML = '<path d="M4.5 16a7.5 7.5 0 0115 0zM3 19.5h18M12 8.5V6.8"/><circle cx="12" cy="5.4" r="1.4"/>'; });
   await nav.screenshot({ path: `${dir()}/07-tabs-dish.png` });
   await m.getByRole('button', { name: 'Previous day' }).click(); await page.waitForTimeout(900); await pic('08-empty-day');
+  await m.getByRole('button', { name: 'Back to today' }).click();
+  await tab(page, 'Calendar'); await page.waitForTimeout(1800); await pic('10-calendar');
+  await m.getByRole('button', { name: 'Search all days' }).click(); await page.waitForTimeout(500); await pic('11-calendar-search');
+  await m.getByRole('button', { name: 'Close search' }).click();
+  await tab(page, 'Today'); await m.getByRole('button', { name: 'Settings' }).click(); await page.waitForTimeout(1200);
+  const d = page.getByRole('dialog'); await page.evaluate(() => (document.activeElement as HTMLElement)?.blur()); await pic('12-settings');
+  for (const [k, n] of [['Countdowns', '13-countdowns'], ['Day templates', '14-templates'], ['Repeating', '15-repeating'], ['Day and categories', '16-day']]) {
+    await d.getByRole('button', { name: new RegExp(`^${k}`) }).click(); await page.waitForTimeout(700); await pic(n);
+    await d.getByRole('button', { name: 'Back to Settings' }).click(); await page.waitForTimeout(400);
+  }
 });
