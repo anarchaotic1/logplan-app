@@ -1,0 +1,202 @@
+sdk 36 Sun Dec 27 14:10:02 IST 2026
+--- 2.6 with data, then 2.7 over it
+2.6 cold start: page 7499 ms, day drawn 7660 ms; [4045.199999999997,[["first-paint",3256]]]
+2.6 cold start: page 7681 ms, day drawn 7884 ms; [5275.300000000003,[["first-paint",2168],["first-contentful-paint",4988]]]
+Performing Streamed Install
+Success
+PASS every record is as it was 28 28
+2.7 cold start: page 9750 ms, day drawn 10398 ms; [12084.600000000006,[["first-paint",1832],["first-contentful-paint",3204]]]
+2.7 cold start: page 8485 ms, day drawn 8656 ms; [6153.399999999994,[["first-contentful-paint",5716],["first-paint",5716]]]
+PASS no first card for someone with entries 
+PASS the copy for the widgets is written 
+--- widgets before and after they are added from the app
+FAIL widgets before and after they are added from the app Error: Runtime.evaluate timed out
+    at Timeout._onTimeout (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:38:166)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+--- previews
+FAIL previews Error: Runtime.evaluate timed out
+    at Timeout._onTimeout (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:38:166)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+--- a tick on Horizon
+FAIL a tick on Horizon Error: no widget with /^Complete: /
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:102:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:107:11
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:106:1
+--- tick and take back at once
+FAIL tick and take back at once Error: no widget with /^Complete: Mail/
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:102:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:114:11
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:113:1
+--- habits
+FAIL habits Error: no widget with /^Water, /
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:102:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:118:11
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:117:1
+--- Quick add
+FAIL Quick add Error: no widget with /^Add a to-do$/
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:102:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:124:9
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:122:1
+--- the calendar
+
+
+
+
+
+
+
+
+Row: 0 _id=1, title=Design review, calendar_id=1, dtstart=1798371000000
+Row: 1 _id=2, title=Stand-up, calendar_id=1, dtstart=1797825600000
+Row: 2 _id=3, title=Call Mom, calendar_id=2, dtstart=1798380000000
+Row: 3 _id=4, title=Derby, calendar_id=3, dtstart=1798381800000
+Row: 4 _id=5, title=Diwali holiday, calendar_id=2, dtstart=1798329600000
+PASS a no is answered in words 
+Calendars
+Family
+me@example.com
+Football
+me@example.com
+Work
+me@example.com
+All-day events
+Shown as a line above your blocks.
+Show on the website too
+Needs Google Drive sync, which is off on this phone.
+Done
+Stop showing calendars
+PASS all three calendars 
+2
+7
+Today,
+Sunday
+27 December
+December · Week 52
+Monday 21 Dec. No blocks.
+M
+21
+Tuesday 22 Dec. No blocks.
+T
+22
+Wednesday 23 Dec. No blocks.
+W
+23
+Thursday 24 Dec. No blocks.
+T
+24
+Friday 25 Dec. No blocks.
+F
+25
+Saturday 26 Dec. No blocks.
+S
+26
+Sunday 27 Dec, today. 4 of 8 blocks done.
+S
+27
+4/8 blocks done. Now, until 16:00. Opens the hour-by-hour timeline.
+4
+/8
+blocks done
+Now, until 16:00
+Now
+Edit
+Study: recall practice
+14:00 · 2h · Work
+1h 43m
+Complete
+Focus
+All day:
+Diwali holiday
+Journal
+Blocks · 4/8 · 3 events
+Hour view
+07:00
+Edit block
+Morning run
+45m · Work
+09:00
+Edit block
+Deep work: RTL review
+2h · Work
+09:30
+Calendar event
+Stand-up
+15m · Work
+11:30
+Edit block
+Stand-up notes
+30m · Work
+13:00
+Edit block
+Lunch
+45m · Work
+14:00
+Edit block
+Study: recall practice
+2h · Work
+Now
+16:45
+Edit block
+Mail
+45m · Work
+Overlaps Design review
+Move to 20:00
+: Mail
+17:00
+Calendar event
+Design review
+1h · Work
+18:00
+Edit block
+Gym
+1h · Work
+19:30
+Calendar event
+Call Mom
+30m · Family
+21:30
+Edit block
+Read
+30m · Work
+Add block
+To-dos
+Add to-do
+Sleep
+Last night is not logged yet.
+Log sleep
+Arrange sections
+PASS events are in the day 
+PASS the hidden calendar is not 
+PASS a change in the calendar shows by itself 
+PASS the app cannot write 
+PASS taken away: the events are gone 
+--- looks
+FAIL looks Error: no widget with /^Complete: |Horizon/
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:102:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:150:72
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:148:1
+--- the lock
+PASS nothing in the copy 
+PASS nothing to tick 
+--- time goes on without the app
+[]
+[]
+FAIL the block of the moment changed by itself 
+[]
+FAIL a new day begins by itself 
+Sun Dec 27 09:45:06 CET 2026
+[]
+--- after a restart of the phone
+FAIL after a restart of the phone Error: no widget with /^Complete: /
+    at showPage (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:102:192)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:170:13
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:169:1
+FAILED: widgets before and after they are added from the app; previews; a tick on Horizon; tick and take back at once; habits; Quick add; looks; the block of the moment changed by itself; a new day begins by itself; after a restart of the phone
