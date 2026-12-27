@@ -139,3 +139,20 @@ test('the row of days: rings from the blocks of the week, one tap to any day, an
   }
   expect(errors).toEqual([]);
 });
+
+test('a finished to-do glides to its place, and nothing jumps, also after the page above it changed', async ({ page }) => {
+  test.skip(reduced(), 'nothing glides with reduced motion');
+  await start(page); // start() has closed the card above the list, so the list stands higher than when it was drawn
+  const tops = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[role=checkbox]')].map((e) => [e.getAttribute('aria-label')!.replace(/^\w+: /, ''), e.getBoundingClientRect().top]).filter(([l]) => /Book dentist|Renew library/.test(String(l)))));
+  const todo = main(page).getByRole('checkbox', { name: 'Complete: Book dentist' });
+  await todo.scrollIntoViewIfNeeded(); await settle(page, 400);
+  const before: any = await tops();
+  await page.evaluate(() => { const w = window as any; w.__far = [0, 0]; const y = (n: RegExp) => [...document.querySelectorAll('[role=checkbox]')].find((e) => n.test(e.getAttribute('aria-label')!))?.getBoundingClientRect().top ?? NaN; const a = y(/Book dentist/), b = y(/Renew library/);
+    const f = () => { w.__far = [Math.min(w.__far[0], y(/Renew library/) - a), Math.max(w.__far[1], y(/Renew library/) - b)]; requestAnimationFrame(f); }; f(); });
+  await todo.click();
+  await expect.poll(async () => { const t: any = await tops(); return t['Book dentist'] > t['Renew library card']; }, { timeout: 5000 }).toBe(true);
+  await settle(page, 1000);
+  const after: any = await tops(), far = await page.evaluate(() => (window as any).__far);
+  expect(Math.abs(after['Renew library card'] - before['Book dentist'])).toBeLessThan(2);
+  expect(far[0]).toBeGreaterThan(-8); expect(far[1]).toBeLessThan(4); // never above its new place, never below its old one
+});
