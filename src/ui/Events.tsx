@@ -121,7 +121,7 @@ const Why = ({ icon, title, children }: { icon: string; title: string; children:
 /** Calendars: first what it does and what Android will ask, then a switch for each calendar. */
 export function CalendarsSheet() {
   const { prefs, allowed, blocked, cals, sentAt } = useCal(), close = useApp((s) => s.close), say = useApp((s) => s.say), connected = useSync((s) => s.connected);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [no, setNo] = useState(false);
   if (!isNative) return <>
     <p className="muted">{sentAt ? `These events come from your phone. It last sent them ${new Date(sentAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : 'Your phone\'s calendars can show here too. In the Android app, open Settings, Calendars and turn on "Show on the website too". Both need Google Drive sync.'}</p>
     <Switch label="Show events on this website" checked={prefs.on} onChange={(on) => void setCal({ on })} />
@@ -134,8 +134,8 @@ export function CalendarsSheet() {
       <Why icon="layers" title="Any calendar on the phone">Google, Outlook, Samsung and others that your phone already shows.</Why>
     </div>
     {blocked ? <><p className="small warm" role="status">Android keeps your calendars closed for Log/Plan. You can allow them in the app's settings, under Permissions.</p><button type="button" className="btn block" onClick={openAppSettings}>Open Android's settings</button></>
-      : prefs.on && <p className="small warm" role="status">Android no longer lets Log/Plan read your calendars.</p>}
-    <button type="button" className="btn primary block" disabled={busy} onClick={async () => { setBusy(true); await askCalendar(); setBusy(false); }}>Choose calendars</button>
+      : no ? <p className="small warm" role="status">Android did not allow it. You can be asked once more.</p> : prefs.on && <p className="small warm" role="status">Android no longer lets Log/Plan read your calendars.</p>}
+    <button type="button" className="btn primary block" disabled={busy} onClick={async () => { setBusy(true); setNo(!(await askCalendar())); setBusy(false); }}>Choose calendars</button>
   </>;
   const flip = (id: string, on: boolean) => void setCal({ off: on ? prefs.off.filter((x) => x !== id) : [...prefs.off, id] });
   return <>
