@@ -68,7 +68,7 @@ html.rm [data-press]{transform:none;opacity:.75}
 html.rm [data-press] :is(.box,i){transform:none}
 
 /* Anything endless stands still under what covers it, in the background, and off screen. */
-html.covered :is(.tw,.orbit,.breathe),html.away *,html.away *::before,html.away *::after,[data-off]{animation-play-state:paused!important}
+html.covered :is(.tw,.breathe),html.away *,html.away *::before,html.away *::after{animation-play-state:paused!important}
 
 button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;text-align:inherit}
 :focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
@@ -252,10 +252,6 @@ html.rm .arrange-row[data-held]{scale:none}
 .breathe{position:absolute;inset:1px;border-radius:50%;border:1.2px solid var(--accent);animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.3}}
 .day-card{gap:8px;scroll-margin-bottom:124px}
-.cal-marks{display:flex;gap:3px;align-items:center;height:6px}
-.cal-marks i{display:block;background:var(--text)}
-.cal-marks .meal{width:5px;height:5px;border-radius:50%}
-.cal-marks .sleep{width:9px;height:3px;border-radius:2px}
 .cal-cd{position:absolute;right:4px;top:4px;width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:.75rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
@@ -426,19 +422,12 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 .ring-draw{animation:line var(--draw) backwards}
 .spine{position:relative;display:flex;flex-direction:column}
 .spine::before{content:'';position:absolute;left:49px;top:8px;bottom:8px;width:2px;background:var(--line)}
-.meal-row{position:relative;display:flex;align-items:center;gap:12px;min-height:108px;width:100%;border-radius:var(--r-l)}
+.meal-row{position:relative;display:flex;align-items:center;gap:12px;min-height:92px;width:100%;border-radius:var(--r-l)}
 .spine.first .plate{animation:pop var(--enter) calc(var(--i)*var(--step)) backwards}
-.plate{position:relative;width:100px;height:100px;flex:none;display:block}
-.plate svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.plate .orbit{animation:orbit 36s linear infinite}
-@keyframes orbit{to{transform:rotate(360deg)}}
-html.rm .plate .orbit{animation:none}
-.plate-photo{position:absolute;left:16px;top:16px;width:68px;height:68px;border-radius:50%;overflow:hidden;background:var(--surface-2);border:1px solid var(--line-2)}
+.plate{position:relative;width:100px;height:84px;flex:none;display:block}
+.plate-photo{position:absolute;left:16px;top:8px;width:68px;height:68px;border-radius:50%;overflow:hidden;background:var(--surface-2);border:1px solid var(--line-2)}
 .plate-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .plate-add{width:68px;height:68px;margin:0 16px;border-radius:50%;border:2px dashed var(--accent);color:var(--accent);background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;position:relative}
-.group-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.gchip{justify-content:center;border:2px solid var(--g);background:transparent}
-.gchip.on{background:var(--g);border-color:var(--g);color:var(--ink)}
 .meal-view{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 .meal-hero{flex:1 1 30%;min-height:140px;background:var(--surface-2);overflow:hidden}
 .meal-hero img{width:100%;height:100%;object-fit:cover;display:block}

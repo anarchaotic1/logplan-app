@@ -14,8 +14,8 @@ Four tabs and a quick-capture button. Settings opens from the gear in the Today 
 | Tab | What it does |
 | --- | --- |
 | **Today** | The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
-| **Calendar** | A month grid with a completion ring per day and marks for meals, sleep and countdowns. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. |
-| **Meals** | A header card with the day drawn as the sun's path and a dot per meal. Meals sit on a time line; each shows its photo with four small satellites for what was on the plate (protein, veg, carbs, fruit or dairy). Tap a meal to open it full screen: plate groups, and photos from the camera or gallery. Nothing to count. |
+| **Calendar** | A month grid with a completion ring per day and a small diamond on days with a countdown. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. |
+| **Meals** | A header card with the day drawn as the sun's path and a dot per meal. Meals sit on a time line; each shows its photo. Tap a meal to open it full screen: name, time, type, and photos from the camera or gallery. Nothing to count. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
 
 **Completing things takes one tap.** Every block and to-do has its own check. You can also swipe a
@@ -28,9 +28,10 @@ today, `←` `→` change day, `/` searches.
 ### Changed in v2.5.3 (from v2.5.2)
 
 - **Meals has a new icon**, a covered dish, in the tab bar and in the side bar of the laptop version. No other icon changed.
-- **No macros or calories on screen.** The macro rings, the fields for grams and calories in a meal, and their settings are gone. The header of Meals is now the sun's path alone, so it no longer flips. What was on the plate (protein, veg, carbs, fruit or dairy) is still four taps.
-- **What was logged is kept.** `macros` and `calories` on a meal and `showCalories` and `macroTargets` in the settings are stored, backed up and synced as before. A later version can show them again behind an optional Pro Mode switch.
-- **Calendar is only the calendar.** The month, and the day you pick (today when it opens). The line above its heading is gone. **Setup moved into Settings**, at the top, as **Planning**: countdowns, day templates, repeating blocks and to-dos, and day and categories each open a page of their own, with a way back. Everything in them is kept.
+- **No macros or calories on screen.** The macro rings, the fields for grams and calories in a meal, and their settings are gone. The header of Meals is now the sun's path alone, so it no longer flips.
+- **No plate groups either** (protein, veg, carbs, fruit or dairy), for now: a later update brings them back. The four circles that turned around a meal went with them.
+- **What was logged is kept.** `groups`, `macros` and `calories` on a meal and `showCalories` and `macroTargets` in the settings are stored, backed up and synced as before. A later version can show them again behind an optional Pro Mode switch.
+- **Calendar is only the calendar.** The month, and the day you pick (today when it opens). The line above its heading is gone, and so are the dot and dash under a date (meals and sleep logged). The day card still says both. **Setup moved into Settings**, at the top, as **Planning**: countdowns, day templates, repeating blocks and to-dos, and day and categories each open a page of their own, with a way back. Everything in them is kept.
 - **Search in the Calendar is an icon** at the top right. It opens the search box; the cross, `Esc` or Android's Back closes it. `/` works as before.
 - The line with the date reads "Sun 27 Dec · Week 52", with a capital W.
 
@@ -156,8 +157,8 @@ weekly reviews and study topics written in v2.0 stay in the database, in backups
 
 ### Look and motion
 
-Navy background `#040A18`, one accent, cyan `#5CE1E6`, amber `#FFC46B` for what is on now, and supporting colours for the plate
-groups and categories. The accent is a single token: change `--accent` at the top of `src/styles.css` and
+Navy background `#040A18`, one accent, cyan `#5CE1E6`, amber `#FFC46B` for what is on now, and supporting colours for the
+categories. The accent is a single token: change `--accent` at the top of `src/styles.css` and
 every tint and glow follows. `docs/palette-options.png` shows three cyan candidates on the real Today
 screen (`npm run palette` redraws it).
 
@@ -174,11 +175,11 @@ kind of test machine, four runs of 2.3 (which moves like 2.2) against six of 2.4
 
 ### Accessibility
 
-- Settings has **Motion** (follow phone / reduced / full), **Haptics** and **Large text**. Reduced motion replaces movement with instant changes or short fades: the stars do not twinkle, the sun on Meals does not travel, the satellites sit still, and the eclipse changes once a minute. The lights and the wave of the day strip do not play.
+- Settings has **Motion** (follow phone / reduced / full), **Haptics** and **Large text**. Reduced motion replaces movement with instant changes or short fades: the stars do not twinkle, the sun on Meals does not travel, and the eclipse changes once a minute. The lights and the wave of the day strip do not play.
 - Controls are at least 48 px, body text is 16 px, and nothing is smaller than 12 px. Layout is tested at 200% text and 400% zoom.
 - Every control has a name; sheets trap focus and give it back; Escape and the Android back button close them; completions, undo and saves are announced to screen readers.
 - Gestures always have a button: the check for swiping, Complete on the Now card, typed times for the sleep arc, a close button for the photo viewer.
-- Meaning never rests on colour alone: done is a filled circle with a tick, the strip says its count and what comes next in words, a category's colour stands beside its name, plate groups have their names on the chips and a count on each meal, and every picture has a text description.
+- Meaning never rests on colour alone: done is a filled circle with a tick, the strip says its count and what comes next in words, a category's colour stands beside its name, and every picture has a text description.
 - `npm run e2e` runs axe on every screen, sheet and overlay at phone and laptop size and fails on serious or critical findings. `tests/contrast.test.ts` checks every text colour on every surface (body 7:1, muted 5:1, accent 4.5:1). All surfaces are opaque. The only things brighter than the background are the nine 2 px stars, which can pass behind text that sits directly on the background.
 - Two places where the approved mockup was changed for accessibility: the habit week cells are 48 px wide in their own row (the mockup had 30 px cells beside the name), and the habit orbs wrap onto more lines instead of scrolling sideways.
 - Not tested: TalkBack on a real phone.
@@ -187,7 +188,7 @@ kind of test machine, four runs of 2.3 (which moves like 2.2) against six of 2.4
 
 These were not checked, because they need a real phone or a real account:
 
-- **Speed and smoothness on a phone.** All timings are from desktop Chrome. The 3D flip of the Meals header and the orbiting satellites are the two effects most likely to behave differently in the Android WebView. If the flip looks wrong, Motion: Reduced swaps the faces without it.
+- **Speed and smoothness on a phone.** All timings are from desktop Chrome. If a movement looks wrong in the Android WebView, Motion: Reduced replaces it.
 - **Device location on Android.** The manifest now asks for approximate location, used only when you choose "Device" in Settings. The permission prompt was not seen on a phone. If it fails, the app says so and keeps the previous place.
 - **TalkBack, the camera, haptics, real Google Drive sync, the app lock.**
 - **The sky against a real sky.** The formulas are tested against published values for a few dates; the picture was not compared with the sky.

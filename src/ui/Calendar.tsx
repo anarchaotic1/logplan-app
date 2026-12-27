@@ -49,7 +49,6 @@ const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSl
         </svg>
         <span className="num">{parseISO(g).getDate()}</span>
       </span>
-      <span className="cal-marks" aria-hidden="true">{hasMeal && <i className="meal" />}{hasSleep && <i className="sleep" />}</span>
       {cds && <i className="cal-cd" aria-hidden="true" />}
     </button>
   );
@@ -134,7 +133,6 @@ function Month() {
       </section>}
       <p className="legend" aria-hidden="true">
         <span><svg width="14" height="14" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="var(--accent)" strokeWidth="5" strokeDasharray="55 82" transform="rotate(-90 17 17)" /></svg>blocks done</span>
-        <span><span className="cal-marks"><i className="meal" /></span>meal</span><span><span className="cal-marks"><i className="sleep" /></span>sleep</span>
         <span><i style={{ width: 7, height: 7, background: 'var(--accent)', transform: 'rotate(45deg)', display: 'inline-block' }} />countdown</span>
       </p>
       {calMonth.slice(0, 7) !== today.slice(0, 7) && <button type="button" className="chip plain" style={{ alignSelf: 'center' }} onClick={() => { useApp.setState({ calMonth: `${today.slice(0, 7)}-01` }); }}>This month</button>}
