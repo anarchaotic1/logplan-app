@@ -1,0 +1,56 @@
+sdk 34 Sun Dec 27 14:10:02 IST 2026
+--- 2.6 with data, then 2.7 over it
+2.6 cold start: page 8081 ms, day drawn 10259 ms; [8355.399999999994,[["first-paint",5053],["first-contentful-paint",5053]]]
+2.6 cold start: page 6208 ms, day drawn 7091 ms; [6233.300000000003,[["first-paint",3984],["first-contentful-paint",3984]]]
+2.6 cold start: page 7780 ms, day drawn 7840 ms; [6679.299999999988,[["first-paint",4645],["first-contentful-paint",4645]]]
+2.6 cold start: page 3146 ms, day drawn 5794 ms; [4892.199999999997,[["first-paint",2078],["first-contentful-paint",2078]]]
+Performing Streamed Install
+Success
+PASS every record is as it was 28 28
+2.7 cold start: page 6742 ms, day drawn 6838 ms; [6067.899999999994,[["first-paint",1471],["first-contentful-paint",1471]]]
+2.7 cold start: page 7183 ms, day drawn 7294 ms; [6255.700000000012,[["first-paint",3856],["first-contentful-paint",3856]]]
+2.7 cold start: page 5540 ms, day drawn 7185 ms; [6353.3000000000175,[["first-paint",3926],["first-contentful-paint",3926]]]
+2.7 cold start: page 7686 ms, day drawn 7749 ms; [6838,[["first-paint",4442],["first-contentful-paint",4442]]]
+PASS no first card for someone with entries 
+PASS the copy for the widgets is written 
+--- widgets before and after they are added from the app
+--- previews
+--- a tick on Horizon
+{"text":"","desc":"Complete: Study: recall practice","id":"com.hari.logplan:id/tap1","pkg":"com.hari.logplan","cls":"android.widget.ImageView","l":62,"t":971,"r":209,"b":1118}
+[]
+PASS one tick is kept, or the running app has it already 
+PASS the next block stands there 
+PASS the app has it 
+PASS and took it off the list 
+--- tick and take back at once
+PASS it is open again 
+PASS a tap as the next one comes does nothing 
+PASS Mail is done and Gym is not 
+PASS nothing is left on the list 
+--- habits
+["Gym, done today, 13 days","Water, 2 of 3 today, 0 days","Read, not done today, 5 days"]
+PASS Gym counts 13 days 
+PASS Water counts two 
+PASS the app has the habits 
+--- Quick add
+todo mInputShown=true
+  mDecorViewVisible=true mDecorViewWasVisible=true mWindowVisible=true mInShowWindow=false
+  mIsInputViewShown=true mStatusIcon=0
+PASS todo: a field has the cursor 
+PASS todo: the keyboard is up 
+block mInputShown=true
+  mDecorViewVisible=true mDecorViewWasVisible=true mWindowVisible=true mInShowWindow=false
+  mIsInputViewShown=true mStatusIcon=0
+PASS block: a field has the cursor 
+PASS block: the keyboard is up 
+meal mInputShown=true
+  mDecorViewVisible=true mDecorViewWasVisible=true mWindowVisible=true mInShowWindow=false
+  mIsInputViewShown=true mStatusIcon=0
+PASS meal: a field has the cursor 
+PASS meal: the keyboard is up 
+process ERR
+PASS cold: the keyboard is up 
+PASS also when the app was closed 
+--- looks
+PASS the app never crashed 
+all good
