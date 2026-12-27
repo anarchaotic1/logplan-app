@@ -91,10 +91,12 @@ export async function askCalendar(): Promise<boolean> {
   const allowed = a === 'granted';
   useCal.setState({ allowed, blocked: a === 'denied' });
   if (!allowed) return false;
-  await setCal({ on: true, invite: false });
+  // The first time, it starts with the calendars that the phone's own calendar app shows. They are asked for here and not taken from a refresh:
+  // the end of Android's question is a return to the app, which refreshes too, and only the last refresh counts.
+  let off = get().prefs.off;
+  if (!(await kvGet('calChosen', false))) try { off = (await phone.calendars()).calendars.filter((c) => c.shown === false).map((c) => c.id); await kvSet('calChosen', true); } catch (e) { console.warn('calendar', e); }
+  await setCal({ on: true, invite: false, off });
   await refreshCalendar();
-  // The first time, it starts with the calendars that the phone's own calendar app shows.
-  if (!(await kvGet('calChosen', false))) { await setCal({ off: get().cals.filter((c) => c.shown === false).map((c) => c.id) }); await kvSet('calChosen', true); }
   return true;
 }
 export async function stopCalendar(): Promise<() => Promise<void>> {

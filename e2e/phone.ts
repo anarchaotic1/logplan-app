@@ -17,7 +17,7 @@ export async function onAndroid(page: Page, start: Partial<FakePhone> = {}) {
     const does: Record<string, Record<string, (o: any) => unknown>> = {
       PhoneCalendar: {
         access: () => ({ calendar: phone.access }),
-        ask: () => { if (phone.access === 'prompt') { phone.asked++; phone.access = phone.answer; } return { calendar: phone.access }; },
+        ask: () => { if (phone.access === 'prompt') { phone.asked++; phone.access = phone.answer; setTimeout(() => { window.say('App', 'pause'); window.say('App', 'resume'); }, 5); /* Android's question is a screen of its own */ } return { calendar: phone.access }; },
         calendars: () => { if (phone.access !== 'granted') throw new Error('closed'); return { calendars: phone.calendars }; },
         events: ({ from, to }) => { if (phone.access !== 'granted') throw new Error('closed'); return { events: (phone.events as { begin: number; end: number }[]).filter((e) => e.begin < to && e.end > from) }; },
         open: ({ id }) => { phone.opened.push(id); }, settings: () => { phone.opened.push('settings'); },
