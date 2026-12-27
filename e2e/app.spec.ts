@@ -430,7 +430,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape'); await noDialog(page);
   await m.getByRole('button', { name: 'Settings' }).click();
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.5.3');
+  await expect(set).toContainText('Log/Plan 2.6.0');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);
@@ -534,7 +534,7 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   await m.getByRole('button', { name: 'Next day' }).click(); await m.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sunday 15 November');
   expect(await drawn(['Journal', 'Blocks', 'To-dos'])).toBe('Blocks To-dos Journal');
-  await m.getByRole('button', { name: 'Back to today' }).click();
+  await tab(page, 'Today');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   // Back to how it was, in one tap.
   await open();

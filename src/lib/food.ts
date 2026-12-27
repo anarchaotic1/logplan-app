@@ -1,7 +1,4 @@
 /** Food on a plate, in single thin lines, drawn in a 64 by 64 field. The words of a meal choose the picture; no match gives the covered dish. */
-const cake = (x: number, y: number) => `M${x - 8} ${y}c0-4.5 3.5-7 8-7s8 2.5 8 7c0 2-3.5 3.2-8 3.2s-8-1.2-8-3.2z`;
-const round = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
-const BOWL = 'M17 33h30c0 8-6 13-11.5 13h-7C23 46 17 41 17 33z', STEAM = 'M28 26c-2.5-2.5 2.5-4.5 0-7M36 26c-2.5-2.5 2.5-4.5 0-7';
 /** Words that name it, the tinted shape, and the lines on top. The first match wins. */
 export const FOOD: Record<string, [RegExp, string, string]> = {
   idli: [/idli|vada|momo|dumpling/, 'M16 38c0-4.5 3.5-7 8-7s8 2.5 8 7c0 2-3.5 3.2-8 3.2s-8-1.2-8-3.2zM33 38c0-4.5 3.5-7 8-7s8 2.5 8 7c0 2-3.5 3.2-8 3.2s-8-1.2-8-3.2zM24.5 27c0-4.5 3.5-7 8-7s8 2.5 8 7c0 2-3.5 3.2-8 3.2s-8-1.2-8-3.2z', ''],

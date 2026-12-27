@@ -33,14 +33,15 @@ export function LookSwitch() {
 }
 const flip = () => { haptic(); useApp.getState().setSetting('look', useLook.getState().look === 'light' ? 'dark' : 'light'); };
 
+interface Hold { on: boolean; off: (done: boolean) => void }
 /** Holding the sun or the moon. A ring counts down while a ship comes up behind the hills; let go early and it sinks back. In space, holding the ship flies home. */
 function useHold(sp: boolean) {
-  const st = useRef<{ off: (done: boolean) => void; on: boolean } | null>(null), swallow = useRef(false);
+  const st = useRef<Hold | null>(null), swallow = useRef(false);
   const end = (done = false) => { const s = st.current; st.current = null; if (s?.on) { swallow.current = true; setTimeout(() => { swallow.current = false; }, done ? 900 : 350); } s?.off(done); };
   useEffect(() => () => st.current?.off(true), []);
   const begin = (b: HTMLElement) => {
     if (st.current || turning()) return;
-    const ms = sp ? 1100 : 1800, T: ReturnType<typeof setTimeout>[] = [], me = st.current = { on: false, off: (_done: boolean) => T.forEach(clearTimeout) };
+    const ms = sp ? 1100 : 1800, me: Hold = st.current = { on: false, off: () => {} };
     void loadSpace().then((m) => { if (st.current === me) me.off = m.holdRing(b, sp ? 'down' : 'up', ms, () => { me.on = true; }, () => { end(true); if (!sp) useApp.getState().setSetting('spaceFound', true); useApp.getState().setSetting('space', !sp); }); });
   };
   return {
@@ -169,8 +170,8 @@ function Week({ date, today, onDate }: { date: ISODate; today: ISODate; onDate: 
       {weekDays(mon).map((g, i) => {
         const day = known ? by.get(g) : undefined, v = day?.value ?? 0, n = parseISO(g);
         return (
-          <button type="button" key={i} className={`${g === date ? 'on' : ''}${g === today ? ' today' : ''}`} aria-current={g === date ? 'date' : undefined} onClick={() => { if (g !== date) { haptic(); onDate(g); } }}
-            aria-label={`${LONG[i]} ${n.getDate()} ${MONTHS[n.getMonth()]}${g === today ? ', today' : ''}. ${day ? `${day.done} of ${day.n} blocks done` : 'No blocks'}.`}>
+          <button type="button" key={i} className={`${g === date ? 'on' : ''}${g === today ? ' today' : ''}`} aria-current={g === date ? 'date' : undefined} onClick={() => { if (g !== date) { haptic(); onDate(g); } }}>
+            <span className="sr">{`${LONG[i]} ${n.getDate()} ${MONTHS[n.getMonth()]}${g === today ? ', today' : ''}. ${day ? `${day.done} of ${day.n} blocks done` : 'No blocks'}.`}</span>
             <span aria-hidden="true">{LONG[i][0]}</span>
             <span className="wk-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r={R} fill="none" stroke="var(--track)" strokeWidth="3" />
               <circle className="wk-arc" cx="20" cy="20" r={R} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round" transform="rotate(-90 20 20)" strokeDasharray={C} style={{ strokeDashoffset: C * (1 - v), opacity: v ? 1 : 0 }} />

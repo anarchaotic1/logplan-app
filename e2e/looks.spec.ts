@@ -42,9 +42,6 @@ test('light: from the switch, the sun, the settings and the sun outside, kept af
   await expect.poll(() => look(page)).toBe('dark'); await calm(page);
   for (let i = 0; i < 5; i++) { await sw.click(); await page.waitForTimeout(90); }
   await expect.poll(() => look(page)).toBe('light'); await calm(page);
-  await page.reload();
-  await expect(m.getByRole('switch', { name: 'Light mode' })).toBeChecked();
-  expect(await look(page)).toBe('light');
   // Light from sunrise to sunset: 14:20 is day, 21:30 is night. The clock moves on while the app is open.
   await page.getByRole('button', { name: 'Settings' }).first().click();
   const seg = page.getByRole('group', { name: 'Look' });
@@ -65,6 +62,7 @@ test('light: from the switch, the sun, the settings and the sun outside, kept af
   await page.emulateMedia({ colorScheme: 'light' }); await expect.poll(() => look(page)).toBe('light'); await calm(page);
   await page.keyboard.press('Escape'); await noDialog(page);
   await walk(page, 'light');
+  await page.reload(); await expect(m.getByRole('switch', { name: 'Light mode' })).toBeChecked(); expect(await look(page)).toBe('light');
   // What is always night stays dark.
   await m.getByRole('button', { name: /^Start a focus timer for / }).click();
   expect(await page.locator('.eclipse').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(234, 240, 255)');
@@ -86,12 +84,10 @@ test('space: found by holding the moon, on every screen, and home again', async 
   await expect(m.locator('.strip')).toHaveAccessibleName(/^5\/9 blocks done\./);
   await expect(m.locator('.strip')).toContainText('stars lit today');
   await expect(m.locator('.sp-stop')).toHaveCount(9); await expect(m.locator('.sp-stop.on')).toHaveCount(5);
+  await page.waitForTimeout(1000); // the finger that launched the ship lets go of it first
   await m.getByRole('button', { name: /^Your ship/ }).click();
   await expect(page.locator('.toast-zone')).toContainText('Next stop at 15:00');
   await walk(page, 'space');
-  // A restart stays in space, without the flight.
-  await page.reload();
-  await expect(m.getByRole('button', { name: 'Fly home' })).toBeVisible(); expect(await look(page)).toBe('space');
   // Days without blocks, before and after.
   await m.getByRole('button', { name: 'Next day' }).click(); await m.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Monday 16 November'); await expect(m.locator('.sp-stop')).toHaveCount(0);
@@ -103,6 +99,10 @@ test('space: found by holding the moon, on every screen, and home again', async 
   await page.getByRole('switch', { name: /^Space/ }).check();
   await expect.poll(() => look(page), { timeout: 12000 }).toBe('space'); await calm(page); await noDialog(page);
   expect(await settings(page)).toMatchObject({ look: 'dark', space: true, spaceFound: true });
+  // A restart stays in space, without the flight.
+  await page.reload();
+  await expect(m.getByRole('button', { name: 'Fly home' })).toBeVisible(); expect(await look(page)).toBe('space');
+  await page.waitForTimeout(1200);
   await hold(/^Your ship/, 1900);
   await expect.poll(() => look(page), { timeout: 12000 }).toBe('dark'); await calm(page);
   expect(errors).toEqual([]);

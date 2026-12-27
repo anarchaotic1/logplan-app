@@ -20,8 +20,8 @@
 }
 /* light: white and cobalt */
 :root[data-look=light]{
-  --accent:#2C52D0;--bg:#FFFFFF;--text:#0A1733;--muted:#53617C;--ink:#FFFFFF;--danger:#B3261E;
-  --blue:#0A7785;--violet:#6D48C8;--green:#1F7A3F;--warm:#9C5600;--pink:#B0386F;--lime:#5C6B10;--pill:#E3E9FB;
+  --accent:#2C52D0;--bg:#FFFFFF;--text:#0A1733;--muted:#4A5872;--ink:#FFFFFF;--danger:#B3261E;
+  --blue:#086C79;--violet:#6D48C8;--green:#1B7038;--warm:#8F4F00;--pink:#B0386F;--lime:#5C6B10;--pill:#E3E9FB;
   --sheet:#FFFFFF;--bar:#FFFFFF;--toast:#FFFFFF;--surface:#F6F8FB;--surface-2:#EDF1F7;--line:#DEE5EF;--line-2:#8291AB;
   --track:rgba(10,23,51,.1);--focus:#0A1733;--glow:#E6ECFC;--scrim:rgba(10,23,51,.42);--shadow:rgba(10,23,51,.2);--spark:#8FA6F2;--glint:#FFAE2E;--glint-2:#FFC766;--sun:#F2A62B;--sun-air:#F2B544;
   color-scheme:light;
@@ -470,11 +470,11 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 /* the top of Today: the sky at this hour over three hills, and the date on the ground. Everything in .hz is only looked at. */
 .hz-wrap{position:relative;margin:calc(-1*(var(--safe-t) + 18px)) -16px 0;padding:calc(var(--safe-t) + 10px) 16px 14px;--hz0:calc(var(--safe-t) - 30px)}
 .hz-page{position:relative;z-index:1;pointer-events:none}.hz-head>*>*{pointer-events:auto}
-.hz{position:absolute;left:0;right:0;top:var(--hz0);height:214px;z-index:0;pointer-events:none;clip-path:inset(-80px 0 0 0)}
+.hz{position:absolute;left:0;right:0;top:var(--hz0);height:214px;z-index:0;pointer-events:none;clip-path:inset(-80px 0 0 0);overflow-x:clip}
 .hz>*{position:absolute}.hz-sky{left:0;right:0;top:-80px;height:253px}
 .hz-night{inset:-80px 0 0;background:#070B22;opacity:0}
 .hz-arc{left:0;top:0;width:100%;height:200px;overflow:visible}
-.hz-land{inset:0}.hz-hill{position:absolute;left:-12%;width:124%}
+.hz-land{inset:0;overflow:hidden}.hz-hill{position:absolute;left:-12%;width:124%}
 .hz-floor{position:absolute;left:0;right:0;top:172px;bottom:0;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 0%,transparent))}
 .hz-cloud{width:74px;height:17px;border-radius:20px;background:#fff;opacity:.75}
 .hz-cloud::before{content:'';position:absolute;left:16px;bottom:5px;width:34px;height:25px;border-radius:20px;background:inherit}
@@ -490,13 +490,13 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 .wk-date{display:flex;align-items:center;gap:12px;min-height:56px;user-select:none;-webkit-user-select:none}
 .wk-num{font-family:var(--f-head);font-weight:600;font-size:min(3.5rem,72px);line-height:1;letter-spacing:-.04em;display:inline-flex}
 .wk-dig{position:relative;display:inline-block;overflow:hidden;height:1em}.wk-dig b{display:block;font-weight:600}.wk-dig .old{position:absolute;left:0;top:0;transform:translateY(-110%)}
-.wk-text{display:flex;flex-direction:column;min-width:0}.wk-text h1{font-size:1.125rem;line-height:1.3}
+.wk-text{display:flex;flex-direction:column;min-width:0}.wk-text h1{font-size:min(1.125rem,7.6vw);line-height:1.3}
 .wk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:4px}
 .wk-pill{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/7);border-radius:16px;background:var(--pill);transition:transform var(--screen)}
 .wk button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 8px;border-radius:16px;font-size:.75rem;font-weight:500;color:var(--muted)}
 .wk button.on{color:var(--accent)}.wk-ring{position:relative;width:36px;height:36px}.wk-ring svg{display:block;width:100%;height:100%;overflow:visible}
 .wk-arc{transition:stroke-dashoffset var(--draw)}
-.wk-ring em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--text)}.wk .today em{color:var(--accent);font-weight:700}
+.wk-ring em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:min(.8125rem,18px);font-variant-numeric:tabular-nums;color:var(--text)}.wk .today em{color:var(--accent);font-weight:700}
 /* the day and night switch: a track and a disc, nothing else */
 .dn{width:60px;height:48px;display:grid;place-items:center start;border-radius:24px;flex:none}
 .dn-track{position:relative;display:block;width:52px;height:28px;border-radius:14px;background:rgba(214,226,255,.16)}
