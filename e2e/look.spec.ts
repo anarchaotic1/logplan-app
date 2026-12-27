@@ -41,6 +41,7 @@ test('pictures', async ({ page }) => {
   await nav.screenshot({ path: `${dir()}/06-tabs-bowl.png` });
   await nav.getByRole('button', { name: /^Meals/ }).locator('svg').evaluate((s) => { s.innerHTML = '<path d="M4.5 16a7.5 7.5 0 0115 0zM3 19.5h18M12 8.5V6.8"/><circle cx="12" cy="5.4" r="1.4"/>'; });
   await nav.screenshot({ path: `${dir()}/07-tabs-dish.png` });
+  await page.reload(); await page.waitForTimeout(1500); await tab(page, 'Meals'); await page.waitForTimeout(800);
   await m.getByRole('button', { name: 'Previous day' }).click(); await page.waitForTimeout(900); await pic('08-empty-day');
   await m.getByRole('button', { name: 'Back to today' }).click();
   await tab(page, 'Calendar'); await page.waitForTimeout(1800); await pic('10-calendar');
