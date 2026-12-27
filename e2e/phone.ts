@@ -40,7 +40,7 @@ export async function onAndroid(page: Page, start: Partial<FakePhone> = {}) {
       },
       DriveAccess: { token: () => ({ token: 'tok', account: 'me@example.com' }), forget: () => {} },
       SecureStorage: { internalGetItem: ({ prefixedKey: k }) => ({ data: phone.safe[k] ?? null }), internalSetItem: ({ prefixedKey: k, data }) => { phone.safe[k] = data; }, internalRemoveItem: ({ prefixedKey: k }) => { const success = k in phone.safe; delete phone.safe[k]; return { success }; } },
-      BiometricAuthNative: { checkBiometry: () => ({ isAvailable: true, deviceIsSecure: true }), internalAuthenticate: () => {} },
+      BiometricAuthNative: { checkBiometry: () => ({ isAvailable: true, deviceIsSecure: true }), internalAuthenticate: () => { if (phone.safe.__closed) throw new Error('not this finger'); } },
     };
     window.androidBridge = {};
     window.Capacitor = {

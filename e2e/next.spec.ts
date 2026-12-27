@@ -223,6 +223,15 @@ for (const target of ['todo', 'block', 'meal']) test(`Quick add opens the ${targ
   await expect(sheet.locator('input:focus, textarea:focus')).toHaveCount(1);
   await page.waitForTimeout(500); await shot(page, `next-quick-${target}`);
 });
+test('with the app lock on, a tapped widget opens its form only after the unlock', async ({ page }) => {
+  await begin(page, {}, { lock: true });
+  await page.evaluate(() => { window.phone.target = 'todo'; window.phone.safe.__closed = '1'; }); await page.reload();
+  await expect(page.getByRole('button', { name: 'Unlock' })).toBeVisible(); await page.waitForTimeout(600); // the phone's own question was answered with no
+  await expect(page.getByRole('dialog', { name: 'Quick capture' })).toHaveCount(0);
+  await page.evaluate(() => { delete window.phone.safe.__closed; });
+  await page.getByRole('button', { name: 'Unlock' }).click();
+  await expect(page.getByRole('dialog', { name: 'Quick capture' })).toBeVisible();
+});
 test('the Habits widget opens Habits, and the sheet puts a widget on the home screen', async ({ page }) => {
   await begin(page);
   await page.evaluate(() => { window.phone.target = 'habits'; window.say('Widgets', 'open'); });
