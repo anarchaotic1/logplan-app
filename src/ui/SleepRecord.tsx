@@ -71,8 +71,8 @@ export function SleepRecord({ today, onBack }: { today: ISODate; onBack: () => v
           </div>
         </section>
         <div className="z-tiles">
-          {tile('Usual bedtime', fmtMin(Math.round(s.bed)), `varies by ~${some(s.bedOff)}`, 'moon')}
-          {tile('Usual wake time', fmtMin(Math.round(s.wake)), `varies by ~${some(s.wakeOff)}`, 'sun')}
+          {tile('Usual bedtime', fmtMin(Math.round(s.bed)), s.n > 1 ? `varies by ~${some(s.bedOff)}` : 'from one night', 'moon')}
+          {tile('Usual wake time', fmtMin(Math.round(s.wake)), s.n > 1 ? `varies by ~${some(s.wakeOff)}` : 'from one night', 'sun')}
           {tile('On target', `${s.hit} of ${s.n}`, `at ${dur(target).replace(' 00m', '')} or more`)}
           {tile('Weekends', s.weekend == null ? '–' : s.weekend ? `${some(s.weekend)} ${s.weekend > 0 ? 'more' : 'less'}` : 'The same', s.weekend == null ? 'needs a few more nights' : 'than on weekdays')}
         </div>

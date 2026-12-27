@@ -98,7 +98,9 @@ test('space: found by holding the moon, on every screen, and home again', async 
   await expect.poll(() => look(page), { timeout: 12000 }).toBe('dark'); await calm(page);
   await page.getByRole('button', { name: 'Settings' }).first().click();
   await page.getByRole('switch', { name: /^Space/ }).check();
-  await expect.poll(() => look(page), { timeout: 12000 }).toBe('space'); await calm(page); await noDialog(page);
+  await expect.poll(() => look(page), { timeout: 12000 }).toBe('space'); await calm(page);
+  if (reduced()) await page.keyboard.press('Escape'); // the flight closes Settings; a plain change leaves it open, as for the other looks
+  await noDialog(page);
   expect(await settings(page)).toMatchObject({ look: 'dark', space: true, spaceFound: true });
   // A restart stays in space, without the flight.
   await page.reload();
