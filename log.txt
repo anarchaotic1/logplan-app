@@ -1,0 +1,172 @@
+sdk 34 Sun Dec 27 14:10:02 IST 2026
+--- 2.6 with data, then 2.7 over it
+again Error: the app did not come up
+2.6 cold start: page 67328 ms, day drawn 67328 ms; [7092.399999999994,[["first-paint",1318],["first-contentful-paint",6309]]]
+2.6 cold start: page 8528 ms, day drawn 8712 ms; [6658.899999999994,[["first-paint",2174],["first-contentful-paint",2174]]]
+2.6 cold start: page 9343 ms, day drawn 9609 ms; [8369.5,[["first-paint",1690],["first-contentful-paint",1690]]]
+2.6 cold start: page 6579 ms, day drawn 8960 ms; [7770.899999999994,[["first-paint",4577],["first-contentful-paint",4577]]]
+Performing Streamed Install
+Success
+PASS every record is as it was 28 28
+2.7 cold start: page 9934 ms, day drawn 10004 ms; [8854.299999999988,[["first-paint",5190],["first-contentful-paint",5190]]]
+2.7 cold start: page 6605 ms, day drawn 7237 ms; [8344.299999999988,[["first-paint",2240],["first-contentful-paint",5319]]]
+2.7 cold start: page 6821 ms, day drawn 9154 ms; [8032.899999999994,[["first-paint",4704],["first-contentful-paint",4704]]]
+2.7 cold start: page 6260 ms, day drawn 6748 ms; [5624.899999999994,[["first-paint",4850],["first-contentful-paint",4850]]]
+PASS no first card for someone with entries 
+PASS the copy for the widgets is written 
+--- widgets before and after they are added from the app
+--- the calendar
+
+
+
+
+
+
+
+
+Row: 0 _id=1, title=Design review, calendar_id=1, dtstart=1798371000000
+Row: 1 _id=2, title=Stand-up, calendar_id=1, dtstart=1797825600000
+Row: 2 _id=3, title=Call Mom, calendar_id=2, dtstart=1798380000000
+Row: 3 _id=4, title=Derby, calendar_id=3, dtstart=1798381800000
+Row: 4 _id=5, title=Diwali holiday, calendar_id=2, dtstart=1798329600000
+PASS a no is answered in words 
+Calendars
+Family
+me@example.com
+Football
+me@example.com
+Work
+me@example.com
+All-day events
+Shown as a line above your blocks.
+Show on the website too
+Needs Google Drive sync, which is off on this phone.
+Done
+Stop showing calendars
+PASS all three calendars 
+2
+7
+Today,
+Sunday
+27 December
+December · Week 52
+Monday 21 Dec. No blocks.
+M
+21
+Tuesday 22 Dec. No blocks.
+T
+22
+Wednesday 23 Dec. No blocks.
+W
+23
+Thursday 24 Dec. No blocks.
+T
+24
+Friday 25 Dec. No blocks.
+F
+25
+Saturday 26 Dec. No blocks.
+S
+26
+Sunday 27 Dec, today. 4 of 8 blocks done.
+S
+27
+4/8 blocks done. Next at 14:30. Opens the hour-by-hour timeline.
+4
+/8
+blocks done
+Next at 14:30
+Next
+Edit
+Study: recall practice
+14:30 · 1h 30m · Work
+in
+18m
+Complete
+Focus
++15m
+All day:
+Diwali holiday
+Journal
+Blocks · 4/8 · 3 events
+Hour view
+07:00
+Edit block
+Morning run
+45m · Work
+09:00
+Edit block
+Deep work: RTL review
+2h · Work
+09:30
+Calendar event
+Stand-up
+15m · Work
+11:30
+Edit block
+Stand-up notes
+30m · Work
+13:00
+Edit block
+Lunch
+45m · Work
+14:30
+Edit block
+Study: recall practice
+1h 30m · Work
+Next · 18m
+16:45
+Edit block
+Mail
+10m · Work
+17:00
+Calendar event
+Design review
+1h · Work
+18:00
+Edit block
+Gym
+1h · Work
+19:30
+Calendar event
+Call Mom
+30m · Family
+21:30
+Edit block
+Read
+30m · Work
+Add block
+To-dos
+Add to-do
+Sleep
+Last night is not logged yet.
+Log sleep
+Arrange sections
+PASS events are in the day 
+PASS the hidden calendar is not 
+PASS a change in the calendar shows by itself 
+PASS the app cannot write 
+PASS taken away: the events are gone 
+--- the lock
+PASS nothing in the copy 
+PASS nothing to tick 
+--- time goes on without the app
+["Sun 27 Dec. 4 of 8 blocks done. Study: recall practice. At 14:30","Sun 27 Dec. 4 of 8 blocks done. Study: recall practice. At 14:30"]
+Sun Dec 27 16:55:07 IST 2026
+["Sun 27 Dec. 4 of 8 blocks done. Gym. At 18:00","Sun 27 Dec. 4 of 8 blocks done. Gym. At 18:00"]
+PASS the block of the moment changed by itself Sun 27 Dec. 4 of 8 blocks done. Gym. At 18:00
+seen at Mon Dec 28 00:00:10 IST 2026
+["Mon 28 Dec. Nothing planned yet. Tap to plan your day","Mon 28 Dec. Nothing planned yet. Tap to plan your day"]
+PASS a new day begins by itself 
+Sun Dec 27 09:45:06 CET 2026
+["Sun 27 Dec. 4 of 8 blocks done. Study: recall practice. At 14:30","Sun 27 Dec. 4 of 8 blocks done. Study: recall practice. At 14:30"]
+--- after a restart of the phone
+process ERR
+1
+Sun Dec 27 23:07:36 IST 2026
+PASS the tick is still there 
+PASS the widget is drawn without the app 
+PASS and arrives once 
+PASS in the right block 
+PASS the app never crashed 
+all good
