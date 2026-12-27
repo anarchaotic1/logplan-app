@@ -93,6 +93,7 @@ test('space: found by holding the moon, on every screen, and home again', async 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Monday 16 November'); await expect(m.locator('.sp-stop')).toHaveCount(0);
   await tab(page, 'Today');
   // Home, then there and back with the switch in Settings, which knows it now.
+  await expect(m.getByRole('button', { name: 'Fly home' })).toHaveCount(1); // the day that slides away has left
   await m.getByRole('button', { name: 'Fly home' }).click();
   await expect.poll(() => look(page), { timeout: 12000 }).toBe('dark'); await calm(page);
   await page.getByRole('button', { name: 'Settings' }).first().click();

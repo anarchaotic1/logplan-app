@@ -26,7 +26,7 @@ function nebula(make: Make, W = 130, H = 260) {
   x.putImageData(im,0,0);return c}
 const dots = (w: number, h: number, f: (s: (typeof SKYSTARS)[number], x: number, y: number) => void) => {for(let X=0;X<w;X+=460)for(let Y=0;Y<h;Y+=920)for(const s of SKYSTARS){const x=X+s.x,y=Y+s.y;if(x<w&&y<h)f(s,x,y)}};
 /* the edge of the planet: a thin bright line, air that glows in cyan, violet and rose, and the sun just coming round */
-export const LIMB = {y:148,R:700};
+export const LIMB = {y:142};
 function planetEdge(c: C, w: number, y: number, R: number, o: { flare?: number; solid?: boolean; lights?: number } = {}) {
   const cx=w/2,cy=y+R,{flare=1,solid=true,lights=1}=o;
   let g=c.createRadialGradient(cx,cy,R-3,cx,cy,R+74);g.addColorStop(0,'rgba(120,240,255,.85)');g.addColorStop(.07,'rgba(86,196,255,.5)');g.addColorStop(.24,'rgba(123,92,255,.3)');g.addColorStop(.55,'rgba(226,80,190,.12)');g.addColorStop(1,'rgba(226,80,190,0)');
@@ -39,7 +39,8 @@ function planetEdge(c: C, w: number, y: number, R: number, o: { flare?: number; 
   if(flare>0){const fx=w*.72,fy=cy-Math.sqrt(R*R-(fx-cx)**2);c.save();c.globalCompositeOperation='lighter';c.translate(fx,fy);const s=(sx: number,sy: number,k: number)=>{c.save();c.scale(sx,sy);const q=c.createRadialGradient(0,0,0,0,0,60);q.addColorStop(0,`rgba(255,255,255,${.95*k*flare})`);q.addColorStop(.12,`rgba(190,240,255,${.6*k*flare})`);q.addColorStop(.42,`rgba(150,110,255,${.2*k*flare})`);q.addColorStop(1,'rgba(150,110,255,0)');c.fillStyle=q;c.beginPath();c.arc(0,0,60,0,7);c.fill();c.restore()};s(.62,.62,.9);s(1.7,.05,1);s(.05,.8,.6);c.restore()}
 }
 /** On a wide screen the planet is larger, so that its edge stays as flat. */
-export const radius = (w: number) => LIMB.R * Math.max(1, w / 500);
+/** The edge falls 18 px from the middle to the sides at any width, so it stays above the date. */
+export const radius = (w: number) => (w * w) / 144;
 /* the pictures behind the app: drawn once, then only shown. Never drawn again while something moves. */
 export const SKYPIC: { w: number; h: number; neb: HTMLCanvasElement | null } = { w: 0, h: 0, neb: null };
 /** The night behind every screen, and the edge of the planet behind the top of Today (`tw` wide). `r` is pixels per point. */
