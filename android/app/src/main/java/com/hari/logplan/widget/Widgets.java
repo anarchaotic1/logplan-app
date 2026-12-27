@@ -322,7 +322,7 @@ public final class Widgets {
             List<Copy.Habit> hs = s.copy == null || s.copy.locked ? new ArrayList<>() : s.copy.habits;
             for (int i = 0; i < 3; i++) {
                 boolean on = i < hs.size();
-                v.setViewVisibility(TAPS[i], on ? View.VISIBLE : View.INVISIBLE);
+                v.setViewVisibility(TAPS[i], on ? View.VISIBLE : View.GONE);
                 if (!on) continue;
                 Copy.Habit b = hs.get(i);
                 int n = b.streak(s.date);

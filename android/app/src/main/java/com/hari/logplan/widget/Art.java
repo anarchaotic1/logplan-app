@@ -469,10 +469,16 @@ final class Art {
             return;
         }
         int n = s.copy.habits.size();
-        float cell = (w - 16) / 3, mid = h / 2, r = Math.min(21, h / 2 - 8);
+        float cell = (w - 12) / n, mid = h / 2, r = Math.min(21, h / 2 - 8);
+        // Where the words would have to be cut beside the ring, the name goes under it.
+        boolean under = cell - 2 * r - 17 < 62 * zoom && h >= 62;
+        if (under) {
+            r = Math.min(21, (h - 16 - 17 * zoom) / 2);
+            mid = h / 2 - 8.5f * zoom;
+        }
         for (int i = 0; i < n; i++) {
             Copy.Habit b = s.copy.habits.get(i);
-            float x = 12 + cell * i + r;
+            float x = under ? 6 + cell * (i + 0.5f) : 12 + cell * i + r;
             int v = b.value(s.date), full = b.full(), streak = b.streak(s.date);
             boolean on = b.done(s.date);
             if (on) {
@@ -490,6 +496,11 @@ final class Art {
                 String in = full > 1 ? v + "/" + full : String.valueOf(streak);
                 while (t.measureText(in) > 2 * r - 10) t.setTextSize(t.getTextSize() - 0.5f);
                 c.drawText(in, x, mid - (t.ascent() + t.descent()) / 2, t);
+            }
+            if (under) {
+                type(medium, 13, k.text, Paint.Align.CENTER);
+                line(b.name, x, mid + r + 3 + 12 * zoom, cell - 6);
+                continue;
             }
             float left = x + r + 7, room = 12 + cell * (i + 1) - left - 4;
             type(semi, 14, k.text, Paint.Align.LEFT);
