@@ -534,6 +534,9 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 html.turning::view-transition-group(*),html.turning::view-transition-image-pair(*),html.turning::view-transition-old(*),html.turning::view-transition-new(*){animation:none;mix-blend-mode:normal}
 html.turning::view-transition-group(vt-knob){animation-duration:380ms;animation-timing-function:cubic-bezier(.2,.75,.25,1)}
 html.turning::view-transition-old(vt-knob){display:none}
+/* taken back halfway: the switch shows where it is going, the picture of the knob from before at its old place */
+html.turning.back::view-transition-old(vt-knob){display:block}html.turning.back::view-transition-new(vt-knob){display:none}
+html.to-light.back::view-transition-group(vt-knob){translate:-24px}html.to-dark.back::view-transition-group(vt-knob){translate:24px}
 html.to-dark::view-transition-old(root){z-index:1}
 html.hole.to-light::view-transition-new(root),html.hole.to-dark::view-transition-old(root){object-fit:none;border-radius:50%;overflow:clip}
 html.turning .dn-knob{view-transition-name:vt-knob}

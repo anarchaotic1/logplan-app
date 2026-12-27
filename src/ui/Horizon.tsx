@@ -9,7 +9,7 @@ import { FALLBACK } from '../motion';
 import { useLiveAt } from '../hooks';
 import { loadWeek } from '../queries';
 import { reducedNow, useApp } from '../store';
-import { loadSpace, turning, useLook, useSpace } from '../look';
+import { headed, loadSpace, turning, useLook, useSpace } from '../look';
 import { Icon } from './common';
 
 import { noonOf, usePlace } from './Sky';
@@ -31,7 +31,7 @@ export function LookSwitch() {
   if (sp) return <button type="button" className="sp-home" aria-label="Fly home" onClick={() => { haptic(); set('space', false); }}><span className="dn-track"><sp.Ship size={24} turn={-135} /></span></button>;
   return <button type="button" role="switch" aria-checked={look === 'light'} aria-label="Light mode" className="dn" onClick={flip}><span className="dn-track"><i className="dn-knob" /></span></button>;
 }
-const flip = () => { haptic(); useApp.getState().setSetting('look', useLook.getState().look === 'light' ? 'dark' : 'light'); };
+const flip = () => { haptic(); useApp.getState().setSetting('look', headed() === 'light' ? 'dark' : 'light'); };
 
 interface Hold { on: boolean; off: (done: boolean) => void }
 /** Holding the sun or the moon. A ring counts down while a ship comes up behind the hills; let go early and it sinks back. In space, holding the ship flies home. */
