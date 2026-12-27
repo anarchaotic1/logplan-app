@@ -66,7 +66,7 @@ export function useGlide(order: string, scope: string) {
   const reduce = useReduce();
   useLayoutEffect(() => {
     if (!ref.current) return;
-    const rows = ([...ref.current.children] as HTMLElement[]).filter((el) => el.dataset.k), at = new Map(rows.map((el) => [el.dataset.k!, el.offsetTop]));
+    const rows = ([...ref.current.children] as HTMLElement[]).filter((el) => el.dataset.k), base = rows[0]?.offsetParent === ref.current ? 0 : ref.current.offsetTop, at = new Map(rows.map((el) => [el.dataset.k!, el.offsetTop - base])); // measured from the list, since what stands above it can come and go
     const p = was.current; was.current = { scope, at };
     if (!p || p.scope !== scope || reduce) return;
     for (const el of rows) {

@@ -98,7 +98,7 @@ export function finish(id: string, el: Element | null | undefined, feel = true) 
     b.a(go(s, sample((u) => { const d = ease(u) * all - f0, g = Math.max(0, Math.min(w, d)); return { transform: `translate(${r.a + g}px,${r.y}px) scaleX(${Math.min(1, g / 56)})`, opacity: d <= 0 || d > w + 0.01 ? 0 : 1 }; }, n), ms, { delay: 580, easing: 'linear', fill: 'both' }))!.onfinish = () => s.remove();
   }
   tx.dataset.line = ''; b.f(() => { delete tx.dataset.line; });
-  b.a(go(tx, sample((u) => { const p = Math.max(0, Math.min(1, (ease(u) * all - lead) / (all - lead))); return { backgroundSize: `${p * 100}% 1.5px,220% 100%`, backgroundPosition: `0 56%,${((1.1 - p) / 1.2) * 100}% 0` }; }, n), ms, { delay: 580, easing: 'linear' }))!.onfinish = () => { delete tx.dataset.line; };
+  b.a(go(tx, sample((u) => { const p = Math.max(0, Math.min(1, (ease(u) * all - lead) / (all - lead))); return { backgroundSize: `${p * 100}% 1.5px,220% 100%`, backgroundPosition: `0 56%,${(0.975 - p) * 100}% 0` }; }, n), ms, { delay: 580, easing: 'linear' }))!.onfinish = () => { delete tx.dataset.line; };
   b.t(() => glint(fg, end.r, end.y, b), 1120);
 }
 /** The same item was opened again: whatever was still running stops, and the line through the words runs back. */
