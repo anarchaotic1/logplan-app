@@ -182,8 +182,7 @@ test('the switch can be pressed again at any moment of the change, and the last 
 
 test('presses around the flight to space and home', async ({ page }) => {
   test.setTimeout(150000);
-  const errors = await start(page), m = main(page), sw = m.getByRole('switch', { name: 'Light mode' });
-  await watch(page);
+  const errors = await start(page, false), m = main(page), sw = m.getByRole('switch', { name: 'Light mode' }); // the real clock: after a reload the fixed one holds animations back
   const space = page.getByRole('switch', { name: /^Space/ });
   await page.evaluate(async () => { const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); const s = db.transaction('kv', 'readwrite').objectStore('kv'); await new Promise<void>((res) => { const g = s.get('settings'); g.onsuccess = () => { const v = g.result ?? { key: 'settings', value: {} }; const p = s.put({ ...v, value: { ...v.value, spaceFound: true } }); p.onsuccess = () => res(); }; }); db.close(); });
   await page.reload(); await expect(sw).toBeVisible(); await settle(page); await watch(page);
@@ -209,7 +208,7 @@ test('presses around the flight to space and home', async ({ page }) => {
   await space.focus(); await page.keyboard.press('Space'); if (!reduced()) await expect.poll(() => look(page), { timeout: 12000 }).toBe('space'); await calm(page);
   if (reduced()) await page.keyboard.press('Escape');
   await noDialog(page);
-  await m.getByRole('button', { name: 'Fly home', exact: true }).dblclick();
+  await m.getByRole('button', { name: 'Fly home', exact: true })[reduced() ? 'click' : 'dblclick'](); // without the flight the switch is there at once, and a second press would be for it
   await expect.poll(() => look(page), { timeout: 12000 }).toBe('dark');
   await calm(page); await expect(page.locator('canvas')).toHaveCount(0);
   expect((await settings(page)).space).toBe(false);
