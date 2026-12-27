@@ -51,3 +51,4 @@ html[data-look=space] .tl-now{background:linear-gradient(90deg,#FFC46B,#FF7AC8)}
 html[data-look=space] .legend i{box-shadow:0 0 6px var(--a50)}
 @media (min-width:860px){html[data-look=space] :is(.side,.glance){background:rgba(3,4,18,.78)}}
 
+html[data-look=space] .now.evnow{border-color:#5674C8;background:radial-gradient(120% 140% at 88% 10%,#1C3A8A,#0E1845 48%,#080A1C)}

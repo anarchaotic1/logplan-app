@@ -28,6 +28,10 @@ const P: Record<string, ReactNode> = {
   arrange: <path d="M8 20V5M4.5 8.5L8 5l3.5 3.5M16 4v15M12.5 15.5L16 19l3.5-3.5" />,
   camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4V8z" /><circle cx="12" cy="13" r="3.5" /></>,
   image: <><rect x="4" y="5" width="16" height="14" rx="2.5" /><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17" /><circle cx="15" cy="9.5" r="1.3" /></>,
+  eye: <><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.6" /></>,
+  phone: <><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>,
+  layers: <path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4" />,
+  widget: <><rect x="3.5" y="4" width="17" height="7.5" rx="2.2" /><rect x="3.5" y="15" width="7.5" height="5" rx="1.6" /><rect x="14" y="15" width="6.5" height="5" rx="1.6" /></>,
   moon: <path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" /></>,
 };

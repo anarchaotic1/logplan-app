@@ -9,12 +9,14 @@ import { useApp, type SheetState } from '../store';
 import { HabitInfo } from './Habits';
 import { addBlock, addHabit, addMeal, addTodo, dropIfEmpty, getFocus, makeRepeat, moveItem, patch, put, ruleFor, shiftBlock, startFocus, stopRepeating, tagFor, uid } from '../data';
 import { isDone } from '../lib/habits';
-import { haptic, notifPermission } from '../lib/native';
+import { haptic, notifPermission, showKeyboard } from '../lib/native';
 import { AutoText, Check, Icon, Seg, Sheet } from './common';
 import { longDate } from './Day';
 import { SettingsSheet } from './Settings';
 import { ArrangeSheet } from './Arrange';
 import { PLANNING, PlanningSheet, type PlanPart } from './Planning';
+import { CalendarsSheet, EventSheet } from './Events';
+import { WidgetsSheet } from './Widgets';
 import { endFocus, removeWithUndo, sayUndo, stopRepeatingNow, tickHabit, toggleBlock, toggleTodo } from './act';
 
 function useRec<T>(id: string | undefined): T | undefined {
@@ -239,7 +241,7 @@ type Mode = 'todo' | 'block' | 'meal' | 'habit';
 let draft: { mode: Mode; text: string; time: number | null; bell: boolean } | null = null;
 /** Quick capture: a to-do, a block, a meal or a habit tick in two taps. It adds to the day that is on screen.
  *  To-dos and blocks can be added one after another; "Done" closes. */
-function CaptureSheet({ mode: initial, date: forDate }: { mode?: Mode; date?: ISODate }) {
+function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; date?: ISODate; /** Opened from the home screen: the keyboard comes up by itself. */ type?: boolean }) {
   const [mode, setMode] = useState<Mode>(initial || draft?.mode || 'todo');
   const shown = useApp((s) => s.date), calDay = useApp((s) => s.calDay), tab = useApp((s) => s.tab), close = useApp((s) => s.close), say = useApp((s) => s.say), announce = useApp((s) => s.announce);
   const startHour = useApp((s) => s.settings.startHour);
@@ -257,7 +259,7 @@ function CaptureSheet({ mode: initial, date: forDate }: { mode?: Mode; date?: IS
   const logs = useLive(() => byTypeDate<HabitLog>('habitLog', date), [date], []);
   const favs = useLive(() => byType<MealCat>('mealCat'), [], []);
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { const t = setTimeout(() => { if (useApp.getState().sheet) ref.current?.focus(); }, 250); return () => clearTimeout(t); }, [mode]);
+  useEffect(() => { const t = setTimeout(() => { if (!useApp.getState().sheet) return; ref.current?.focus(); if (type) void showKeyboard(); }, 250); return () => clearTimeout(t); }, [mode, type]);
   const where = date === today ? 'today' : date;
   const remindAt = mode === 'todo' && bell ? time : null;
   const past = remindAt != null && +reminderTime({ type: 'todo', date, remindAt } as Todo, startHour)! <= Date.now();
@@ -355,7 +357,7 @@ function CountdownSheet({ id }: { id?: string }) {
     {ex && <button type="button" className="btn danger block" onClick={() => { close(); void removeWithUndo(ex, 'Countdown'); }}>Delete countdown</button>}
   </>;
 }
-const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections' };
+const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections', calendars: 'Calendars', event: 'From your calendar', widgets: 'Home screen widgets' };
 const titleOf = (s: SheetState) => (s.kind === 'planning' ? PLANNING[s.props.part as PlanPart] : TITLES[s.kind] || '');
 export function Sheets() {
   const sheet = useApp((s) => s.sheet), close = useApp((s) => s.close), goBack = useApp((s) => s.back);
@@ -367,13 +369,16 @@ export function Sheets() {
     <Sheet open={!!sheet} onClose={close} title={s ? titleOf(s) : ''} back={s?.back && { to: titleOf(s.back), go: goBack }}>
       {s?.kind === 'block' && <BlockSheet key={p.id} id={p.id} fresh={p.fresh} />}
       {s?.kind === 'todo' && <TodoSheet key={p.id} id={p.id} />}
-      {s?.kind === 'capture' && <CaptureSheet mode={p.mode} date={p.date} />}
+      {s?.kind === 'capture' && <CaptureSheet key={p.type ? p.mode : ''} mode={p.mode} date={p.date} type={p.type} />}
       {s?.kind === 'habit' && <HabitSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'habitInfo' && <HabitInfo key={p.id} id={p.id} />}
       {s?.kind === 'countdown' && <CountdownSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'settings' && <SettingsSheet />}
       {s?.kind === 'planning' && <PlanningSheet part={p.part} />}
       {s?.kind === 'arrange' && <ArrangeSheet />}
+      {s?.kind === 'calendars' && <CalendarsSheet />}
+      {s?.kind === 'event' && <EventSheet key={p.uid} uid={p.uid} date={p.date} />}
+      {s?.kind === 'widgets' && <WidgetsSheet />}
     </Sheet>
   );
 }

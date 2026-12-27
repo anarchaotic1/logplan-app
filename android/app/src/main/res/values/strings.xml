@@ -4,4 +4,12 @@
     <string name="title_activity_main">Log/Plan</string>
     <string name="package_name">com.hari.logplan</string>
     <string name="custom_url_scheme">com.hari.logplan</string>
+    <string name="widget_horizon">Horizon</string>
+    <string name="widget_horizon_about">Your blocks along the path of the sun, and the one that is due to tick</string>
+    <string name="widget_dial">Day dial</string>
+    <string name="widget_dial_about">Your day as a circle of 24 hours, with a timer for the block that is on</string>
+    <string name="widget_habits">Habits</string>
+    <string name="widget_habits_about">Three habits to keep with one tap</string>
+    <string name="widget_quick">Quick add</string>
+    <string name="widget_quick_about">A to-do, a block or a meal, ready to type</string>
 </resources>

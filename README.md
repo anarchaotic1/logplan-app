@@ -1,4 +1,4 @@
-# Log/Plan v2.6
+# Log/Plan v2.7
 
 A local-first app for daily planning and tracking. One codebase builds the Android app
 (`com.hari.logplan`) and the laptop version (an installable web app). Data lives on the device in
@@ -24,6 +24,18 @@ completion and every delete can be undone from the notice that appears.
 
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.7 (from v2.6)
+
+- **The phone's calendars among the blocks** (Android; off until it is turned on in Settings or in Calendar). `PhoneCalendarPlugin.java` reads what is on the phone (Google, Outlook, Samsung and others) and can do nothing else: the app has no permission to write. Android works out the repeats. `src/lib/phonecal.ts` puts events on their days, `src/calctl.ts` holds the permission and what is shown, `src/ui/Events.tsx` draws them. Events are never records of the app.
+  - A block that runs into an event says so and offers the next free time. Tap an event to hide it, hide every one of a repeating event, make it a block, or open it in the calendar app.
+  - On the website events show only if the phone's owner switches that on. They travel as one more encrypted file in the app's Drive folder, `calendar.json` (`src/lib/calsync.ts`), from a month back to two months ahead. Older versions ignore the file.
+- **A first card instead of an empty Today** (`src/ui/Welcome.tsx`, `src/lib/welcome.ts`), for someone with no entries at all: tap a thing and it is a block in a free gap. It shows once.
+- **Four home screen widgets**: Horizon, Day dial, Habits and Quick add (`android/.../widget`). They work without the app running: they draw from a copy of the coming two weeks (`src/lib/widget.ts`), written after every change.
+  - A tap on a widget is kept in a list on the phone until the app has taken it in. Every tap has a name, and the names already dealt with are stored in the same transaction as the change (`src/ticks.ts`), so none is lost or counted twice, also after a crash, a restart of the phone or a sync.
+  - Days in a row and the block of the moment are worked out in Java as well. `tests/widget-cases.json` holds the app's answers for random days, and both sides are tested against it.
+  - With the app lock on, widgets show no entries unless **Show my day on widgets** is on.
+- Nothing changes in the stored data. A block made from an event carries one more field, `ev`.
 
 ### Changed in v2.6 (from v2.5.3, which was never released on its own)
 
@@ -243,7 +255,8 @@ npm run palette    # redraws docs/palette-options.png
 `npm run e2e` uses the installed Google Chrome. To use another Chromium, set `CHROME_PATH`.
 
 Code map: `src/lib` is plain TypeScript with tests (`migrate`, `merge`, `sync`, `crypto`, `dates`,
-`habits`, `notif`, `photos`, `search`, `day`, `nova`, `hlc`, `db`). `src/ui` holds the screens. `legacy/v1` is the
+`habits`, `notif`, `photos`, `search`, `day`, `phonecal`, `calsync`, `welcome`, `widget`, `nova`, `hlc`, `db`). `src/ui` holds the screens. The native parts are in
+`android/app/src/main/java/com/hari/logplan`, with their own tests (`scripts/gradle.sh testDebugUnitTest`). `e2e/phone.ts` plays the Android side in the browser tests. `legacy/v1` is the
 old single-file app, kept for reference.
 
 ## The four things only you can do
@@ -337,6 +350,9 @@ After changing the icon source in `scripts/make-assets.mjs`, run `npm run assets
 - **Back button:** closes a photo, the focus screen, an opened meal, a sheet or an opened calendar day, then returns to Today, then leaves the app.
 - **Location:** approximate location is requested only if you choose "Device" for the sky in Settings.
 - **Photos:** camera and gallery use the system picker, so the app needs no camera or storage permission.
+- **Calendars:** `READ_CALENDAR` is asked for only when calendars are turned on. Without it everything else works.
+- **Widgets:** each one is a picture drawn with the app's own fonts (`widget/Art.java`), with clear buttons on top. Only the timer of the Day dial is a live view of Android, in Android's font. They are redrawn at the next block (to the minute if "Alarms & reminders" is allowed, otherwise Android may take some minutes), every 15 minutes while the phone is awake (the sun moves in steps), at the start of a new day, after a restart, an update, and a change of the clock or time zone. A block ticked on a widget has its reminder taken off at once; the backup, sync and new reminders follow when the app opens. After 13 days without opening the app they ask you to open it.
+- **Fonts in the widgets:** Space Grotesk and Inter, both under the SIL Open Font License, as on every screen of the app.
 - **Portrait only** on the phone. The laptop version is the web build.
 - Built with Capacitor 8 (min Android 7.0, API 24).
 

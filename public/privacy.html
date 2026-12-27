@@ -23,6 +23,19 @@
 </ul>
 <p>Log/Plan does not encrypt this copy, so anyone who can use your unlocked device can open it. The Android app has an optional lock.</p>
 
+<h2>Your phone's calendars</h2>
+<p>The Android app can show the events of the calendars on your phone among your blocks. This is off until you turn it on in Settings, and Android then asks for your permission.</p>
+<ul>
+<li><b>It only reads.</b> Log/Plan has no permission to add, change or delete an event.</li>
+<li><b>What it reads:</b> the names, accounts and colours of your calendars, and the title, place, time and repeats of their events, whether an event counts as free time, and whether you declined it.</li>
+<li><b>What it keeps:</b> on the phone, the events from yesterday to two weeks ahead, so they show at once when the app opens, and which calendars and events you hid. Older events are dropped as the days pass. If you make a block from an event, its title, place and time become an entry of yours like any other.</li>
+<li><b>Your website, only if you ask for it:</b> with "Show on the website too", the events you see, from a month back to two months ahead, go to your Drive in one encrypted file, as described under Google Drive sync.</li>
+<li><b>Turning it off</b> removes the kept events from the phone, and at the next sync also the file in Drive. You can take the permission back in Android's settings at any time.</li>
+</ul>
+
+<h2>Home screen widgets</h2>
+<p>Widgets on Android draw from a small copy that the app keeps in its own private storage on the phone: your blocks from yesterday to two weeks ahead, and your first three habits with their record. It is not encrypted, it is left out of every backup, and it is never uploaded. Anyone who can see your home screen can see what a widget shows. While the app lock is on, the copy holds no entries and widgets show none, unless you turn on "Show my day on widgets".</p>
+
 <h2>Google Drive sync</h2>
 <p>Sync is optional and off until you connect a Google account. It keeps the same entries on your phone and in your browser, through your own Google Drive.</p>
 <p><b>What Log/Plan can reach in your Google account</b></p>
@@ -34,10 +47,11 @@
 <ul>
 <li>Your entries, in one encrypted file for each month and one for entries without a date.</li>
 <li>Your photos, each in its own encrypted file.</li>
+<li>Your calendar events, in one encrypted file, only if you turned that on.</li>
 <li>One small file that is not encrypted. It holds technical details: which months have a file, how many entries each file has, and the values needed to check your passphrase.</li>
 </ul>
 <p>Your settings, including your name and place, do not sync.</p>
-<p><b>How it is protected.</b> Your device encrypts everything you enter before it is uploaded, with AES-256 and a key made from a passphrase you choose. The passphrase is never sent anywhere. The key stays on your devices: in secure storage on Android, and in the browser's own storage on the web. Google can see the small technical file, and the names, sizes and dates of the others. The names show the month. It cannot read your entries or photos. The developer has no access to your Drive or your key. If you lose both your passphrase and your recovery key, nobody can open the copy in Drive.</p>
+<p><b>How it is protected.</b> Your device encrypts everything you enter before it is uploaded, with AES-256 and a key made from a passphrase you choose. The passphrase is never sent anywhere. The key stays on your devices: in secure storage on Android, and in the browser's own storage on the web. Google can see the small technical file, and the names, sizes and dates of the others. The names show the month, and that a file holds calendar events. It cannot read your entries, events or photos. The developer has no access to your Drive or your key. If you lose both your passphrase and your recovery key, nobody can open the copy in Drive.</p>
 <p><b>How it is used.</b> Log/Plan uses this access only to sync your entries and to show which account is connected. It does not use Google data for ads, sell it, or pass it to anyone else.</p>
 <p>In a browser, the permission that Google gives the app is kept in the browser's storage and works for about an hour. Then the app asks you to sign in with Google again.</p>
 
@@ -45,7 +59,7 @@
 <ul>
 <li><b>An entry:</b> deleting it removes its content from your device at once, and from the current files in Drive at the next sync. A small marker with its type and date stays for at least 180 days, so your other device deletes it too. Backup files made earlier still hold the entry.</li>
 <li><b>A photo:</b> if you take it out of a meal while sync is on, its file in Drive is deleted at the next sync. If you delete the whole meal, the encrypted photo file stays in Drive until you delete the hidden folder.</li>
-<li><b>Disconnect in Settings:</b> this removes the key, the account address and the current sign-in from that device. Your entries stay on the device and in Drive.</li>
+<li><b>Disconnect in Settings:</b> this removes the key, the account address and the current sign-in from that device. Your entries stay on the device and in Drive, and so does the file with your events if you sent one.</li>
 <li><b>Everything in Drive:</b> first disconnect Log/Plan on each device, or it will upload your entries again. Then open drive.google.com on a computer and go to Settings, Manage apps, Log/Plan, Options, Delete hidden app data. Until you do this, the files stay in your Drive.</li>
 <li><b>The app's access to your Google account:</b> remove it on <a href="https://myaccount.google.com/linkedapps">Google's page for linked apps</a>.</li>
 <li><b>Everything on a device:</b> uninstall the Android app, or clear this site's data in your browser. Backup files on the phone stay, as described below.</li>

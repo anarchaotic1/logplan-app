@@ -64,7 +64,7 @@ const sine = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
 
 /** The top of Today: the sky at this hour, the date on the ground under it and the week. Tapping the sun or the moon changes the light.
  *  In space it is the edge of a planet with the flight path of the day: every block is a stop, and the ship is where the clock is. */
-export function Horizon({ date, today, min, blocks, startHour, enter, step, onDate, onTapDate, wrapDate }: { date: ISODate; today: ISODate; min: number; blocks: Block[]; startHour: number; enter: boolean; step: (n: number) => void; onDate: (d: ISODate) => void; onTapDate: (e: MouseEvent) => void; wrapDate: (c: ReactNode) => ReactNode }) {
+export function Horizon({ bare, date, today, min, blocks, startHour, enter, step, onDate, onTapDate, wrapDate }: { /** Without the row of days: nothing is on any of them yet. */ bare?: boolean; date: ISODate; today: ISODate; min: number; blocks: Block[]; startHour: number; enter: boolean; step: (n: number) => void; onDate: (d: ISODate) => void; onTapDate: (e: MouseEvent) => void; wrapDate: (c: ReactNode) => ReactNode }) {
   const look = useLook((s) => s.look), sp = useSpace(), sun = useSun(date) ?? PLAIN_SUN, isToday = date === today;
   const path = useMemo(() => flightPath(blocks, startHour), [blocks, startHour]);
   const tSun = isToday ? skyPart(min, sun) : 0.5, tShip = isToday ? path(min) : date < today ? 1 : 0, t = sp ? tShip : tSun, [x, y] = pos(t);
@@ -147,7 +147,7 @@ export function Horizon({ date, today, min, blocks, startHour, enter, step, onDa
             <button type="button" className="icon-btn bare" aria-label="Previous day" onClick={() => step(-1)}><Icon name="left" size={18} /></button>
             <button type="button" className="icon-btn bare" aria-label="Next day" onClick={() => step(1)}><Icon name="right" size={18} /></button>
           </div>
-          <Week date={date} today={today} onDate={onDate} />
+          {!bare && <Week date={date} today={today} onDate={onDate} />}
         </header>
       </div>
     </div>

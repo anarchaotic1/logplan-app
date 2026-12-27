@@ -17,6 +17,9 @@ export function tick(wall = Date.now()): string {
   if (wall > lastMs) { lastMs = wall; counter = 0; } else { counter++; }
   return fmt(lastMs, counter, node);
 }
+/** The stamp of something that was done earlier, outside the app, such as a tick on a widget: its own moment, whatever this clock has seen since.
+ *  Only for a record whose present stamp is older. */
+export const tickAt = (ms: number) => fmt(ms, 0, node);
 /** Call when a remote stamp is seen so later local stamps sort after it. */
 export function observe(remote: string, wall = Date.now()) {
   const r = parseHlc(remote);

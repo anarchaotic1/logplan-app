@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { DOW, fmtMin, parseISO, type ISODate } from '../lib/dates';
 import { db } from '../lib/db';
-import type { Rec } from '../lib/model';
+import type { Block, Rec } from '../lib/model';
 import { adherenceByDay } from '../lib/day';
 import { searchRecs, type Hit } from '../lib/search';
 import { useDirection, useEvent, useLiveAt, useNow, useReduce } from '../hooks';
@@ -12,9 +12,11 @@ import { DRAG_BACK, nth, originOf, useFirstVisit, type Origin } from '../motion'
 import { haptic } from '../lib/native';
 import { Icon, Screen } from './common';
 import { DayView, longDate } from './Day';
+import { EventLine, Invite, useEvents } from './Events';
 import { useSpace } from '../look';
 import { noonOf } from './Sky';
 
+const EMPTY: Block[] = [];
 const RR = 16, RC = 2 * Math.PI * RR;
 const monthName = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 let lastPicked: ISODate | null = null, lastQuery = '';
@@ -95,10 +97,12 @@ function Month() {
     if (i < 0 || !cells[i + step]) return;
     e.preventDefault(); e.stopPropagation(); cells[i + step].focus();
   };
-  const grid = data?.grid ?? [], blocks = data?.blocks ?? [];
+  const grid = data?.grid ?? [], blocks = data?.blocks ?? EMPTY;
   const sel = picked && grid.includes(picked) ? picked : grid.includes(today) ? today : null;
   const selBlocks = sel ? blocks.filter((b) => b.date === sel && (b.title.trim() || b.log.trim())).sort((a, b) => a.start - b.start) : [];
-  const selA = sel ? byDay.get(sel) : undefined;
+  const selA = sel ? byDay.get(sel) : undefined, selAll = useMemo(() => blocks.filter((b) => b.date === sel), [blocks, sel]), events = useEvents(sel ?? today, selAll);
+  // With events there is room for two more lines.
+  const lines: { at: number; b?: Block; e?: (typeof events)[number] }[] = [...events.map((e) => ({ at: e.allDay ? -1 : e.start - 0.5, e })), ...selBlocks.map((b) => ({ at: b.start, b }))].sort((a, b) => a.at - b.at), most = events.length ? 6 : 4;
   return <>
     <header className="row between">
       <h1>Calendar</h1>
@@ -106,6 +110,7 @@ function Month() {
     </header>
     {searching && <Search q={q} setQ={setQ} onClose={closeSearch} />}
     {!q.trim() && data && <>
+      <Invite />
       <div className="row between">
         <button type="button" className="icon-btn" aria-label="Previous month" onClick={() => shift(-1)}><Icon name="left" /></button>
         <h2 key={calMonth} aria-live="polite" className={dir ? 'in-slide' : undefined} style={{ ['--dx' as string]: `${dir * 14}px` }}>{monthName(d0)}</h2>
@@ -130,9 +135,9 @@ function Month() {
             </g>
           </svg>}
         </div>
-        {selBlocks.length === 0 && <p className="muted small">No blocks planned.</p>}
-        {selBlocks.slice(0, 4).map((b) => <div key={b.id} className="row between" style={{ gap: 10 }}><span className={`clip${b.done ? ' struck' : ''}`}>{b.done && <span className="sr">Done: </span>}{b.title || b.log}</span><span className="mono muted small">{fmtMin(b.start)}</span></div>)}
-        {selBlocks.length > 4 && <p className="muted small">and {selBlocks.length - 4} more</p>}
+        {lines.length === 0 && <p className="muted small">No blocks planned.</p>}
+        {lines.slice(0, most).map(({ b, e }) => e ? <EventLine key={`ev:${e.uid}`} e={e} /> : b && <div key={b.id} className="row between" style={{ gap: 10 }}><span className={`clip${b.done ? ' struck' : ''}`}>{b.done && <span className="sr">Done: </span>}{b.title || b.log}</span><span className="mono muted small">{fmtMin(b.start)}</span></div>)}
+        {lines.length > most && <p className="muted small">and {lines.length - most} more</p>}
         <p className="mono muted tiny">{[mealDays.has(sel) ? 'meals logged' : '', sleepDays.has(sel) ? 'sleep logged' : '', ...(cdBy.get(sel) || [])].filter(Boolean).join(' · ') || 'nothing else logged'}</p>
         <button type="button" className="btn block" onClick={(e) => openDay(sel, e.currentTarget.closest('.day-card'))}>Open {sel === today ? 'today' : 'this day'}</button>
       </section>}

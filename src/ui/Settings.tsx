@@ -11,6 +11,8 @@ import { useApp } from '../store';
 import { connectGoogle, disconnectSync, signInAndSync, syncConfigured, unlockSync, useSync } from '../syncctl';
 import { Confirm, Icon, PolicyLinks, Seg, Switch } from './common';
 import { PlanningList } from './Planning';
+import { useCalNote } from './Events';
+import { useWidgets } from '../widgetctl';
 import { fmtBytes, photoStats } from '../lib/photos';
 import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
 
@@ -107,6 +109,17 @@ function VersionRow() {
   </section>;
 }
 
+/** The way to the phone's calendars and, in the Android app, to the widgets. */
+function Outside() {
+  const note = useCalNote(), can = useWidgets((x) => x.ready), rows: [string, string, string][] = [['calendars', 'Calendars', note], ...(can ? [['widgets', 'Home screen widgets', 'Horizon, Day dial, Habits and Quick add'] as [string, string, string]] : [])];
+  return <section className="col" aria-label="Calendars and home screen" style={{ gap: 8 }}><h3 className="label">{can ? 'Calendars and home screen' : 'Calendars'}</h3>
+    <div className="card tight sep" style={{ paddingLeft: 12 }}>{rows.map(([kind, title, text]) => (
+      <button type="button" key={kind} className="row between" style={{ width: '100%', minHeight: 60, padding: '6px 0' }} onClick={() => useApp.getState().go(kind)}>
+        <span className="col grow" style={{ gap: 0 }}><span>{title}</span><span className="small muted">{text}</span></span><Icon name="right" size={18} />
+      </button>))}</div>
+  </section>;
+}
+
 export function SettingsSheet() {
   const s = useApp((x) => x.settings), set = useApp((x) => x.setSetting), say = useApp((x) => x.say);
   const [mig, setMig] = useState<MigrationReport | null>(null);
@@ -170,6 +183,7 @@ export function SettingsSheet() {
   </>;
   return <>
     <PlanningList />
+    <Outside />
     <section className="col" aria-label="Backup" style={{ gap: 10 }}><h3 className="label">Backup</h3><BackupSection picker={picker} /></section>
     <section className="col" aria-label="You"><h3 className="label">You</h3>
       <label className="field"><span>Name (for a perfect day)</span><input className="input" autoComplete="given-name" value={s.name} onChange={(e) => set('name', e.target.value)} /></label>
@@ -202,6 +216,7 @@ export function SettingsSheet() {
     <section className="col" aria-label="Sync"><h3 className="label">Google Drive sync</h3><SyncSection /></section>
     <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label">Privacy</h3>
       <Switch label={<span className="row" style={{ gap: 8 }}><Icon name="lock" size={18} />Lock the app with fingerprint or screen lock</span>} checked={s.lock} disabled={!bio} onChange={async (on) => { if (await unlock(on ? 'Turn on app lock' : 'Turn off app lock')) set('lock', on); }} />
+      {s.lock && <Switch label={<span className="col" style={{ gap: 0 }}><span>Show my day on widgets</span><span className="small muted">Off: while the lock is on, widgets show no entries and nothing can be ticked from them.</span></span>} checked={s.lockWidgets} onChange={(v) => set('lockWidgets', v)} />}
       {!bio && <p className="small muted">Available in the installed Android app on a device with a screen lock.</p>}
       <PolicyLinks />
     </section>

@@ -560,3 +560,36 @@ html.turning::view-transition-group(vt-rim),html.turning::view-transition-group(
 .z-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.z-tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:12px 14px;display:flex;flex-direction:column;gap:1px}.z-tile b{font-family:var(--f-head);font-weight:600;font-size:1.375rem;font-variant-numeric:tabular-nums}
 .z-row{width:100%;min-height:50px;gap:10px;padding:0 14px}.z-row.on{background:var(--a08)}.z-day{flex:1;min-width:0}.z-day small{display:block;line-height:1.2;color:var(--muted);font-size:.75rem}.z-times{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.875rem}.z-times i{width:14px;height:3px;border-radius:2px;background:var(--accent);opacity:.6}.z-dur{min-width:60px;text-align:right}
 @media (max-width:389px){.seg button{font-size:.875rem;padding-inline:3px}}
+
+/* events from the phone's calendar: the second colour of the look, a calendar in place of the circle, and nothing to tick */
+.ev{position:relative;background:color-mix(in srgb,var(--blue) 9%,transparent);border-radius:14px}
+.ev-row{display:flex;align-items:center;gap:4px;width:100%;min-height:68px}
+.ev-ic{width:48px;flex:none;display:grid;place-items:center;color:var(--blue)}.ev-ic.big{height:44px;border-radius:14px;background:var(--a14);color:var(--accent)}
+.blocks .ev .do-time{border-left-color:transparent}
+.ev-c{color:var(--blue)}.ev.past .do-title>span:first-child{color:var(--muted)}.ev+.ev{margin-top:3px}
+.tag.ev-tag{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,transparent)}
+@container blocks (max-width:19rem){.ev-row{display:grid;grid-template-columns:48px minmax(0,1fr)}.ev-ic{grid-row:1/3}}
+.sep>.ev-clash{border-top:0}
+.ev-clash{display:flex;align-items:center;justify-content:space-between;gap:0 8px;flex-wrap:wrap;margin:-2px 0 8px 6px;padding-left:14px;border-radius:12px;background:var(--surface-2);font-size:.875rem;min-height:48px}
+.ev-clash>span{padding:6px 0;overflow-wrap:anywhere}.ev-clash button{min-height:48px;padding:0 12px;white-space:nowrap;font-weight:600;color:var(--accent);border-radius:12px}
+.ev-days{list-style:none;margin:0;padding:0}
+.ev-day,.ev-then{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-size:.875rem;font-weight:500;min-height:48px;overflow-wrap:anywhere}
+.ev-day{border-radius:14px;padding:6px 14px;background:color-mix(in srgb,var(--blue) 11%,transparent)}
+.ev-then{margin:-8px 0 -10px;align-self:flex-start}
+.now.evnow{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue) 9%,var(--surface))}
+.tl-ev{border:1.5px solid color-mix(in srgb,var(--blue) 60%,transparent);border-left-width:1.5px;background:color-mix(in srgb,var(--blue) 13%,var(--bg))}.tl-ev .ev-ic{width:36px}.tl-ev>.grow{padding-right:8px;line-height:1.25}
+.ev-line>span:first-child{color:var(--blue)}
+.ev-invite{padding:4px 4px 4px 16px}.ev-invite .grow{min-height:52px;color:var(--accent);font-weight:500}
+.ev-why{display:grid;gap:14px;padding:4px 0 8px}.ev-why .row{gap:14px}
+.cal-dot{width:14px;height:14px;border-radius:5px;flex:none}
+.ev-sheet{display:flex;flex-direction:column;gap:4px;border-left:4px solid var(--blue);border-radius:4px;padding-left:14px}.ev-sheet h2{font-size:1.5rem}
+.wid-pre{height:186px;display:grid;place-items:center}.wid-pre img{display:block;max-width:100%;height:auto}
+
+/* the first card, on a Today that has never held anything */
+.first-card{gap:10px;padding:18px 16px 12px}.first-card h2{font-size:1.5rem;line-height:1.15}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 2px}
+.tile{min-height:48px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface-2);font-size:.9375rem;font-weight:500;text-align:center;padding:4px 2px;overflow-wrap:anywhere;line-height:1.15}
+.tile.on{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.shell:has(.first-card) .fab{display:none}
+@media (max-width:380px){.tiles{gap:6px}.tile{font-size:.875rem}.first-card{padding-inline:12px}}
+html.lg .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}

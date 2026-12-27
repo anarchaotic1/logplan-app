@@ -4,6 +4,7 @@ test.use({ serviceWorkers: 'allow' });
 test('installable and works offline after the first visit', async ({ page, context }) => {
   test.skip(test.info().project.name !== 'phone', 'checked once');
   await page.goto('/');
+  await page.getByRole('button', { name: 'Not now' }).click(); // the first card
   await expect(page.getByRole('button', { name: /Opens the hour-by-hour timeline/ })).toBeVisible();
   const manifest = await page.evaluate(async () => (await fetch(document.querySelector<HTMLLinkElement>('link[rel=manifest]')!.href)).json());
   expect(manifest).toMatchObject({ name: 'Log/Plan', display: 'standalone', theme_color: '#040A18' });

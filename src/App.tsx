@@ -27,7 +27,8 @@ import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
 import { SkyView } from './ui/SkyView';
 import { FocusOverlay } from './ui/Focus';
-import { openFromNotification, toggleBlock, toggleTodo } from './ui/act';
+import { openFromNotification, openFromWidget, toggleBlock, toggleTodo } from './ui/act';
+import { useWidgets } from './widgetctl';
 
 const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
 
@@ -186,14 +187,14 @@ export function App() {
   useEffect(initPress, []);
   // The other tabs are read ahead once the first one is up, so opening them does not wait for the database.
   useEffect(() => { if (ready) primeTabs(today, useApp.getState().date); }, [ready, today]);
-  const askLock = useRef<() => Promise<void>>(async () => {});
+  const askLock = useRef<() => Promise<void>>(async () => {}), open = useRef(false); // open: the lock has been opened since the start
   // App lock: on start and whenever the app returns from the background.
   useEffect(() => {
     if (!ready || !lock) return;
     // The fingerprint prompt, the camera and the file picker are screens of their own, so coming back from them is a "resume" too.
     // Only half a minute away counts as having left. Pause and resume are the app's own events: a system dialog over it does not hide the page.
     let asking = false, left = 0;
-    const ask = askLock.current = async () => { if (asking) return; asking = true; setLocked(true); if (await unlock()) setLocked(false); asking = false; left = Date.now(); };
+    const ask = askLock.current = async () => { if (asking) return; asking = true; setLocked(true); if (await unlock()) { open.current = true; setLocked(false); } asking = false; left = Date.now(); };
     void ask();
     const offs = [onPause(() => { if (!asking) left = Date.now(); }), onResume(() => { if (Date.now() - left > 30000) void ask(); })];
     return () => offs.forEach((off) => off());
@@ -208,6 +209,9 @@ export function App() {
   // A tapped reminder opens its day and item.
   useEffect(() => { if (ready) return onNotificationTap((t) => void openFromNotification(t)); }, [ready]);
   useEffect(() => onResume(() => void checkUpdate()), []);
+  // A tapped widget opens what it is for, once the lock is open.
+  const target = useWidgets((s) => s.target);
+  useEffect(() => { if (!target || !ready || locked || (lock && !open.current)) return; useWidgets.setState({ target: null }); openFromWidget(target, today); }, [target, ready, lock, locked, today]);
   // Keep scheduled notifications in step with the data (debounced; looks ahead only).
   useEffect(() => {
     if (!ready) return;

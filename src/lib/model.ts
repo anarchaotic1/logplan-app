@@ -10,7 +10,9 @@ export type RecType =
   | 'countdown' | 'weekReview' | 'sleep' | 'template' | 'recurring' | 'topic';
 
 export interface Block extends Base { type: 'block'; date: ISODate; start: number; dur: number; title: string; log: string;
-  cat: string; done: boolean; actualDur?: number; remindLead?: number | null; cue?: string }
+  cat: string; done: boolean; actualDur?: number; remindLead?: number | null; cue?: string;
+  /** v2.7: the calendar event this block was made from (its uid), so the event does not show beside it. */
+  ev?: string }
 export interface Todo extends Base { type: 'todo'; date: ISODate; text: string; done: boolean; time?: number | null;
   remindAt?: number | null; main?: boolean; when?: string; carriedFrom?: string;
   /** Only on a tombstone: the copy was taken back with Undo, not deleted by the user, so the original may be offered again. */

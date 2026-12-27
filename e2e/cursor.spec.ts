@@ -30,6 +30,8 @@ for (const scale of [1, 1.25, 1.5]) test(`every painted frame of a click keeps t
   test.skip(test.info().project.name !== 'laptop', 'only drawn for a mouse');
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: scale, serviceWorkers: 'block' });
   const page = await context.newPage(); await page.goto('http://localhost:4173/');
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await expect(page.locator('.toast-zone')).toHaveText('', { timeout: 15000 }); // its message has gone
   await expect(page.getByRole('textbox', { name: 'Journal' })).toBeVisible();
   const tab = (await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Calendar/ }).boundingBox())!;
   for (const [x, y] of [[1200, 700], [940, 40], [Math.round(tab.x + tab.width / 2), Math.round(tab.y + tab.height / 2)]]) { // empty places and a button
