@@ -11,7 +11,7 @@ export interface Settings {
   name: string; startHour: number; lock: boolean; remindLead: number; sleepTarget: number;
   /** 'system' follows the phone's "remove animations" setting; the other two override it. */
   motion: 'system' | 'reduce' | 'full'; haptics: boolean; largeText: boolean; cats: string[];
-  /** v2.2: `sky` chose between the night sky and a ring until 2.4; nothing reads it since 2.5, it is kept for older versions. Calories hidden unless asked for, daily macro targets in grams,
+  /** v2.2: `sky` chose between the night sky and a ring until 2.4; nothing reads it since 2.5, it is kept for older versions. `showCalories` and `macroTargets` (grams a day) are kept in the same way since 2.5.3, for Pro Mode. Also new in 2.2:
    *  focus length in minutes, and where the sky is computed for ('default' = Bengaluru; the position never leaves the device unless settings sync). */
   sky: boolean; showCalories: boolean; macroTargets: { protein: number; carbs: number; fat: number }; focusLen: number;
   place: { mode: 'default' | 'device' | 'manual'; lat: number; lon: number };

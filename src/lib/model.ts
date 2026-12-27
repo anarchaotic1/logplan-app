@@ -22,7 +22,7 @@ export interface Habit extends Base { type: 'habit'; name: string; cue: string; 
   remindTime?: number | null; archived?: boolean; activityMin?: number; createdOn: ISODate; order: number }
 export interface HabitLog extends Base { type: 'habitLog'; date: ISODate; habitId: string; value: number }
 export interface Meal extends Base { type: 'meal'; date: ISODate; time: number; name: string; tag: string; photos?: string[];
-  /** v2.2, all optional: what was on the plate [protein, veg, carbs, fruit or dairy], macros in grams, calories (shown only if the setting is on). */
+  /** v2.2, all optional: what was on the plate [protein, veg, carbs, fruit or dairy], macros in grams, calories. No screen shows or changes the last two since 2.5.3; they are kept as they are. */
   groups?: boolean[]; macros?: { protein: number; carbs: number; fat: number }; calories?: number }
 export interface MealCat extends Base { type: 'mealCat'; name: string; tag: string }
 export interface Countdown extends Base { type: 'countdown'; label: string; target: ISODate }

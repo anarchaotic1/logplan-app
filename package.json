@@ -1,6 +1,6 @@
 {
   "name": "logplan-app",
-  "version": "2.5.2",
+  "version": "2.5.3",
   "description": "Log/Plan: local-first daily planning and tracking",
   "private": true,
   "type": "module",

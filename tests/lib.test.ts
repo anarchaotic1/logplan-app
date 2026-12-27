@@ -248,7 +248,7 @@ describe('v2.2 meals, Now card, streaks, settings', () => {
     expect(mT([{}, { macros: { protein: 20, carbs: 50, fat: 12 } }, { macros: { protein: 10, carbs: 25, fat: 5 } }])).toEqual({ protein: 30, carbs: 75, fat: 17, logged: 2 });
     expect(mT([{}, {}]).logged).toBe(0);
   });
-  it('calories are hidden, the sky is on, and the place is Bengaluru unless the user changes it', () => {
+  it('calories stay off for a later Pro Mode, the sky is on, and the place is Bengaluru unless the user changes it', () => {
     expect(SET.showCalories).toBe(false); expect(SET.sky).toBe(true); expect(SET.place.mode).toBe('default'); expect(SET.focusLen).toBe(25);
     expect(SET.macroTargets).toEqual({ protein: 90, carbs: 260, fat: 70 });
   });

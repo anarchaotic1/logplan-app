@@ -30,7 +30,8 @@ export function sleepMin(pos: number, step = 5): number {
 }
 export const sleepDur = (s: Pick<Sleep, 'bed' | 'wake'>) => (s.wake - s.bed + 1440) % 1440;
 
-/** Meals (v2.2). Plate groups are four yes/no marks per meal; macros are optional grams. */
+/** Meals (v2.2). Plate groups are four yes/no marks per meal; macros are optional grams. Since 2.5.3 no screen shows macros or calories:
+ *  what was logged stays stored, backed up and synced for an optional Pro Mode, which will use MACROS, MACRO_PRESETS and macroTotals. */
 export const GROUPS = ['Protein', 'Veg', 'Carbs', 'Fruit or dairy'] as const;
 export const GROUP_COLORS = ['var(--accent)', 'var(--green)', 'var(--blue)', 'var(--violet)'] as const;
 export const mealGroups = (m: { groups?: boolean[] }): boolean[] => [0, 1, 2, 3].map((i) => !!m.groups?.[i]);

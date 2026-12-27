@@ -69,7 +69,7 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await check(page, 'Arrange sections');
   await page.keyboard.press('Escape');
   await m.evaluate((el) => el.scrollTo({ top: 0 }));
-  for (let i = 0; i < 7; i++) await m.getByText(/· week \d+$/).first().click();
+  for (let i = 0; i < 7; i++) await m.getByText(/· Week \d+$/).first().click();
   await expect(page.getByRole('dialog', { name: 'Night sky' })).toBeVisible();
   await check(page, 'Night sky');
   await page.keyboard.press('Escape');
@@ -108,9 +108,7 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await page.keyboard.press('Escape');
 
   await tab(page, 'Meals');
-  await check(page, 'Meals, macros face');
-  await m.getByRole('button', { name: 'Flip to horizon view' }).click();
-  await check(page, 'Meals, horizon face');
+  await check(page, 'Meals');
   await m.getByRole('button', { name: /^Add (breakfast|lunch|dinner|snack|meal)$/ }).click();
   await check(page, 'Meals, add form');
   await m.getByRole('button', { name: /^Dal rice / }).click();
@@ -138,8 +136,8 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await m.getByRole('button', { name: 'Settings' }).click();
   await check(page, 'Settings');
   await page.getByRole('dialog').getByRole('button', { name: 'Manual' }).click();
-  await page.getByRole('dialog').getByRole('switch', { name: 'Show calories' }).scrollIntoViewIfNeeded();
-  await check(page, 'Settings, sunset and meals');
+  await page.getByRole('dialog').getByText('Focus length, minutes').scrollIntoViewIfNeeded();
+  await check(page, 'Settings, sunset and focus');
   await page.getByRole('dialog').getByRole('button', { name: 'Export encrypted' }).scrollIntoViewIfNeeded();
   await check(page, 'Settings, data section');
   expect(found).toEqual([]);
@@ -218,9 +216,8 @@ test('layout survives 200% text and 400% zoom without sideways scrolling or clip
     await m.getByRole('button', { name: /^Start a focus timer for / }).click(); await settle(page, 600);
     expect(await overflow(), `${label}: eclipse focus`).toEqual([]);
     await page.getByRole('dialog').getByRole('button', { name: 'End focus' }).click();
-    await tab(page, 'Meals'); await m.getByRole('button', { name: 'Flip to horizon view' }).click(); await settle(page, 500);
-    expect(await overflow(), `${label}: Meals, horizon`).toEqual([]);
-    await m.getByRole('button', { name: 'Flip to macros' }).click();
+    await tab(page, 'Meals'); await settle(page, 500);
+    expect(await overflow(), `${label}: Meals`).toEqual([]);
     await m.getByRole('button', { name: /^Dal rice / }).click(); await settle(page, 700);
     expect(await overflow(), `${label}: meal open`).toEqual([]);
     await page.keyboard.press('Escape');

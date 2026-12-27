@@ -194,12 +194,6 @@ export function SettingsSheet() {
       <p className="small muted">Sunset is computed on this device, without the network, and is approximate. The place is rounded to about a kilometre and stays in this device's settings.</p>
       <div className="field"><span>Focus length, minutes</span><Seg label="Focus length in minutes" value={String(s.focusLen)} onChange={(v) => set('focusLen', +v)} options={[15, 25, 45, 60].map((n) => ({ v: String(n), l: String(n) }))} /></div>
     </section>
-    <section className="col" aria-label="Meals" style={{ gap: 8 }}><h3 className="label">Meals</h3>
-      <Switch label="Show calories" checked={s.showCalories} onChange={(v) => set('showCalories', v)} />
-      <div className="row">{(['protein', 'carbs', 'fat'] as const).map((k) => (
-        <label key={k} className="field grow"><span>{k} g</span><input className="input" type="number" inputMode="numeric" min={1} max={999} value={s.macroTargets[k] || ''} onChange={(e) => set('macroTargets', { ...s.macroTargets, [k]: Math.max(0, Math.min(999, Math.round(+e.target.value) || 0)) })} /></label>))}</div>
-      <p className="small muted">Daily macro targets for the rings on Meals. Macros and calories are optional on every meal.</p>
-    </section>
     <section className="col" aria-label="Sync"><h3 className="label">Google Drive sync</h3><SyncSection /></section>
     <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label">Privacy</h3>
       <Switch label={<span className="row" style={{ gap: 8 }}><Icon name="lock" size={18} />Lock the app with fingerprint or screen lock</span>} checked={s.lock} disabled={!bio} onChange={async (on) => { if (await unlock(on ? 'Turn on app lock' : 'Turn off app lock')) set('lock', on); }} />

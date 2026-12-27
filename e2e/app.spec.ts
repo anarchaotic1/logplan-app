@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { isPhone, main, noDialog, pngBuffer, project, reduced, settle, shot, start, tab } from './helpers';
+import { arcPoint, arcPos } from '../src/lib/sky';
 
 /** The hidden way to the night sky: seven quick taps on the date. */
 async function openSky(page: Page) {
-  const date = main(page).getByText(/^[A-Z][a-z]{2} \d+ [A-Z][a-z]{2} · week \d+$/), sky = page.getByRole('dialog', { name: 'Night sky' });
+  const date = main(page).getByText(/^[A-Z][a-z]{2} \d+ [A-Z][a-z]{2} · Week \d+$/), sky = page.getByRole('dialog', { name: 'Night sky' });
   for (let i = 0; i < 6; i++) await date.click();
   await expect(sky).toHaveCount(0);
   await date.click();
@@ -26,7 +27,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(m.locator('.segs i')).toHaveCount(9);
   await expect(m.locator('.segs i.done')).toHaveCount(5);
   await expect(page.locator('.sky')).toHaveCount(0);
-  await expect(m).toContainText('Sat 14 Nov · week 46');
+  await expect(m).toContainText('Sat 14 Nov · Week 46');
   await expect(page.locator('html')).toHaveClass(reduced() ? /rm/ : /^(?!.*rm)/);
   await settle(page, 1600);
   await shot(page, '01-today');
@@ -249,22 +250,21 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   // ---- Meals, with a photo ----
   await tab(page, 'Meals');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meals');
-  await expect(m).not.toContainText('kcal'); // calories are off unless asked for
+  await expect(m).not.toContainText(/kcal|macros/i); // no numbers to count on this tab
   await m.getByRole('button', { name: /^Add (breakfast|lunch|dinner|snack|meal)$/ }).click();
   await m.getByLabel('What did you eat?').fill('Paneer wrap');
   await m.getByRole('group', { name: 'What was on the plate' }).getByRole('button', { name: /Protein$/ }).click();
   await m.getByRole('button', { name: 'Add meal' }).click();
   const row = m.getByRole('button', { name: /^Paneer wrap / });
   await expect(row).toHaveAccessibleName(/1 of 4 groups/);
-  // The meal opens full screen: plate groups, optional macros, photos.
+  // The meal opens full screen: plate groups and photos, and since 2.5.3 no macros or calories.
   await row.click();
   const meal = page.getByRole('dialog', { name: /^Paneer wrap, / });
   const plate = meal.getByRole('group', { name: 'What was on the plate' });
   await expect(plate.getByRole('button', { name: /Protein$/ })).toHaveAttribute('aria-pressed', 'true');
   await plate.getByRole('button', { name: /Veg$/ }).click();
   await expect(plate.getByRole('button', { name: /Veg$/ })).toHaveAttribute('aria-pressed', 'true');
-  await meal.getByRole('button', { name: 'protein medium, 20 grams' }).click();
-  await expect(meal.getByLabel('protein in grams')).toHaveValue('20');
+  await expect(meal).not.toContainText(/macros|grams|kcal|calories/i);
   await meal.getByLabel('Choose photos for Paneer wrap').setInputFiles({ name: 'lunch.png', mimeType: 'image/png', buffer: await pngBuffer(page) });
   const thumb = meal.getByRole('button', { name: /Photo 1 of Paneer wrap/ });
   await expect(thumb.locator('img')).toBeVisible();
@@ -305,22 +305,18 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await noDialog(page);
   await expect(row).toBeFocused();
   await expect(row).toHaveAccessibleName(/2 of 4 groups ?, 1 photo/);
-  // The header has two faces. Macros first, then the day as the sun's path with a dot per meal.
-  await expect(m.getByRole('img', { name: 'protein: 20 of 90 grams' })).toBeVisible();
-  await settle(page, 1300);
-  await shot(page, '11-meals');
-  await m.getByRole('button', { name: 'Flip to horizon view' }).click();
-  await expect(m.getByRole('button', { name: 'Flip to macros' })).toBeVisible();
+  // The header is the day as the sun's path, with a dot per meal. Nothing on it flips.
+  await expect(m.getByRole('button', { name: /flip/i })).toHaveCount(0);
   await expect(m.getByRole('img', { name: /^Meals along the day: .*Paneer wrap at \d\d:\d\d/ })).toBeVisible();
   await expect(m.getByRole('region', { name: 'Meals along the day' })).toContainText(/Sunset 17:5\d/);
-  await settle(page, 2400);
-  await shot(page, '11c-meals-horizon');
-  // With reduced motion nothing turns or orbits: the faces swap in place and the satellites sit still.
-  const still = await m.evaluate((el) => ({ flip: getComputedStyle(el.querySelector('.flip-inner')!).transform, orbit: getComputedStyle(el.querySelector('.plate .orbit')!).animationName, star: parseFloat(getComputedStyle(document.querySelector('.sky-bg i.tw')!).animationDuration) }));
-  if (reduced()) { expect(still.flip).toBe('none'); expect(still.orbit).toBe('none'); expect(still.star).toBeLessThan(0.001); }
-  else { expect(still.flip).not.toBe('none'); expect(still.orbit).toBe('orbit'); }
-  await m.getByRole('button', { name: 'Flip to macros' }).click();
-  await expect(m.getByRole('button', { name: 'Flip to horizon view' })).toBeVisible();
+  await settle(page, 1300);
+  await shot(page, '11-meals');
+  // The sun stands at the current time (14:20), over the arc's own point for it.
+  await expect(m.locator('.day-arc svg > g').first()).toHaveAttribute('transform', `translate(${arcPoint(arcPos(860)).x.toFixed(1)} ${arcPoint(arcPos(860)).y.toFixed(1)})`);
+  // With reduced motion nothing orbits: the satellites sit still.
+  const still = await m.evaluate((el) => ({ orbit: getComputedStyle(el.querySelector('.plate .orbit')!).animationName, star: parseFloat(getComputedStyle(document.querySelector('.sky-bg i.tw')!).animationDuration) }));
+  if (reduced()) { expect(still.orbit).toBe('none'); expect(still.star).toBeLessThan(0.001); }
+  else expect(still.orbit).toBe('orbit');
   // Meals of another day.
   await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(m.getByText('No meals logged for this day.')).toBeVisible();
@@ -395,9 +391,8 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/rm/);
   await set.getByRole('button', { name: 'Full', exact: true }).click();
   await expect(page.locator('html')).not.toHaveClass(/rm/);
-  // New in 2.2: calories are off, focus length and place can be set. The switch for the sky is gone since 2.5.
-  await expect(set.getByRole('switch', { name: 'Show calories' })).not.toBeChecked();
-  await expect(set).not.toContainText(/night sky/i);
+  // New in 2.2: focus length and place can be set. The switch for the sky is gone since 2.5, calories and macro targets since 2.5.3.
+  await expect(set).not.toContainText(/night sky|calories|macro|protein/i);
   await set.getByRole('button', { name: '45', exact: true }).click();
   await expect(set.getByRole('button', { name: '45', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await set.getByRole('button', { name: 'Manual' }).click();
@@ -407,7 +402,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape'); await noDialog(page);
   await m.getByRole('button', { name: 'Settings' }).click();
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.5.2');
+  await expect(set).toContainText('Log/Plan 2.5.3');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);

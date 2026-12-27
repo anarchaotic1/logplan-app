@@ -15,7 +15,7 @@ Four tabs and a quick-capture button. Settings opens from the gear in the Today 
 | --- | --- |
 | **Today** | The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
 | **Calendar** | A month grid with a completion ring per day and marks for meals, sleep and countdowns. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. One search box finds blocks, to-dos, meals and journal lines on any day. **Setup** (countdowns, day templates, repeating blocks and to-dos, day-start hour, categories) is the second segment at the top. |
-| **Meals** | A header card that flips between macro rings and the day drawn as the sun's path with a dot per meal. Meals sit on a time line; each shows its photo with four small satellites for what was on the plate (protein, veg, carbs, fruit or dairy). Tap a meal to open it full screen: plate groups, optional macros, photos from the camera or gallery. No calorie counting unless you turn it on. |
+| **Meals** | A header card with the day drawn as the sun's path and a dot per meal. Meals sit on a time line; each shows its photo with four small satellites for what was on the plate (protein, veg, carbs, fruit or dairy). Tap a meal to open it full screen: plate groups, and photos from the camera or gallery. Nothing to count. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
 
 **Completing things takes one tap.** Every block and to-do has its own check. You can also swipe a
@@ -24,6 +24,13 @@ completion and every delete can be undone from the notice that appears.
 
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.5.3 (from v2.5.2)
+
+- **Meals has a new icon**, a steaming bowl, in the tab bar and in the side bar of the laptop version. No other icon changed.
+- **No macros or calories on screen.** The macro rings, the fields for grams and calories in a meal, and their settings are gone. The header of Meals is now the sun's path alone, so it no longer flips. What was on the plate (protein, veg, carbs, fruit or dairy) is still four taps.
+- **What was logged is kept.** `macros` and `calories` on a meal and `showCalories` and `macroTargets` in the settings are stored, backed up and synced as before. A later version can show them again behind an optional Pro Mode switch.
+- The line with the date reads "Sun 27 Dec · Week 52", with a capital W.
 
 ### Changed in v2.5.2 (from v2.5.1)
 
@@ -148,7 +155,7 @@ weekly reviews and study topics written in v2.0 stay in the database, in backups
 ### Look and motion
 
 Navy background `#040A18`, one accent, cyan `#5CE1E6`, amber `#FFC46B` for what is on now, and supporting colours for the plate
-groups, macros and categories. The accent is a single token: change `--accent` at the top of `src/styles.css` and
+groups and categories. The accent is a single token: change `--accent` at the top of `src/styles.css` and
 every tint and glow follows. `docs/palette-options.png` shows three cyan candidates on the real Today
 screen (`npm run palette` redraws it).
 
@@ -165,7 +172,7 @@ kind of test machine, four runs of 2.3 (which moves like 2.2) against six of 2.4
 
 ### Accessibility
 
-- Settings has **Motion** (follow phone / reduced / full), **Haptics** and **Large text**. Reduced motion replaces movement with instant changes or short fades: the stars do not twinkle, the Meals header swaps faces without turning, the satellites sit still, and the eclipse changes once a minute. The lights and the wave of the day strip do not play.
+- Settings has **Motion** (follow phone / reduced / full), **Haptics** and **Large text**. Reduced motion replaces movement with instant changes or short fades: the stars do not twinkle, the sun on Meals does not travel, the satellites sit still, and the eclipse changes once a minute. The lights and the wave of the day strip do not play.
 - Controls are at least 48 px, body text is 16 px, and nothing is smaller than 12 px. Layout is tested at 200% text and 400% zoom.
 - Every control has a name; sheets trap focus and give it back; Escape and the Android back button close them; completions, undo and saves are announced to screen readers.
 - Gestures always have a button: the check for swiping, Complete on the Now card, typed times for the sleep arc, a close button for the photo viewer.

@@ -7,7 +7,7 @@ import { DRAG_BACK, ENTER, FADE, LEAVE, waapi, type Origin } from '../motion';
 const P: Record<string, ReactNode> = {
   today: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>,
   calendar: <><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
-  meals: <path d="M6 2v8a2 2 0 002 2v10M6 2v8M9 2v8M18 2c-2 1-2 4-2 6s0 4 2 4v10" />,
+  meals: <><path d="M3.5 11.5h17a8.5 8.5 0 01-17 0z" /><path d="M9.2 8.2c-1.4-1.5 1.4-3 0-4.6M14.8 8.2c-1.4-1.5 1.4-3 0-4.6" /></>,
   habits: <path d="M12 3c3 4 4 6 2 9 1 0 3 1 3 4a5 5 0 01-10 0c0-3 3-4 3-6 0-2 1-4 2-7z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,

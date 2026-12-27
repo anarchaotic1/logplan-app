@@ -23,7 +23,7 @@ import { Strip } from './Strip';
 
 export function dateLabel(date: string) {
   const d = parseISO(date);
-  return `${DOW[dow(date)]} ${d.getDate()} ${MONTHS[d.getMonth()]} · week ${isoWeek(date).week}`;
+  return `${DOW[dow(date)]} ${d.getDate()} ${MONTHS[d.getMonth()]} · Week ${isoWeek(date).week}`;
 }
 export const longDate = (date: string) => parseISO(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 export function weekProgress(h: Habit, logs: HabitLog[], day: string) {

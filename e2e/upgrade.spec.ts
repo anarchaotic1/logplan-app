@@ -74,7 +74,7 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   expect(groups).toEqual([false, false, true, false]);
   expect(restMeal).toEqual(oldMeal);
   expect(after2).toHaveLength(V2_RECORDS.length); // nothing added, nothing removed (hidden journal, review and study records included)
-  // Old settings were kept and the new ones got their defaults: calories are off. Today has the strip, whatever was chosen for the sky.
+  // Old settings were kept and the new ones got their defaults. Today has the strip, whatever was chosen for the sky.
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good afternoon, Hari');
   await expect(main(page).locator('.strip')).toHaveCount(1);
@@ -84,6 +84,46 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   });
   expect(st).toMatchObject({ name: 'Hari', remindLead: 15, sleepTarget: 450, motion: 'full', haptics: false, cats: ['Deep work', 'Admin'] });
   await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.getByRole('dialog').getByRole('switch', { name: 'Show calories' })).not.toBeChecked();
   await expect(page.getByRole('dialog').getByRole('switch', { name: /Haptics/ })).not.toBeChecked();
+});
+
+test('macros and calories logged before 2.5.3 are off every screen and still stored, whatever is edited around them', async ({ page }) => {
+  test.skip(test.info().project.name !== 'phone', 'checked once');
+  await page.clock.setFixedTime(NOW);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Good afternoon');
+  const old = { id: 'mx', type: 'meal', updatedAt: V2_RECORDS[0].updatedAt, date: '2026-11-14', time: 780, name: 'Dal rice', tag: 'Lunch', groups: [true, false, true, false], macros: { protein: 31, carbs: 77, fat: 13 }, calories: 547 };
+  const targets = { protein: 111, carbs: 222, fat: 66 };
+  await page.evaluate(async ({ old, targets }) => {
+    const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
+    await new Promise<void>((res) => { const tx = db.transaction(['rec', 'kv'], 'readwrite'); tx.objectStore('rec').put(old);
+      tx.objectStore('kv').put({ key: 'settings', value: { name: 'Hari', showCalories: true, macroTargets: targets } }); // calories were switched on
+      tx.oncomplete = () => { db.close(); res(); }; });
+  }, { old, targets });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good afternoon, Hari');
+  const m = main(page), numbers = /kcal|calories|macros|grams|547|\b31\b|\b77\b/i;
+  await tab(page, 'Meals');
+  await expect(m.getByRole('button', { name: /^Dal rice Lunch 13:00 2 of 4 groups/ })).toBeVisible();
+  await expect(m).not.toContainText(numbers);
+  await m.getByRole('button', { name: /^Dal rice / }).click();
+  const meal = page.getByRole('dialog', { name: /^Dal rice, / });
+  await expect(meal.getByLabel('Meal', { exact: true })).toBeVisible();
+  await expect(meal).not.toContainText(numbers);
+  await meal.getByRole('group', { name: 'What was on the plate' }).getByRole('button', { name: /Veg$/ }).click();
+  await meal.getByLabel('Meal', { exact: true }).fill('Dal rice, large');
+  await meal.getByLabel('Meal', { exact: true }).blur();
+  await expect(page.getByRole('dialog', { name: /^Dal rice, large, / })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await tab(page, 'Today');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('dialog').getByRole('switch', { name: 'Large text' }).check(); // writes the settings again
+  await page.waitForTimeout(900);
+  const now = (await readAll(page)).find((r) => r.id === 'mx');
+  expect(now).toMatchObject({ name: 'Dal rice, large', groups: [true, true, true, false], macros: old.macros, calories: 547 });
+  const st = await page.evaluate(async () => {
+    const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
+    const v: any = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get('settings'); r.onsuccess = () => res(r.result); }); db.close(); return v.value;
+  });
+  expect(st).toMatchObject({ largeText: true, showCalories: true, macroTargets: targets });
 });
