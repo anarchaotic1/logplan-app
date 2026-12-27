@@ -34,7 +34,6 @@ test('pictures', async ({ page }) => {
   await m.getByRole('button', { name: /^Dal rice / }).click();
   const meal = page.getByRole('dialog', { name: /^Dal rice, / });
   await meal.getByLabel('Choose photos for Dal rice').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await food(page) });
-  for (const g of ['Protein', 'Carbs']) await meal.getByRole('button', { name: new RegExp(`${g}$`) }).click();
   await meal.getByRole('button', { name: /Photo 1/ }).locator('img').waitFor(); await page.waitForTimeout(6500); await pic('04-meal-open');
   await page.getByRole('button', { name: 'Close meal' }).click(); await page.waitForTimeout(900); await page.evaluate(() => (document.activeElement as HTMLElement)?.blur()); await page.waitForTimeout(300); await pic('05-meals');
   const nav = page.getByRole('navigation', { name: 'Sections' });
