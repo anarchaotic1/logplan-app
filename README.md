@@ -27,7 +27,7 @@ today, `←` `→` change day, `/` searches.
 
 ### Changed in v2.5.3 (from v2.5.2)
 
-- **Meals has a new icon**, a steaming bowl, in the tab bar and in the side bar of the laptop version. No other icon changed.
+- **Meals has a new icon**, a covered dish, in the tab bar and in the side bar of the laptop version. No other icon changed.
 - **No macros or calories on screen.** The macro rings, the fields for grams and calories in a meal, and their settings are gone. The header of Meals is now the sun's path alone, so it no longer flips. What was on the plate (protein, veg, carbs, fruit or dairy) is still four taps.
 - **What was logged is kept.** `macros` and `calories` on a meal and `showCalories` and `macroTargets` in the settings are stored, backed up and synced as before. A later version can show them again behind an optional Pro Mode switch.
 - **Calendar is only the calendar.** The month, and the day you pick (today when it opens). **Setup moved into Settings**, at the top, as **Planning**: countdowns, day templates, repeating blocks and to-dos, and day and categories each open a page of their own, with a way back. Everything in them is kept.
