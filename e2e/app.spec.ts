@@ -216,6 +216,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
   // Search across all days, then jump to the day.
   await expect(m.getByRole('searchbox')).toHaveCount(0); // a small icon until it is needed
+  await expect(m).not.toContainText('Any day, in full');
   await m.getByRole('button', { name: 'Search all days' }).click();
   await expect(m.getByRole('searchbox', { name: 'Search all days' })).toBeFocused();
   await m.getByRole('searchbox').fill('dal rice');
