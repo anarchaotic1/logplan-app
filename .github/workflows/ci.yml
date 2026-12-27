@@ -6,6 +6,29 @@ permissions:
 env:
   VITE_GOOGLE_WEB_CLIENT_ID: test-only
 jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone, laptop, phone-reduced-motion]
+        part: ['e2e/app.spec.ts', 'e2e/a11y.spec.ts', 'e2e/upgrade.spec.ts e2e/pwa.spec.ts e2e/import.spec.ts e2e/sync.spec.ts e2e/cursor.spec.ts e2e/update.spec.ts e2e/pages.spec.ts']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright test ${{ matrix.part }} --project=${{ matrix.size }}
   pictures:
     runs-on: ubuntu-latest
     strategy:
@@ -24,5 +47,5 @@ jobs:
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          cp -r shots /tmp/new
+          mkdir /tmp/new && cp -r shots/${{ matrix.size }} /tmp/new/
           for i in 1 2 3 4 5; do git fetch -q --unshallow origin claude/meals-check || git fetch -q origin claude/meals-check; git reset -q --hard FETCH_HEAD; cp -r /tmp/new/. shots/; git add -f shots; git commit -qm "Pictures: ${{ matrix.size }}"; git push -q origin HEAD:claude/meals-check && break; done
