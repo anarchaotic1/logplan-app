@@ -16,6 +16,7 @@ const axe = async (page: Page, where: string) => {
 /** Every section and what opens from it, in the look that is on. */
 async function walk(page: Page, name: string) {
   const m = main(page);
+  await expect(page.locator('.toast')).toHaveCount(0, { timeout: 12000 }); // a message on its way out is half see-through
   await settle(page, 1700); await axe(page, `${name}, Today`); await shot(page, `30-${name}-today`);
   await m.getByRole('button', { name: /blocks done\. .*Opens/ }).click(); await settle(page); await axe(page, `${name}, hours`); await shot(page, `31-${name}-hours`);
   await m.getByRole('button', { name: 'Back to the day overview' }).click();
@@ -93,8 +94,7 @@ test('space: found by holding the moon, on every screen, and home again', async 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Monday 16 November'); await expect(m.locator('.sp-stop')).toHaveCount(0);
   await tab(page, 'Today');
   // Home, then there and back with the switch in Settings, which knows it now.
-  await expect(m.getByRole('button', { name: 'Fly home' })).toHaveCount(1); // the day that slides away has left
-  await m.getByRole('button', { name: 'Fly home' }).click();
+  await m.getByRole('button', { name: 'Fly home', exact: true }).click();
   await expect.poll(() => look(page), { timeout: 12000 }).toBe('dark'); await calm(page);
   await page.getByRole('button', { name: 'Settings' }).first().click();
   await page.getByRole('switch', { name: /^Space/ }).check();
@@ -102,7 +102,7 @@ test('space: found by holding the moon, on every screen, and home again', async 
   expect(await settings(page)).toMatchObject({ look: 'dark', space: true, spaceFound: true });
   // A restart stays in space, without the flight.
   await page.reload();
-  await expect(m.getByRole('button', { name: 'Fly home' })).toBeVisible(); expect(await look(page)).toBe('space');
+  await expect(m.getByRole('button', { name: 'Fly home', exact: true })).toBeVisible(); expect(await look(page)).toBe('space');
   await page.waitForTimeout(1200);
   await hold(/^Your ship/, 1900);
   await expect.poll(() => look(page), { timeout: 12000 }).toBe('dark'); await calm(page);
