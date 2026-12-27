@@ -475,11 +475,19 @@ final class Art {
         }
         int n = s.copy.habits.size();
         float cell = (w - 12) / n, mid = h / 2, r = Math.min(21, h / 2 - 8);
-        // Where the words would have to be cut beside the ring, the name goes under it.
-        boolean under = cell - 2 * r - 17 < 62 * zoom && h >= 62;
+        // Where the words would have to be cut beside the ring, they go under it.
+        float widest = 0;
+        for (Copy.Habit b : s.copy.habits) {
+            type(semi, 14, k.text, Paint.Align.LEFT);
+            widest = Math.max(widest, t.measureText(b.name));
+            type(regular, 13, k.muted, Paint.Align.LEFT);
+            widest = Math.max(widest, t.measureText(days(b, s.date)));
+        }
+        boolean under = widest > cell - 2 * r - 13 && h >= 62, both = h >= 60 + 20 * zoom;
         if (under) {
-            r = Math.min(21, (h - 16 - 17 * zoom) / 2);
-            mid = h / 2 - 8.5f * zoom;
+            float words = (both ? 31 : 17) * zoom;
+            r = Math.min(21, (h - 16 - words) / 2);
+            mid = (h - words) / 2;
         }
         for (int i = 0; i < n; i++) {
             Copy.Habit b = s.copy.habits.get(i);
@@ -505,14 +513,22 @@ final class Art {
             if (under) {
                 type(medium, 13, k.text, Paint.Align.CENTER);
                 line(b.name, x, mid + r + 3 + 12 * zoom, cell - 6);
+                type(regular, 12, k.muted, Paint.Align.CENTER);
+                if (both) line(days(b, s.date), x, mid + r + 3 + 26 * zoom, cell - 6);
                 continue;
             }
             float left = x + r + 7, room = 12 + cell * (i + 1) - left - 4;
             type(semi, 14, k.text, Paint.Align.LEFT);
             line(b.name, left, mid - 3, room);
             type(regular, 13, k.muted, Paint.Align.LEFT);
-            line(streak + " " + b.unit() + (streak == 1 ? "" : "s"), left, mid + 14 * Math.min(zoom, 1.12f), room);
+            line(days(b, s.date), left, mid + 14 * Math.min(zoom, 1.12f), room);
         }
+    }
+
+    /** "12 days" */
+    static String days(Copy.Habit b, int day) {
+        int n = b.streak(day);
+        return n + " " + b.unit() + (n == 1 ? "" : "s");
     }
 
     /* ---------- Quick add ---------- */

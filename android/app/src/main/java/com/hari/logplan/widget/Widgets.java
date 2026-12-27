@@ -328,9 +328,8 @@ public final class Widgets {
                 v.setViewVisibility(TAPS[i], on ? View.VISIBLE : View.GONE);
                 if (!on) continue;
                 Copy.Habit b = hs.get(i);
-                int n = b.streak(s.date);
                 v.setOnClickPendingIntent(TAPS[i], tap(c, "habit", b.id, date, b.tap(s.date)));
-                v.setContentDescription(TAPS[i], b.name + ", " + (b.done(s.date) ? "done today" : b.full() > 1 ? b.value(s.date) + " of " + b.full() + " today" : "not done today") + ", " + n + " " + b.unit() + (n == 1 ? "" : "s"));
+                v.setContentDescription(TAPS[i], b.name + ", " + (b.done(s.date) ? "done today" : b.full() > 1 ? b.value(s.date) + " of " + b.full() + " today" : "not done today") + ", " + Art.days(b, s.date));
             }
         } else {
             String[] to = { "todo", "block", "meal" }, say = { "Add a to-do", "Add a block", "Add a meal" };
