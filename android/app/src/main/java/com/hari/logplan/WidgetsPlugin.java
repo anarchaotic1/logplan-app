@@ -115,7 +115,13 @@ public class WidgetsPlugin extends Plugin {
             call.reject("There is no such widget.");
             return;
         }
-        Bitmap b = Widgets.preview(getContext(), kind, width);
+        Bitmap b;
+        try {
+            b = Widgets.preview(getContext(), kind, width);
+        } catch (RuntimeException e) {
+            call.reject("The picture could not be drawn.", e);
+            return;
+        }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         b.compress(Bitmap.CompressFormat.PNG, 100, out);
         call.resolve(new JSObject().put("image", "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)).put("width", width).put("height", Math.round((float) width * b.getHeight() / b.getWidth())));

@@ -229,7 +229,11 @@ public final class Widgets {
             for (int kind = 0; kind < KINDS.length; kind++) for (int id : ids(c, kind)) {
                 any = true;
                 sun |= kind == Art.HORIZON || kind == Art.DIAL;
-                m.updateAppWidget(id, views(c, kind, s, m.getAppWidgetOptions(id)));
+                try {
+                    m.updateAppWidget(id, views(c, kind, s, m.getAppWidgetOptions(id)));
+                } catch (RuntimeException e) {
+                    Log.w(TAG, NAMES[kind], e); // one widget never keeps the others from being drawn
+                }
             }
             wind(c, s, any, sun);
         } catch (RuntimeException e) {

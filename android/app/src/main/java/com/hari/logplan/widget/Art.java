@@ -534,7 +534,8 @@ final class Art {
     /* ---------- Quick add ---------- */
 
     private static final String[] QUICK_NAMES = { "To-do", "Block", "Meal" };
-    private static final String[] QUICK_ICONS = { "M5 12.5l4.5 4.5L19 7.5", "M12 3.5a8.5 8.5 0 100 17a8.5 8.5 0 100-17M12 7v5l3 2", "M4.5 16a7.5 7.5 0 0115 0zM3 19.5h18M12 8.5V6.8M12 4a1.4 1.4 0 100 2.8a1.4 1.4 0 100-2.8" };
+    /** As in src/ui/common.tsx, with a space between all numbers: Android does not read the short way to write an arc. */
+    private static final String[] QUICK_ICONS = { "M5 12.5l4.5 4.5L19 7.5", "M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0 -17M12 7v5l3 2", "M4.5 16a7.5 7.5 0 0 1 15 0zM3 19.5h18M12 8.5V6.8M12 4a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0 -2.8" };
 
     private void quick() {
         float cell = (w - 12) / 3, r = Math.min(20, (h - 30) / 2), y = h / 2 - 8.5f * zoom;
