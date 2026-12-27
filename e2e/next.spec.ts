@@ -221,7 +221,10 @@ for (const target of ['todo', 'block', 'meal']) test(`Quick add opens the ${targ
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('input:focus, textarea:focus')).toHaveCount(1);
-  await page.waitForTimeout(500); await shot(page, `next-quick-${target}`);
+  // The keyboard is asked for again until it is there, and not after that.
+  await expect.poll(() => page.evaluate(() => window.phone.keyboard)).toBeGreaterThan(1);
+  await page.evaluate(() => window.say('Keyboard', 'keyboardWillShow')); const asked = await page.evaluate(() => window.phone.keyboard);
+  await page.waitForTimeout(1500); expect(await page.evaluate(() => window.phone.keyboard)).toBe(asked); await shot(page, `next-quick-${target}`);
 });
 test('with the app lock on, a tapped widget opens its form only after the unlock', async ({ page }) => {
   await begin(page, {}, { lock: true });

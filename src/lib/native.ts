@@ -102,5 +102,16 @@ export function onKeyboard(fn: (up: boolean) => void): (() => void) | null {
   const hs = [Keyboard.addListener('keyboardWillShow', () => fn(true)), Keyboard.addListener('keyboardWillHide', () => fn(false))];
   return () => { hs.forEach((h) => void h.then((x) => x.remove())); };
 }
-/** Android opens the keyboard for a field only after a touch in the app itself. A tap on the home screen is one too, so it is asked for. */
-export function showKeyboard() { if (isNative) void Keyboard.show().catch(() => {}); }
+/** Android opens the keyboard for a field only after a touch in the app itself. A tap on the home screen is one too, so it is asked for.
+ *  While the app is still opening, Android turns that down without a word, so it is asked again until the keyboard comes, the person moves on, or a few seconds are over. */
+export async function showKeyboard() {
+  if (!isNative) return;
+  const field = document.activeElement;
+  let up = false;
+  const h = Keyboard.addListener('keyboardWillShow', () => { up = true; });
+  for (let i = 0; i < 8 && !up && field?.isConnected && document.activeElement === field; i++) {
+    if (document.hasFocus()) await Keyboard.show().catch(() => {});
+    await new Promise((r) => setTimeout(r, 600));
+  }
+  void h.then((x) => x.remove());
+}

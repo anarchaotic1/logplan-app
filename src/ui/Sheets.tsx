@@ -259,7 +259,7 @@ function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; dat
   const logs = useLive(() => byTypeDate<HabitLog>('habitLog', date), [date], []);
   const favs = useLive(() => byType<MealCat>('mealCat'), [], []);
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { const t = setTimeout(() => { if (!useApp.getState().sheet) return; ref.current?.focus(); if (type) showKeyboard(); }, 250); return () => clearTimeout(t); }, [mode, type]);
+  useEffect(() => { const t = setTimeout(() => { if (!useApp.getState().sheet) return; ref.current?.focus(); if (type) void showKeyboard(); }, 250); return () => clearTimeout(t); }, [mode, type]);
   const where = date === today ? 'today' : date;
   const remindAt = mode === 'todo' && bell ? time : null;
   const past = remindAt != null && +reminderTime({ type: 'todo', date, remindAt } as Todo, startHour)! <= Date.now();
