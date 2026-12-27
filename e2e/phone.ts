@@ -27,10 +27,10 @@ export async function onAndroid(page: Page, start: Partial<FakePhone> = {}) {
         save: ({ copy, done }) => { phone.copy = copy; phone.saves++; phone.ticks = phone.ticks.filter((t: any) => !done.includes(t.n)); },
         status: () => ({ canPin: phone.canPin, placed: { horizon: phone.pinned.filter((k) => k === 'horizon').length } }),
         pin: ({ kind }) => { phone.pinned.push(kind); return { asked: true }; },
-        preview: ({ width }) => ({ image: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', width, height: 178 }),
+        preview: ({ width }) => ({ image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>', width, height: 178 }),
         opened: () => { const target = phone.target; phone.target = ''; return target ? { target } : {}; },
       },
-      App: { minimizeApp: () => {}, getInfo: () => ({ version: '2.7.0', build: '200000' }) }, Haptics: { impact: () => {}, notification: () => {} }, SystemBars: { setStyle: () => {} }, Keyboard: { show: () => { phone.keyboard++; } },
+      App: { minimizeApp: () => {}, getInfo: () => ({ version: '2.7.0', build: '999999' }) }, Haptics: { impact: () => {}, notification: () => {} }, SystemBars: { setStyle: () => {} }, Keyboard: { show: () => { phone.keyboard++; } },
       LocalNotifications: { checkPermissions: () => ({ display: 'denied' }), requestPermissions: () => ({ display: 'denied' }), checkExactNotificationSetting: () => ({ exact_alarm: 'denied' }), getPending: () => ({ notifications: [] }) },
       Filesystem: {
         checkPermissions: () => ({ publicStorage: 'granted' }), requestPermissions: () => ({ publicStorage: 'granted' }),

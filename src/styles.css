@@ -566,7 +566,7 @@ html.turning::view-transition-group(vt-rim),html.turning::view-transition-group(
 .ev-row{display:flex;align-items:center;gap:4px;width:100%;min-height:68px}
 .ev-ic{width:48px;flex:none;display:grid;place-items:center;color:var(--blue)}.ev-ic.big{height:44px;border-radius:14px;background:var(--a14);color:var(--accent)}
 .blocks .ev .do-time{border-left-color:transparent}
-.ev-c{color:var(--blue)}.ev.past .ev-row{opacity:.78}
+.ev-c{color:var(--blue)}.ev.past .do-title>span:first-child{color:var(--muted)}.ev+.ev{margin-top:3px}
 .tag.ev-tag{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 55%,transparent)}
 @container blocks (max-width:19rem){.ev-row{display:grid;grid-template-columns:48px minmax(0,1fr)}.ev-ic{grid-row:1/3}}
 .sep>.ev-clash{border-top:0}

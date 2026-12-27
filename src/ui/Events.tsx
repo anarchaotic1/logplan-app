@@ -74,7 +74,7 @@ export function Soon({ events, min, startHour }: { events: CalEvent[]; min: numb
 }
 /** An event in the hour view. */
 export const HourEvent = ({ e, style }: { e: CalEvent; style: React.CSSProperties }) => (
-  <button type="button" className="tl-block tl-ev" style={style} onClick={() => openEvent(e)}>
+  <button type="button" className="tl-block tl-ev" style={{ ...style, minHeight: 48 }} onClick={() => openEvent(e)}>
     <span className="ev-ic" aria-hidden="true"><Icon name="calendar" size={16} /></span>
     <span className="col grow" style={{ gap: 0 }}><span className="clip" style={{ fontWeight: 500 }}><span className="sr">Calendar event </span>{e.title}</span>{e.dur >= 45 && <span className="muted small clip">{fmtMin(e.start)} · {fmtDur(e.dur)}</span>}</span>
   </button>

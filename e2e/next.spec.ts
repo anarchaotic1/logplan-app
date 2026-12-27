@@ -37,8 +37,9 @@ async function begin(page: Page, phone: object = {}, settings: object = {}) {
 const copy = async (page: Page) => JSON.parse(await page.evaluate(() => window.phone.copy || '{}'));
 const today = async (page: Page) => (await copy(page)).days?.find((d: { d: string }) => d.d === DAY);
 const blocksCard = (page: Page) => main(page).getByRole('region', { name: 'Blocks', exact: true });
+const gear = (page: Page) => page.locator('.icon-btn[aria-label=Settings]');
 const allow = async (page: Page) => {
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await gear(page).click();
   await page.getByRole('button', { name: /^Calendars/ }).click();
   await page.getByRole('button', { name: 'Choose calendars' }).click();
 };
@@ -64,7 +65,7 @@ test('the phone\'s calendars stand among the blocks, and only what is switched o
   await page.reload();
   await expect(card).toContainText('Design review');
   // Switching a calendar off takes its events away.
-  await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('button', { name: /^Calendars/ }).click();
+  await gear(page).click(); await page.getByRole('button', { name: /^Calendars/ }).click();
   await sheet.getByRole('switch', { name: /Family/ }).click(); await close(page);
   await expect(card).not.toContainText('Call Mom');
   expect(errors).toEqual([]);
@@ -101,8 +102,8 @@ test('an event can be hidden, brought back, and made into a block', async ({ pag
   await expect(card.locator('[data-k="ev:10"]')).toHaveCount(0);
   await card.getByRole('button', { name: /Call Mom/ }).click();
   await sheet.getByRole('button', { name: 'Open in your calendar app' }).click();
-  expect(await page.evaluate(() => window.phone.opened)).toEqual(['12']);
-  await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('button', { name: /^Calendars/ }).click();
+  await expect.poll(() => page.evaluate(() => window.phone.opened)).toEqual(['12']);
+  await gear(page).click(); await page.getByRole('button', { name: /^Calendars/ }).click();
   await sheet.getByRole('button', { name: 'Show them again' }).click(); await close(page);
   await expect(card).toContainText('Stand-up');
 });
@@ -123,7 +124,7 @@ test('events are in the hour view and in Calendar, follow the phone, and leave w
   await page.evaluate(() => { window.phone.access = 'denied'; });
   await awayAndBack(page);
   await expect(card).not.toContainText('Call Mom');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await gear(page).click();
   await expect(page.getByRole('button', { name: /^Calendars/ })).toContainText('Android has closed them');
 });
 
@@ -132,7 +133,7 @@ test('a no to Android\'s question is an answer: nothing is asked again and the w
   await allow(page);
   await expect(page.getByRole('dialog')).toContainText('You can allow them in the app\'s settings');
   await page.getByRole('button', { name: "Open Android's settings" }).click();
-  expect(await page.evaluate(() => [window.phone.asked, window.phone.opened])).toEqual([1, ['settings']]);
+  await expect.poll(() => page.evaluate(() => [window.phone.asked, window.phone.opened])).toEqual([1, ['settings']]);
   await close(page); await awayAndBack(page); await page.waitForTimeout(500);
   expect(await page.evaluate(() => window.phone.asked)).toBe(1);
   await tab(page, 'Calendar');
@@ -209,14 +210,14 @@ test('with the app lock on, the widgets get nothing of the day unless it is allo
   await begin(page, {}, { lock: true });
   await expect.poll(async () => (await copy(page)).locked).toBe(true);
   expect(await page.evaluate(() => window.phone.copy)).not.toMatch(/Study|Read/);
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await gear(page).click();
   await page.getByRole('switch', { name: /Show my day on widgets/ }).click();
   await expect.poll(async () => (await copy(page)).locked).toBe(false);
   expect(await page.evaluate(() => window.phone.copy)).toContain('Study');
 });
-for (const [target, look] of [['todo', 'To-do'], ['block', 'Block'], ['meal', 'Meal']] as const) test(`Quick add opens the ${target} form ready to type`, async ({ page }) => {
-  await begin(page, { target });
-  void look;
+for (const target of ['todo', 'block', 'meal']) test(`Quick add opens the ${target} form ready to type`, async ({ page }) => {
+  await begin(page);
+  await page.evaluate((t) => { window.phone.target = t; }, target); await page.reload();
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('input:focus, textarea:focus')).toHaveCount(1);
@@ -227,7 +228,7 @@ test('the Habits widget opens Habits, and the sheet puts a widget on the home sc
   await page.evaluate(() => { window.phone.target = 'habits'; window.say('Widgets', 'open'); });
   await expect(main(page).getByRole('heading', { level: 1 })).toHaveText('Habits');
   await tab(page, 'Today');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await gear(page).click();
   await page.getByRole('button', { name: /^Home screen widgets/ }).click();
   await page.getByRole('radio', { name: 'Day dial' }).or(page.getByRole('button', { name: 'Day dial', exact: true })).first().click();
   await page.getByRole('button', { name: 'Add to home screen' }).click();
@@ -238,7 +239,7 @@ test('in a browser there is no calendar permission, no widget and nothing to ask
   test.skip(isPhone() && test.info().project.name !== 'phone', 'checked twice');
   await page.clock.setFixedTime(NOW); await page.goto('/');
   await page.getByRole('button', { name: 'Not now' }).click();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await gear(page).click();
   await expect(page.getByRole('button', { name: /^Home screen widgets/ })).toHaveCount(0);
   await page.getByRole('button', { name: /^Calendars/ }).click();
   await expect(page.getByRole('dialog')).toContainText('In the Android app');
@@ -249,7 +250,7 @@ test('the website shows the phone\'s events only while that is switched on, and 
   const drive = new FakeDrive(), open = async () => { const c = await browser.newContext({ serviceWorkers: 'block' }); await drive.attach(c); return c.newPage(); }, phone = await open(), web = await open();
   await begin(phone, { access: 'granted' });
   await allow(phone); await close(phone);
-  const sync = async (p: Page) => { await p.getByRole('button', { name: 'Settings' }).click(); return p.getByRole('dialog', { name: 'Settings' }).getByRole('region', { name: 'Sync' }); }, pass = 'correct horse battery';
+  const sync = async (p: Page) => { await gear(p).click(); return p.getByRole('dialog', { name: 'Settings' }).getByRole('region', { name: 'Sync' }); }, pass = 'correct horse battery';
   let box = await sync(phone);
   await box.getByRole('button', { name: /^Connect/ }).click();
   await box.getByLabel('Passphrase', { exact: true }).fill(pass); await box.getByLabel('Repeat passphrase').fill(pass);
@@ -273,7 +274,7 @@ test('the website shows the phone\'s events only while that is switched on, and 
   await expect(blocksCard(web)).not.toContainText('Derby'); // switched off on the phone, so it was never sent
   await web.reload(); await expect(blocksCard(web)).toContainText('Design review');
 
-  await phone.getByRole('button', { name: 'Settings' }).click(); await phone.getByRole('button', { name: /^Calendars/ }).click();
+  await gear(phone).click(); await phone.getByRole('button', { name: /^Calendars/ }).click();
   await phone.getByRole('switch', { name: /Show on the website too/ }).click(); await close(phone);
   await expect.poll(names, { timeout: 20000 }).not.toContain('calendar.json');
   box = await sync(web); await box.getByRole('button', { name: 'Sync now' }).click(); await close(web);
@@ -293,6 +294,6 @@ for (const look of ['dark', 'light', 'space']) test(`everything new is readable 
   await expect(main(page)).toContainText('Holiday');
   await blocksCard(page).getByRole('button', { name: /Design review/ }).first().click(); await check('event'); await close(page);
   await blocksCard(page).getByRole('button', { name: 'Hour view' }).click(); await check('hours'); await page.getByRole('button', { name: /Back/ }).first().click();
-  await page.getByRole('button', { name: 'Settings' }).click(); await page.getByRole('button', { name: /^Home screen widgets/ }).click(); await check('widgets');
+  await gear(page).click(); await page.getByRole('button', { name: /^Home screen widgets/ }).click(); await check('widgets');
   expect(bad).toEqual([]);
 });

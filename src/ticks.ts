@@ -2,7 +2,7 @@
  *  arrived here (WidgetStore.java). Every tick has a name, and the names that were dealt with are written in the same transaction as the
  *  change itself, so that a crash at any point neither loses a tick nor counts it twice. */
 import { announceChange, db, kvGet } from './lib/db';
-import { parseHlc, tick } from './lib/hlc';
+import { parseHlc, tick, tickAt } from './lib/hlc';
 import { ensureRecurring, focusMinutes, type Focus } from './data';
 import type { Block, Habit, HabitLog, Rec } from './lib/model';
 
@@ -46,7 +46,7 @@ export async function applyTicks(ticks: Tick[], watch = false, now = Date.now())
       const v = landTick(valueOf(cur), t.was, t.to, full);
       if (v === valueOf(cur)) continue;
       // The change counts from the moment of the tap, not from when the app was opened: something newer from another device is not overwritten.
-      const at = Math.min(t.at, now), stamp = cur.updatedAt && parseHlc(cur.updatedAt).ms >= at ? tick(now) : tick(at);
+      const at = Math.min(t.at, now), stamp = cur.updatedAt && parseHlc(cur.updatedAt).ms >= at ? tick(now) : tickAt(at);
       let next = withValue(cur, v);
       if (t.kind === 'block' && v) {
         const f = (await db.kv.get('focus'))?.value as Focus | null | undefined;
