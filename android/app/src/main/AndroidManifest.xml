@@ -34,6 +34,41 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Home screen widgets (widget/Widgets.java). Android itself calls them; no other app can. -->
+        <receiver android:name=".widget.Widgets$Horizon" android:exported="false" android:label="@string/widget_horizon">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_horizon" />
+        </receiver>
+        <receiver android:name=".widget.Widgets$Dial" android:exported="false" android:label="@string/widget_dial">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dial" />
+        </receiver>
+        <receiver android:name=".widget.Widgets$Habits" android:exported="false" android:label="@string/widget_habits">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_habits" />
+        </receiver>
+        <receiver android:name=".widget.Widgets$Quick" android:exported="false" android:label="@string/widget_quick">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick" />
+        </receiver>
+        <receiver android:name=".widget.Widgets$Tap" android:exported="false" />
+        <receiver android:name=".widget.Widgets$Clock" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Permissions -->
@@ -45,5 +80,7 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <!-- Only used when "This device" is chosen for the sky in Settings; approximate position is enough. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- To show the phone's calendars among the blocks, once that is switched on. There is no permission to write to them. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM and RECEIVE_BOOT_COMPLETED are declared by the local-notifications plugin. -->
 </manifest>

@@ -6,7 +6,8 @@ import type { ISODate } from '../lib/dates';
 import { haptic } from '../lib/native';
 import { finish, finishCard, finishHabit, unfinish, unfinishHabit } from '../fx';
 import { useLook } from '../look';
-import { useApp } from '../store';
+import { goToday, useApp } from '../store';
+import type { WidgetTarget } from '../widgetctl';
 import { applyTemplate, carryOver, copyDay, dismissCarry, ensureRecurring, moveUnfinished, removeRec, setBlockDone, stopFocus, stopRepeating, toggleHabit, type Undo } from '../data';
 import { tapValue } from '../lib/habits';
 
@@ -90,4 +91,11 @@ export async function openFromNotification(t: NotifTarget) {
   s.setDate(r.date);
   if (t.kind === 'focus') useApp.setState({ focusHidden: false });
   else { useApp.setState({ focusHidden: true }); s.open(t.kind, { id: r.id }); }
+}
+/** Opens what a tapped widget is for: Today, the Habits tab, or a form that is ready to type in. */
+export function openFromWidget(t: WidgetTarget, today: ISODate) {
+  useApp.setState({ viewer: null, mealOpen: null, skyOpen: null, focusHidden: true, sheet: null });
+  if (t === 'habits') { useApp.getState().setTab('habits'); return; }
+  goToday(today);
+  if (t !== 'today') useApp.getState().open('capture', { mode: t, date: today, type: true });
 }

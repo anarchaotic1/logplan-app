@@ -23,7 +23,7 @@ for (const p of PAGES) test(`${p.path} opens by its address, reads well and lead
   await page.getByRole('navigation').getByRole('link', { name: p.other }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(PAGES.find((x) => x !== p)!.title);
   await page.getByRole('link', { name: 'Open Log/Plan' }).click();
-  await expect(page.getByRole('textbox', { name: 'Journal' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Welcome' })).toBeVisible(); // the app, for someone who is new to it
 });
 
 test('the website says what it is on its first page, and links both pages there and in Settings', async ({ page, context }) => {

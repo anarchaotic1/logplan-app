@@ -4,6 +4,8 @@ import { announceChange, db, kvGet, kvSet, onDirty } from './lib/db';
 import { deriveKey, keyFromRecovery, unb64, verifyKey } from './lib/crypto';
 import { DriveStore, newSalt, readManifest, syncOnce, syncPhotos, WrongKeyError, type SyncState } from './lib/sync';
 import { driveAccess, isNative, secure } from './lib/native';
+import { confirmTicks, watchedTicks } from './ticks';
+import { forgetSentEvents, onCalChange, syncCalendar } from './calctl';
 
 /** The web client of the Google Cloud project. It is a public name, not a secret: every page that uses it shows it.
  *  It is written here so that every build has sync on; the build setting replaces it, for the tests or another Google project. */
@@ -105,6 +107,7 @@ export async function unlockSync(secret: string, isRecoveryKey = false): Promise
   if (manifest && !(await verifyKey(key, manifest.keyCheck))) throw new WrongKeyError();
   await storeKey(key, recovery);
   await kvSet('sync', { salt, account: useSync.getState().account, state: { buckets: {} } } satisfies Saved);
+  await forgetSentEvents();
   useSync.getState().set({ connected: true, needSignIn: false, error: '' });
   await syncNow();
   return recovery;
@@ -114,6 +117,7 @@ export async function disconnectSync() {
   await running;
   if (isNative) await secure.remove('lp-sync-key'); else await kvSet('syncKey', null);
   await kvSet('sync', null);
+  await forgetSentEvents();
   forget();
   useSync.getState().set({ needSignIn: false, account: '', lastSync: '', lastResult: '', photoNote: '', error: '' });
 }
@@ -141,10 +145,14 @@ export function syncNow(): Promise<void> {
     let more = false;
     dirty = false;
     try {
+      const ticked = await watchedTicks();
       const { result, state } = await syncOnce(db, drive(), key, saved.salt, saved.state);
       await kvSet('sync', { ...saved, state } satisfies Saved);
+      await confirmTicks(ticked); // a widget tick that an edit from another device came over
       if (result.pulled) { quiet = true; announceChange(); quiet = false; } // reminders are planned again, and the backup sees it
       st.set({ needSignIn: false, lastSync: state.lastSync || '', lastResult: result.pulled || result.pushed ? `${result.pushed} sent, ${result.pulled} received` : 'Up to date' });
+      // The phone's calendar, for the website, if its owner wants that. Like the photos it never blocks the records.
+      try { await syncCalendar(drive(), key); } catch (e) { if (e instanceof SignInNeeded) throw e; console.warn('calendar sync', e); }
       // Photos go after the records and never block them.
       try {
         const p = await syncPhotos(db, drive(), key);
@@ -169,6 +177,7 @@ export async function initSync() {
     if (!isNative) void loadGis().catch(() => {});
   }
   onDirty(() => { if (quiet) return; dirty = true; soon(5000); });
+  onCalChange(() => { dirty = true; soon(5000); });
   window.addEventListener('online', () => soon(2000));
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) soon(1000);

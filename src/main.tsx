@@ -15,6 +15,9 @@ import { initSync } from './syncctl';
 import { initBackup } from './backupctl';
 import { checkUpdate } from './update';
 import { isNative } from './lib/native';
+import { initCalendar, loadCalendar } from './calctl';
+import { loadWelcome } from './ui/Welcome';
+import { initWidgets, takeWidgetTicks } from './widgetctl';
 
 /** A browser looks for a new version only when a page is opened, so a tab or an installed window that stays open would keep the old one for days.
  *  This looks whenever the window comes back into view, and every 15 minutes while it is on screen. */
@@ -56,8 +59,13 @@ async function boot() {
     }
   } catch (e) { console.error('migration', e); setTimeout(() => useApp.getState().say('Could not read your v1 data. It is untouched; see Settings.'), 1200); }
   await useApp.getState().load();
+  // What was ticked on the home screen is in the day before it is first drawn. Should Android not answer, the app starts without it and takes it in later.
+  await Promise.all([loadCalendar(), loadWelcome(), Promise.race([takeWidgetTicks(), new Promise((r) => setTimeout(r, 1500))])]);
+  useApp.setState({ ready: true });
   void initSync();
   void initBackup();
+  initCalendar();
+  void initWidgets();
   void checkUpdate();
   // Ask the browser not to evict our storage under pressure.
   void navigator.storage?.persist?.();

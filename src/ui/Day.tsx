@@ -1,6 +1,6 @@
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { addDays, daysBetween, DOW, dow, fmtDur, fmtMin, isoDate, isoWeek, MONTHS, mondayOf, parseISO, weekDays, type ISODate } from '../lib/dates';
+import { addDays, dayMin, daysBetween, DOW, dow, fmtDur, fmtMin, isoDate, isoWeek, MONTHS, mondayOf, parseISO, weekDays, type ISODate } from '../lib/dates';
 import { byType, byTypeDate, db, kvGet, kvSet } from '../lib/db';
 import type { Block, Habit, HabitLog, Meal, Template, Todo } from '../lib/model';
 import { useDebounced, useDirection, useEvent, useLive, useLiveAt, useNow, useReduce } from '../hooks';
@@ -24,6 +24,9 @@ import { SleepCard } from './SleepArc';
 import { SleepRecord } from './SleepRecord';
 import { Horizon } from './Horizon';
 import { Strip } from './Strip';
+import { AllDay, Clash, EventNow, EventRow, HourEvent, Soon, useEvents } from './Events';
+import { eventNow, type CalEvent } from '../lib/phonecal';
+import { useWelcoming, Welcome } from './Welcome';
 
 export function dateLabel(date: string) {
   const d = parseISO(date);
@@ -64,13 +67,13 @@ export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate:
   useEffect(() => { if (view.on === 'home') return; setInnerBack(home); return () => setInnerBack(null); }, [view.on, home]);
   // Steps count from the day that was asked for, so quick taps add up even while a day is still being read.
   const step = useEvent((n: number) => { haptic(); onDate(addDays(date, n)); });
-  const now = day.at === today ? min : null;
-  if (view.on === 'timeline' && day.value) return <Screen key="timeline" how={view.how} origin={from.current.origin}><Timeline blocks={day.value.blocks} date={day.at} now={now} startHour={startHour} onBack={home} /></Screen>;
+  const now = day.at === today ? min : null, events = useEvents(day.at, day.value?.blocks ?? NONE);
+  if (view.on === 'timeline' && day.value) return <Screen key="timeline" how={view.how} origin={from.current.origin}><Timeline blocks={day.value.blocks} events={events} date={day.at} now={now} startHour={startHour} onBack={home} /></Screen>;
   if (view.on === 'sleep') return <Screen key="sleep" how={view.how} origin={from.current.origin} top={0}><SleepRecord today={today} onBack={home} /></Screen>;
-  return <Screen key="home" how={view.how} origin={from.current.origin} top={from.current.top}><Home date={day.at} data={day.value} fresh={day.fresh} today={today} min={min} mode={mode} step={step} onDate={onDate} onBack={onBack} onHours={hours} onRecord={record} enter={!view.how} /></Screen>;
+  return <Screen key="home" how={view.how} origin={from.current.origin} top={from.current.top}><Home date={day.at} data={day.value} events={events} fresh={day.fresh} today={today} min={min} mode={mode} step={step} onDate={onDate} onBack={onBack} onHours={hours} onRecord={record} enter={!view.how} /></Screen>;
 }
 
-function Home({ date, data, fresh, today, min, mode, step, onDate, onBack, onHours, onRecord, enter }: { date: ISODate; data: DayData | undefined; fresh: boolean; today: ISODate; min: number; mode: DayMode; step: (n: number) => void; onDate: (d: ISODate) => void; onBack?: () => void; onHours: (el?: Element | null) => void; onRecord: (el?: Element | null) => void; enter: boolean }) {
+function Home({ date, data, events, fresh, today, min, mode, step, onDate, onBack, onHours, onRecord, enter }: { date: ISODate; data: DayData | undefined; events: CalEvent[]; fresh: boolean; today: ISODate; min: number; mode: DayMode; step: (n: number) => void; onDate: (d: ISODate) => void; onBack?: () => void; onHours: (el?: Element | null) => void; onRecord: (el?: Element | null) => void; enter: boolean }) {
   const startHour = useApp((s) => s.settings.startHour), list = useMemo(() => (data?.blocks ?? []).filter((b) => b.title.trim() || b.log.trim()), [data?.blocks]);
   const isToday = date === today;
   // Seven quick taps on the date open the night sky.
@@ -80,9 +83,11 @@ function Home({ date, data, fresh, today, min, mode, step, onDate, onBack, onHou
     t.n = at - t.at > 2000 ? 1 : t.n + 1; t.at = at;
     if (t.n === 7) { t.n = 0; haptic('success'); useApp.setState({ skyOpen: { date, x: e.clientX, y: e.clientY } }); } else if (t.n > 1) starAt(e.clientX, e.clientY);
   };
-  const far = Math.abs(daysBetween(mondayOf(today), mondayOf(date))) > 0; // today is a tap away on the row of days while it is on it
+  // On the very first day a card asks what is on, and everything else waits until it is answered.
+  const welcoming = useWelcoming(date, data?.blocks ?? NONE, (data?.todos.length ?? 0) + (data?.journal ? 1 : 0) + (data?.sleep ? 1 : 0)), hello = mode === 'today' && welcoming !== 'no';
+  const far = !hello && Math.abs(daysBetween(mondayOf(today), mondayOf(date))) > 0; // today is a tap away on the row of days while it is on it
   return <>
-    {mode === 'today' && <Horizon date={date} today={today} min={min} blocks={list} startHour={startHour} enter={enter} step={step} onDate={onDate} onTapDate={tapDate} wrapDate={(c) => <SwipeDay onStep={step}>{c}</SwipeDay>} />}
+    {mode === 'today' && <Horizon bare={hello} date={date} today={today} min={min} blocks={list} startHour={startHour} enter={enter} step={step} onDate={onDate} onTapDate={tapDate} wrapDate={(c) => <SwipeDay onStep={step}>{c}</SwipeDay>} />}
     <div className="page">
       {mode === 'calendar' && <header className="col" style={{ gap: 6 }}>
         <div className="row between" style={{ gap: 4 }}>
@@ -94,12 +99,14 @@ function Home({ date, data, fresh, today, min, mode, step, onDate, onBack, onHou
         <h1>{isToday ? 'Today' : longDate(date)}</h1>
       </header>}
       {far && mode === 'today' && <button type="button" className="chip on plain" style={{ alignSelf: 'flex-start' }} onClick={() => goToday(today)}>Back to today</button>}
-      {data && <DayBody date={date} data={data} fresh={fresh} today={today} min={min} mode={mode} step={step} onHours={onHours} onRecord={onRecord} />}
+      {hello && data && welcoming === 'yes' && <Welcome date={date} blocks={data.blocks} events={events} />}
+      {hello && list.length > 0 && <BlockList date={date} list={list} events={events} fresh={fresh} isToday={isToday} past={false} min={min} onHours={onHours} />}
+      {data && !hello && <DayBody date={date} data={data} events={events} fresh={fresh} today={today} min={min} mode={mode} step={step} onHours={onHours} onRecord={onRecord} />}
     </div>
   </>;
 }
 
-function DayBody({ date, data, fresh, today, min, mode, step, onHours, onRecord }: { date: ISODate; data: DayData; fresh: boolean; today: ISODate; min: number; mode: DayMode; step: (n: number) => void; onHours: (el?: Element | null) => void; onRecord: (el?: Element | null) => void }) {
+function DayBody({ date, data, events, fresh, today, min, mode, step, onHours, onRecord }: { date: ISODate; data: DayData; events: CalEvent[]; fresh: boolean; today: ISODate; min: number; mode: DayMode; step: (n: number) => void; onHours: (el?: Element | null) => void; onRecord: (el?: Element | null) => void }) {
   const name = useApp((s) => s.settings.name).trim(), sp = useSpace();
   const focusLen = useApp((s) => s.settings.focusLen), startHour = useApp((s) => s.settings.startHour);
   const isToday = date === today;
@@ -109,6 +116,9 @@ function DayBody({ date, data, fresh, today, min, mode, step, onHours, onRecord 
   // A block that was just completed on the card stays there until its finish has played.
   const leaving = useHeld((s) => s.now);
   const current = isToday ? list.find((b) => b.id === leaving) ?? nowBlock(list, min, startHour) : undefined;
+  const allDay = useMemo(() => events.filter((e) => e.allDay), [events]);
+  // An event that is on, or that comes before the next block, takes the place of the Now card; never of a block that is on, late, or just being finished.
+  const evNow = isToday && !leaving ? eventNow(events, current && !blockClock(current, min, startHour).late ? current : current && { start: min, dur: 0 }, min, startHour) : undefined;
   const urgent = countdowns.map((c) => ({ c, n: daysBetween(date, c.target) })).filter((x) => x.n >= 0 && x.n <= 7).sort((a, b) => a.n - b.n);
   const focusBlock = focus ? blocks.find((b) => b.id === focus.blockId) : undefined;
   const saved = useApp((s) => s.settings.dayOrder), order = useMemo(() => dayOrder(saved), [saved]);
@@ -121,20 +131,21 @@ function DayBody({ date, data, fresh, today, min, mode, step, onHours, onRecord 
   const firstNow = useRef(current?.id);
   if (!isToday) firstNow.current = undefined; else firstNow.current ??= current?.id;
   // What moves with its part: the countdowns stay under the block of the moment, and what is left for tomorrow under the to-dos.
-  const slid = (part: DayPart | 'rest', children: ReactNode) => { const s = slide(part === 'rest' ? order.length : order.indexOf(part)); return <div key={`${part}${date}`} className={`col ${s.className ?? ''}`} style={{ gap: 14, ...s.style }}>{children}</div>; };
+  const slid = (part: DayPart | 'rest' | 'days', children: ReactNode) => { const s = slide(part === 'rest' ? order.length : order.indexOf(part === 'days' ? 'now' : part)); return <div key={`${part}${date}`} className={`col ${s.className ?? ''}`} style={{ gap: 14, ...s.style }}>{children}</div>; };
   const parts: Record<DayPart, ReactNode> = {
     strip: slid('strip', <SwipeDay onStep={step}><Strip date={date} todos={todos} blocks={list} fresh={fresh} today={today} min={min} startHour={startHour} onOpen={onHours} /></SwipeDay>),
     now: <>
-      {isToday && list.length > 0 && (current
-        ? <NowCard key={current.id} b={current} min={min} startHour={startHour} still={firstNow.current === current.id} focusing={focus?.blockId === current.id} onFocus={() => { haptic('medium'); useApp.setState({ focusHidden: false }); void startFocus(current.id, focusLen); }} />
+      {evNow ? <EventNow key={evNow.uid} e={evNow} min={min} startHour={startHour} /> : isToday && list.length > 0 && (current
+        ? <NowCard key={current.id} b={current} events={events} min={min} startHour={startHour} still={firstNow.current === current.id} focusing={focus?.blockId === current.id} onFocus={() => { haptic('medium'); useApp.setState({ focusHidden: false }); void startFocus(current.id, focusLen); }} />
         : <section className={`now perfect${firstNow.current ? ' arrive' : ''}`} aria-label="Perfect day">
             <span className="label accent">All blocks done</span><h2>Perfect day{name && `, ${name}`}</h2>{sp && <p className="muted small">{todos.every((t) => t.done) ? 'Every star is lit: your ship is in the sky.' : 'Finish your to-dos too and the constellation is whole.'}</p>}
             <button type="button" className="star-btn" aria-label="Look up" onClick={(e) => { haptic(); const o = originOf(e.currentTarget); useApp.setState({ skyOpen: { date, x: o?.x ?? 0, y: o?.y ?? 0 } }); }}><Icon name="star" size={22} /></button>
           </section>)}
       {urgent.length > 0 && slid('now', <ul className="chips" aria-label="Countdowns" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{urgent.map(({ c, n }) => <li key={c.id} className="tag" style={{ padding: '6px 10px' }}>{c.label} · {n === 0 ? 'today' : `${n}d`}</li>)}</ul>)}
+      {allDay.length > 0 && slid('days', <AllDay events={allDay} />)}
     </>,
     journal: slid('journal', <JournalCard date={date} stored={data.journal} />),
-    blocks: slid('blocks', <BlockList date={date} list={list} fresh={fresh} isToday={isToday} min={min} onHours={onHours} />),
+    blocks: slid('blocks', <BlockList date={date} list={list} events={events} fresh={fresh} isToday={isToday} past={date < today} min={min} onHours={onHours} />),
     todos: slid('todos', <>
       <TodoList date={date} todos={todos} fresh={fresh} />
       {open > 0 && <button type="button" className="btn quiet" style={{ alignSelf: 'center' }} onClick={() => void moveUnfinishedNow(date, addDays(date, 1), 'tomorrow', true)}>Move {open === 1 ? 'the unfinished one' : `all ${open} unfinished`} to tomorrow</button>}
@@ -170,20 +181,26 @@ function DayBody({ date, data, fresh, today, min, mode, step, onHours, onRecord 
   </>;
 }
 
-const BlockList = memo(function BlockList({ date, list, fresh, isToday, min, onHours }: { date: ISODate; list: Block[]; fresh: boolean; isToday: boolean; min: number; onHours: (el?: Element | null) => void }) {
+const BlockList = memo(function BlockList({ date, list, events, fresh, isToday, past, min, onHours }: { date: ISODate; list: Block[]; events: CalEvent[]; fresh: boolean; isToday: boolean; past: boolean; min: number; onHours: (el?: Element | null) => void }) {
   const startHour = useApp((s) => s.settings.startHour);
   const next = isToday ? list.find((b) => !b.done && !blockClock(b, min, startHour).late) : undefined, clock = next && blockClock(next, min, startHour);
   const isNew = useArrivals(list.map((b) => b.id), date, fresh);
-  const ref = useGlide(list.map((b) => b.id).join(), date);
+  // Events stand among the blocks by their time, and before a block that starts at the same minute.
+  const rows = useMemo(() => [...events.filter((e) => !e.allDay).map((e) => ({ at: e.start - 0.5, e, b: undefined })), ...list.map((b) => ({ at: b.start, b, e: undefined }))].sort((a, b) => a.at - b.at), [list, events]);
+  const ref = useGlide(rows.map((r) => r.b?.id ?? r.e!.uid).join(), date), n = rows.length - list.length, clockNow = dayMin(min, startHour);
   const newBlock = async () => { const b = await addBlock(date, nextSlot(list, isToday ? min : null, startHour)); useApp.getState().open('block', { id: b.id, fresh: true }); };
   return (
     <section className="card tight blocks" aria-label="Blocks">
       <div className="head" style={{ paddingLeft: 12 }}>
-        <h2 className="label">Blocks{list.length ? ` · ${list.filter((b) => b.done).length}/${list.length}` : ''}</h2>
+        <h2 className="label">Blocks{list.length ? ` · ${list.filter((b) => b.done).length}/${list.length}` : ''}{n > 0 && ` · ${n} event${n === 1 ? '' : 's'}`}</h2>
         <button type="button" className="btn quiet small" onClick={(e) => onHours(e.currentTarget)}><Icon name="hours" size={16} />Hour view</button>
       </div>
       <div className="sep" ref={ref}>
-        {list.map((b) => <BlockRow key={b.id} b={b} arrive={isNew(b.id)} live={next?.id === b.id && !!clock?.running} tag={next?.id === b.id && clock ? (clock.running ? 'Now' : `Next · ${fmtDur(clock.until)}`) : undefined} />)}
+        {rows.map(({ b, e }) => (e ? <EventRow key={`ev:${e.uid}`} e={e} past={past || (isToday && dayMin(e.start, startHour) + e.dur <= clockNow)} live={isToday && dayMin(e.start, startHour) <= clockNow && dayMin(e.start, startHour) + e.dur > clockNow} />
+          : <Fragment key={b!.id}>
+            <BlockRow b={b!} arrive={isNew(b!.id)} live={next?.id === b!.id && !!clock?.running} tag={next?.id === b!.id && clock ? (clock.running ? 'Now' : `Next · ${fmtDur(clock.until)}`) : undefined} />
+            {n > 0 && !past && !(isToday && dayMin(b!.start, startHour) + b!.dur <= clockNow) && <Clash b={b!} blocks={list} events={events} now={isToday ? min : null} startHour={startHour} />}
+          </Fragment>))}
         <button type="button" data-k="add" className="row muted" style={{ width: '100%', minHeight: 52, paddingLeft: 12 }} onClick={() => void newBlock()}>
           <span className="accent" style={{ display: 'inline-flex' }}><Icon name="plus" size={18} /></span>{list.length ? 'Add block' : 'Nothing planned yet. Add a block.'}
         </button>
@@ -300,7 +317,7 @@ const JournalCard = memo(function JournalCard({ date, stored }: { date: ISODate;
   );
 });
 /** The block that is running or comes next: what to do now, a ring for the time left, Complete and Focus. Swiping it right completes it too. */
-function NowCard({ b, min, startHour, focusing, onFocus, still }: { b: Block; min: number; startHour: number; focusing: boolean; onFocus: () => void; still: boolean }) {
+function NowCard({ b, events, min, startHour, focusing, onFocus, still }: { b: Block; events: CalEvent[]; min: number; startHour: number; focusing: boolean; onFocus: () => void; still: boolean }) {
   const reduce = useReduce();
   const { running, late, left, until, frac } = blockClock(b, min, startHour);
   const name = b.title || b.log || 'Block';
@@ -336,6 +353,7 @@ function NowCard({ b, min, startHour, focusing, onFocus, still }: { b: Block; mi
         <button type="button" className="btn" data-focus-btn aria-label={focusing ? `Show the focus timer for ${name}` : `Start a focus timer for ${name}`} onClick={focusing ? () => useApp.setState({ focusHidden: false }) : onFocus}>Focus</button>
         {!running && <button type="button" className="btn" aria-label={late ? `Start now: ${name}` : `+15m: start 15 minutes later, ${name}`} onClick={() => void shift()}>{late ? 'Now' : '+15m'}</button>}
       </div>
+      {events.length > 0 && <Soon events={events} min={min} startHour={startHour} />}
     </motion.section>
   );
 }
@@ -404,10 +422,10 @@ function FocusBar({ title, startedAt }: { title: string; startedAt: number }) {
   );
 }
 
-const HOUR = 96;
-function lanes(blocks: Block[]) {
-  const out: { b: Block; lane: number; of: number }[] = [];
-  let group: { b: Block; lane: number; of: number }[] = [], end = -1;
+const HOUR = 96, NONE: Block[] = [];
+function lanes<T extends { start: number; dur: number }>(blocks: T[]) {
+  const out: { b: T; lane: number; of: number }[] = [];
+  let group: { b: T; lane: number; of: number }[] = [], end = -1;
   const flush = () => { const n = Math.max(1, ...group.map((g) => g.lane + 1)); group.forEach((g) => (g.of = n)); out.push(...group); group = []; };
   for (const b of blocks) {
     if (b.start >= end) { flush(); end = -1; }
@@ -420,9 +438,9 @@ function lanes(blocks: Block[]) {
   return out;
 }
 /** Hour-by-hour view of the day, 00 to 24. Tap an empty hour to add a block; every block has its own one-tap check. */
-function Timeline({ blocks, date, now, startHour, onBack }: { blocks: Block[]; date: string; now: number | null; startHour: number; onBack: () => void }) {
+function Timeline({ blocks, events, date, now, startHour, onBack }: { blocks: Block[]; events: CalEvent[]; date: string; now: number | null; startHour: number; onBack: () => void }) {
   const open = useApp((s) => s.open), cats = useApp((s) => s.settings.cats);
-  const ref = useRef<HTMLDivElement>(null), sp = useSpace();
+  const ref = useRef<HTMLDivElement>(null), sp = useSpace(), all: (Block | CalEvent)[] = [...events.filter((e) => !e.allDay), ...blocks].sort((a, b) => a.start - b.start);
   useLayoutEffect(() => {
     const target = now != null ? now - 90 : blocks.length ? blocks[0].start - 60 : startHour * 60;
     ref.current?.closest('.main')?.scrollTo({ top: Math.max(0, (target / 60) * HOUR) });
@@ -441,17 +459,18 @@ function Timeline({ blocks, date, now, startHour, onBack }: { blocks: Block[]; d
             <button type="button" aria-label={`Add a block at ${String(h).padStart(2, '0')}:00`} onClick={async (e) => { haptic(); const r = e.currentTarget.getBoundingClientRect(), half = e.clientY - r.top > r.height / 2 + 1; const b = await addBlock(date, h * 60 + (half ? 30 : 0)); open('block', { id: b.id, fresh: true }); }} />
           </div>
         ))}
-        {lanes(blocks).map(({ b, lane, of }) => (
-          <div key={b.id} className={`tl-block${b.done ? ' done' : ''}`}
-            style={{ borderLeftColor: catColor(b.cat, cats), transform: `translateY(${(b.start / 60) * HOUR + 1}px)`, height: Math.max((Math.min(Math.max(b.dur, 30), 1440 - b.start) / 60) * HOUR - 2, 46), left: `calc(54px + ${(lane / of) * 100}% - ${(lane / of) * 54}px)`, width: `calc(${100 / of}% - ${54 / of}px - ${of > 1 ? 4 : 0}px)` }}>
+        {lanes(all).map(({ b, lane, of }) => {
+          const place = { transform: `translateY(${(b.start / 60) * HOUR + 1}px)`, height: Math.max((Math.min(Math.max(b.dur, 30), 1440 - b.start) / 60) * HOUR - 2, 46), left: `calc(54px + ${(lane / of) * 100}% - ${(lane / of) * 54}px)`, width: `calc(${100 / of}% - ${54 / of}px - ${of > 1 ? 4 : 0}px)` };
+          return 'uid' in b ? <HourEvent key={`ev:${b.uid}`} e={b} style={place} /> : (
+          <div key={b.id} className={`tl-block${b.done ? ' done' : ''}`} style={{ borderLeftColor: catColor(b.cat, cats), ...place }}>
             <Check on={b.done} label={`${b.done ? 'Completed' : 'Complete'}: ${b.title || b.log || 'block'}`} onToggle={(el) => toggleBlock(b, el)} />
             <button type="button" className="grow" onClick={() => open('block', { id: b.id })}>
               <span className={`clip${b.done ? ' struck' : ''}`} style={{ fontWeight: 500 }}><span className="sr">Edit block </span>{b.title || b.log || 'Untitled'}</span>
               {b.dur >= 45 && <span className="muted small clip">{fmtMin(b.start)} · {fmtDur(b.dur)}{b.cue ? ` · ${b.cue}` : ''}</span>}
               {b.dur >= 90 && b.title && b.log && <span className="small clip">{b.log}</span>}
             </button>
-          </div>
-        ))}
+          </div>);
+        })}
         {now != null && <div className="tl-now" style={{ top: (now / 60) * HOUR }} aria-hidden="true">{sp && <sp.Ship size={30} turn={90} flame={14} />}</div>}
       </div>
     </div>

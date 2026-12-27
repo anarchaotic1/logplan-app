@@ -1,33 +1,7 @@
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { FakeDrive } from './drive';
 
-/** Two devices and one Google account. Google's sign-in script and Drive are stand-ins here; everything else is the app as built. */
-const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
-class FakeDrive {
-  files = new Map<string, { name: string; body: string }>(); n = 0; windows = 0;
-  async attach(context: BrowserContext) {
-    await context.exposeFunction('__googleWindow', () => { this.windows++; });
-    await context.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google = { accounts: { oauth2: { initTokenClient: (c) => ({ requestAccessToken: () => {
-      if (!navigator.userActivation.isActive) return c.error_callback({ type: 'popup_failed_to_open' });
-      window.__googleWindow(); setTimeout(() => c.callback({ access_token: 'tok', expires_in: 3599, scope: '${SCOPE}' }), 50);
-    } }) } } };` }));
-    await context.route('https://www.googleapis.com/**', async (r) => {
-      const q = r.request(), url = new URL(q.url()), id = url.pathname.split('/files/')[1];
-      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-      const json = (o: unknown) => r.fulfill({ headers, contentType: 'application/json', body: JSON.stringify(o) });
-      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers });
-      if (q.headers().authorization !== 'Bearer tok') return r.fulfill({ status: 401, headers });
-      if (url.pathname.endsWith('/about')) return json({ user: { emailAddress: 'me@example.com' } });
-      if (q.method() === 'POST') {
-        const parts = q.postData()!.split(/--lp\d+(?:--)?(?:\r\n)?/).filter((p) => p.trim()).map((p) => p.slice(p.indexOf('\r\n\r\n') + 4).trimEnd());
-        const made = `f${++this.n}`; this.files.set(made, { name: JSON.parse(parts[0]).name, body: parts[1] }); return json({ id: made });
-      }
-      if (q.method() === 'PATCH') { this.files.get(id)!.body = q.postData()!; return json({ id }); }
-      if (q.method() === 'DELETE') { this.files.delete(id); return r.fulfill({ status: 204, headers }); }
-      if (id) { const f = this.files.get(id); return f ? r.fulfill({ headers, contentType: 'application/json', body: f.body }) : r.fulfill({ status: 404, headers }); }
-      return json({ files: [...this.files].map(([fid, f]) => ({ id: fid, name: f.name })) });
-    });
-  }
-}
+/** Two devices and one Google account. Google's sign-in script and Drive are stand-ins here (drive.ts); everything else is the app as built. */
 const journal = (p: Page) => p.getByRole('textbox', { name: 'Journal' });
 const settings = async (p: Page) => { await p.locator('.icon-btn[aria-label=Settings]').click(); return p.getByRole('dialog', { name: 'Settings' }).getByRole('region', { name: 'Sync' }); };
 const close = async (p: Page) => { await p.keyboard.press('Escape'); await expect(p.getByRole('dialog')).toHaveCount(0); };
@@ -35,7 +9,7 @@ const close = async (p: Page) => { await p.keyboard.press('Escape'); await expec
 test('the website shows the phone\'s day after connecting, and changes go both ways', async ({ browser }) => {
   test.skip(test.info().project.name === 'phone-reduced-motion', 'nothing here moves');
   const drive = new FakeDrive(), url = 'http://localhost:4173/', pages: Page[] = [];
-  for (let i = 0; i < 2; i++) { const c = await browser.newContext({ serviceWorkers: 'block' }); await drive.attach(c); pages.push(await c.newPage()); await pages[i].goto(url); await expect(journal(pages[i])).toBeVisible(); }
+  for (let i = 0; i < 2; i++) { const c = await browser.newContext({ serviceWorkers: 'block' }); await drive.attach(c); pages.push(await c.newPage()); await pages[i].goto(url); await pages[i].getByRole('button', { name: 'Not now' }).click(); await expect(journal(pages[i])).toBeVisible(); }
   const [phone, web] = pages;
   await journal(phone).fill('Written on the phone'); await phone.waitForTimeout(900);
 

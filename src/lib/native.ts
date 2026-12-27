@@ -102,3 +102,5 @@ export function onKeyboard(fn: (up: boolean) => void): (() => void) | null {
   const hs = [Keyboard.addListener('keyboardWillShow', () => fn(true)), Keyboard.addListener('keyboardWillHide', () => fn(false))];
   return () => { hs.forEach((h) => void h.then((x) => x.remove())); };
 }
+/** Android opens the keyboard for a field only after a touch in the app itself. A tap on the home screen is one too, so it is asked for. */
+export function showKeyboard() { if (isNative) void Keyboard.show().catch(() => {}); }

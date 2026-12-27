@@ -20,11 +20,13 @@ export interface Settings {
   /** v2.6: the look. 'phone' follows the phone's own light or dark setting, 'sunset' is light from sunrise to sunset. The hidden space look
    *  lies on top of it: `space` is whether it is on, `spaceFound` whether it was ever found (only then do the Settings mention it). */
   look: LookChoice; space: boolean; spaceFound: boolean;
+  /** v2.7: with the app lock on, the home screen widgets show no entries unless this is on. */
+  lockWidgets: boolean;
 }
 export type LookChoice = 'dark' | 'light' | 'phone' | 'sunset';
 export const DEFAULTS: Settings = { name: '', startHour: 0, lock: false, remindLead: 10, sleepTarget: 480, motion: 'system', haptics: true, largeText: false, cats: [...CATS],
   sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS],
-  look: 'dark', space: false, spaceFound: false };
+  look: 'dark', space: false, spaceFound: false, lockWidgets: false };
 /** `back` is the sheet this one was opened from. */
 export interface SheetState { kind: string; props?: any; back?: SheetState }
 export interface Toast { id: number; text: string; ms: number; action?: { label: string; run: () => void } }
@@ -88,6 +90,6 @@ export const useApp = create<State>((set, get) => ({
     const settings = { ...DEFAULTS, ...(lead != null ? { remindLead: lead } : {}), ...saved };
     setHaptics(settings.haptics);
     const date = logicalDay(new Date(), settings.startHour);
-    set({ settings, date, calMonth: monthOf(date), ready: true });
+    set({ settings, date, calMonth: monthOf(date) }); // `ready` is set at the end of the start (src/main.tsx), when everything the first frame needs is here
   },
 }));
