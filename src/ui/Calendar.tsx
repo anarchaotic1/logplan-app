@@ -97,7 +97,7 @@ function Month() {
   const selA = sel ? byDay.get(sel) : undefined;
   return <>
     <header className="row between">
-      <div className="col" style={{ gap: 3 }}><span className="label">Any day, in full</span><h1>Calendar</h1></div>
+      <h1>Calendar</h1>
       {!searching && <button ref={findRef} type="button" className="icon-btn" aria-label="Search all days" onClick={() => { haptic(); useApp.setState({ calFind: true }); }}><Icon name="search" /></button>}
     </header>
     {searching && <Search q={q} setQ={setQ} onClose={closeSearch} />}
