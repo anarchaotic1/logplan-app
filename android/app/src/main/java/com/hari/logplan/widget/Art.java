@@ -420,7 +420,7 @@ final class Art {
         RectF ring = new RectF(15, 15, 155, 155);
         if (s.day != null && !s.copy.locked) for (int pass = 0; pass < 2; pass++) for (Copy.Item i : s.day.items) {
             if ((i == cur) != (pass == 1)) continue; // the block of the moment lies on top
-            stroke(i.done ? k.accent : i == cur ? k.warm : mix(k.accent, k.bg, 0.38f), 13);
+            stroke(i.done ? k.accent : i == cur ? k.light ? 0xFFD98200 : k.warm : mix(k.accent, k.bg, 0.38f), 13);
             p.setStrokeCap(Paint.Cap.BUTT);
             float gap = i.dur > 20 ? 1 : 0.4f;
             c.drawArc(ring, angle(i.start) + gap, Math.max(2, Math.min(i.dur, 1440) / 4f - 2 * gap), false, p);
