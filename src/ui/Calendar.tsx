@@ -154,7 +154,7 @@ function Search({ q, setQ, onClose }: { q: string; setQ: (v: string) => void; on
   return <>
     <div role="search" className="in-fade" style={{ position: 'relative' }}>
       <span className="muted" style={{ position: 'absolute', left: 14, top: 14, display: 'flex', pointerEvents: 'none' }}><Icon name="search" /></span>
-      <input className="input" type="search" enterKeyHint="search" aria-label="Search all days" placeholder="Search blocks, to-dos, meals, journal" value={q} autoFocus={!q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }} style={{ paddingLeft: 44, paddingRight: 52, borderRadius: 24 }} />
+      <input className="input" type="search" enterKeyHint="search" aria-label="Search all days" placeholder="Blocks, to-dos, meals, journal" value={q} autoFocus={!q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }} style={{ paddingLeft: 44, paddingRight: 52, borderRadius: 24 }} />
       <button type="button" className="icon-btn bare" aria-label="Close search" style={{ position: 'absolute', right: 0, top: 0 }} onClick={onClose}><Icon name="close" size={18} /></button>
     </div>
     {q.trim() && <section aria-label="Search results" className="col" style={{ gap: 8 }}>
