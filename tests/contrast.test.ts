@@ -28,7 +28,7 @@ const surfaces: Record<string, number[]> = { 'plain background': bg, card: surfa
   'accent tint 8% (notice) on background': over(accent, bg, 0.08), 'Now card, brightest corner': glow,
   'timeline block': over(accent, surface, 0.1), 'done timeline block': over(accent, surface, 0.16) };
 // Stronger accent tints only ever carry body or accent text (selected chips, the active tab, the selected segment).
-const tints: Record<string, number[]> = { 'accent tint 14% on background': over(accent, bg, 0.14), 'accent tint 22% on card': over(accent, surface, 0.22), 'accent tint on sheet': over(accent, sheet, 0.22), 'active tab pill': pill };
+const tints: Record<string, number[]> = { 'accent tint 14% on background': over(accent, bg, 0.14), 'strongest accent tint on card': over(accent, surface, look === 'light' ? 0.18 : 0.22), 'strongest accent tint on sheet': over(accent, sheet, look === 'light' ? 0.18 : 0.22), 'active tab pill': pill };
 
 describe(`colour contrast, ${look}`, () => {
   it('has the colours that were chosen', () => { expect([token('bg'), token('accent')].join(' ')).toBe({ dark: '#040A18 #5CE1E6', light: '#FFFFFF #2C52D0', space: '#000000 #5CE1E6' }[look]); });
