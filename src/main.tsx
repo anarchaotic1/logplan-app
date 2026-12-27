@@ -16,6 +16,7 @@ import { initBackup } from './backupctl';
 import { checkUpdate } from './update';
 import { isNative } from './lib/native';
 import { initCalendar, loadCalendar } from './calctl';
+import { dayDrawn } from './drawn';
 import { loadWelcome } from './ui/Welcome';
 import { initWidgets, takeWidgetTicks } from './widgetctl';
 
@@ -65,8 +66,8 @@ async function boot() {
   useApp.setState({ ready: true });
   void initSync();
   void initBackup();
-  initCalendar();
   void initWidgets();
+  void dayDrawn().then(initCalendar);
   void checkUpdate();
   // Ask the browser not to evict our storage under pressure.
   void navigator.storage?.persist?.();

@@ -9,6 +9,7 @@ import type { LogMap } from './lib/habits';
 import { COPY_AHEAD, COPY_BACK, COPY_HABIT_DAYS, widgetCopy } from './lib/widget';
 import { DEFAULT_PLACE, sunTimes } from './lib/sky';
 import { PLAIN_SUN } from './lib/horizon';
+import { dayDrawn } from './drawn';
 import { applyTicks, type Tick } from './ticks';
 import { comingCopies } from './data';
 import { isNative, onPause, onResume } from './lib/native';
@@ -71,6 +72,9 @@ export const previewWidget = (kind: WidgetKind, width: number) => next(() => pub
 
 export async function initWidgets() {
   if (!isNative) return;
+  void readTarget(); // what was tapped opens at once; the rest waits until the day is drawn
+  void native.addListener('open', () => void readTarget()).catch(() => {});
+  await dayDrawn();
   let t: ReturnType<typeof setTimeout>, waiting = false;
   const soon = () => { waiting = true; clearTimeout(t); t = setTimeout(flush, 700); }, flush = () => { waiting = false; clearTimeout(t); void next(publish); };
   onDirty(soon);
@@ -79,7 +83,6 @@ export async function initWidgets() {
   onPause(() => { if (waiting) flush(); });
   onResume(() => { void takeWidgetTicks().then(() => soon()); void readTarget(); });
   void native.addListener('tick', () => void takeWidgetTicks()).catch(() => {}); // the app is on screen beside the home screen
-  void native.addListener('open', () => void readTarget()).catch(() => {});
-  await Promise.all([readTarget(), readWidgets()]);
+  await readWidgets();
   soon();
 }
