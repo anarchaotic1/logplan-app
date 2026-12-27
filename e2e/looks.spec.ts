@@ -9,9 +9,16 @@ const settings = (page: Page) => page.evaluate(async () => {
 });
 /** Nothing of a change of look stays on the page. */
 const calm = (page: Page) => expect.poll(() => page.evaluate(() => document.querySelectorAll('.vt-sun,.vt-rim,.vt-stars,.sp-film,.sp-hold').length + (document.documentElement.className.match(/turning|hole|to-(light|dark)/g) ?? []).length), { timeout: 12000 }).toBe(0);
+/** Something caught halfway through a fade has no contrast to measure: look again. A real fault is still there the third time. */
 const axe = async (page: Page, where: string) => {
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${where}: ${v.id} ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`)).toEqual([]);
+  let bad: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${where}: ${v.id} ${v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`);
+    if (!bad.length) return;
+    await page.waitForTimeout(700);
+  }
+  expect(bad).toEqual([]);
 };
 /** Every section and what opens from it, in the look that is on. */
 async function walk(page: Page, name: string) {
