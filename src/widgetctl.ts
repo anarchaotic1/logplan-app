@@ -74,6 +74,7 @@ export async function initWidgets() {
   if (!isNative) return;
   void readTarget(); // what was tapped opens at once; the rest waits until the day is drawn
   void native.addListener('open', () => void readTarget()).catch(() => {});
+  void native.addListener('tick', () => void takeWidgetTicks()).catch(() => {}); // the app is on screen beside the home screen
   await dayDrawn();
   let t: ReturnType<typeof setTimeout>, waiting = false;
   const soon = () => { waiting = true; clearTimeout(t); t = setTimeout(flush, 700); }, flush = () => { waiting = false; clearTimeout(t); void next(publish); };
@@ -82,7 +83,6 @@ export async function initWidgets() {
   useApp.subscribe(({ settings: s }) => { if (s === was) return; const a = was; was = s; if (s.look !== a.look || s.space !== a.space || s.startHour !== a.startHour || s.lock !== a.lock || s.lockWidgets !== a.lockWidgets || s.place !== a.place) soon(); });
   onPause(() => { if (waiting) flush(); });
   onResume(() => { void takeWidgetTicks().then(() => soon()); void readTarget(); });
-  void native.addListener('tick', () => void takeWidgetTicks()).catch(() => {}); // the app is on screen beside the home screen
   await readWidgets();
   soon();
 }
