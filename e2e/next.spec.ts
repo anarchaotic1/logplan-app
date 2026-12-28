@@ -5,7 +5,7 @@ import { FakeDrive } from './drive';
 import { axe, targetsAndText } from './rules';
 import { NOW } from './seed';
 
-/** What 2.7 adds: the phone's calendars among the blocks, the first card, and the app's side of the home screen widgets. */
+/** What 2.7 and 2.8 add: the phone's calendars among the blocks and its birthdays, the first card, and the app's side of the home screen widgets. */
 const DAY = '2026-11-14', T = (hm: string, day = DAY) => +new Date(`${day}T${hm}:00+05:30`);
 const CALS = [{ id: '1', name: 'Work', account: 'me@work', color: '#C2413B', shown: true }, { id: '2', name: 'Family', account: 'me@home', color: '#1E8E5A', shown: true }, { id: '3', name: 'Football', account: 'me@home', color: '#888888', shown: false }];
 const ev = (id: string, title: string, from: string, to: string, o: object = {}) => ({ id, title, place: '', cal: '1', repeats: false, begin: T(from), end: T(to), allDay: false, startDay: 0, endDay: 0, free: false, ...o });
@@ -126,6 +126,90 @@ test('events are in the hour view and in Calendar, follow the phone, and leave w
   await expect(card).not.toContainText('Call Mom');
   await gear(page).click();
   await expect(page.getByRole('button', { name: /^Calendars/ })).toContainText('Android has closed them');
+});
+
+const jd = (d: string) => Math.round(Date.parse(`${d}T00:00:00Z`) / 86400000) + 2440588;
+const bd = (id: string, title: string, day: string, o: object = {}) => ({ id, title, place: '', cal: '2', repeats: true, yearly: true, begin: Date.parse(`${day}T00:00:00Z`), end: Date.parse(`${day}T00:00:00Z`) + 86400000, allDay: true, startDay: jd(day), endDay: jd(day), free: true, ...o });
+const BIRTHDAYS = [bd('40', "Mom's Birthday 🎂", DAY), bd('41', 'Asha birthday', '2026-11-21'), bd('42', 'Ravi’s Birthday', '2026-11-21'), bd('43', 'Order birthday cake', '2026-11-20'), bd('44', 'Leela’s birthday', '2026-12-24')];
+const COUNTDOWNS = [{ id: 'c1', type: 'countdown', updatedAt: S, label: 'Exam', target: '2026-11-21' }];
+const cell = (page: Page, day: string) => main(page).getByRole('button', { name: new RegExp(`^${day}[,.]`) });
+
+test('birthdays from the phone\'s calendars have a candle, beside the diamond of a countdown and without the other all-day events', async ({ page }) => {
+  await begin(page, { access: 'granted', events: [...EVENTS, ...BIRTHDAYS, bd('45', 'Trip', '2026-11-17', { yearly: false })] });
+  await put(page, COUNTDOWNS); await page.reload();
+  await tab(page, 'Calendar'); await expect(main(page).locator('.candle')).toHaveCount(0); // nothing before the calendars are on, and no word of it in the legend
+  await tab(page, 'Today'); await allow(page);
+  await page.getByRole('switch', { name: /^All-day events/ }).click(); await close(page);
+  await expect(main(page).getByRole('list', { name: 'All day' })).toContainText("Birthday: Mom's Birthday");
+  await tab(page, 'Calendar');
+  const candles = main(page).locator('.cal-cell .candle'), both = cell(page, 'Saturday 21 November');
+  await expect(candles).toHaveCount(2); // Mom, and the 21st with two; the cake and the trip have none
+  await expect(both).toHaveAccessibleName(/birthday: Asha birthday, Ravi’s Birthday, countdown: Exam\.$/);
+  await expect(main(page).locator('.legend')).toContainText('birthday');
+  // Both marks lie inside the day and clear of each other and of the date.
+  const box = async (s: string) => (await both.locator(s).boundingBox())!, [c, d, n] = [await box('.candle'), await box('.cal-cd'), (await both.boundingBox())!];
+  expect(c.x).toBeGreaterThanOrEqual(n.x); expect(c.y).toBeGreaterThanOrEqual(n.y); expect(c.x + c.width).toBeLessThan(d.x); expect(c.x + c.width).toBeLessThan(n.x + n.width / 2 - 10);
+  await both.click();
+  const card = main(page).getByRole('region', { name: /^Saturday 21 November/ });
+  await expect(card).toContainText('Birthday: Asha birthday'); await expect(card).toContainText('Birthday: Ravi’s Birthday'); await expect(card.locator('.candle')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(cell(page, 'Thursday 24 December')).toHaveAccessibleName(/birthday: Leela’s birthday/);
+  await page.getByRole('button', { name: 'Previous month' }).click(); await expect(candles).toHaveCount(2);
+
+  // One that is not a birthday loses its candle by hand, and Undo gives it back. Hiding takes it away as well.
+  await tab(page, 'Today');
+  const mom = main(page).getByRole('button', { name: /Mom's Birthday/ });
+  await mom.click(); await page.getByRole('button', { name: 'Not a birthday' }).click();
+  await expect(mom).toHaveCount(0); // with all-day events off
+  await page.getByRole('button', { name: 'Undo' }).click(); await expect(mom).toHaveCount(1);
+  await mom.click(); await page.getByRole('button', { name: 'Hide every one' }).click(); await expect(mom).toHaveCount(0);
+  await tab(page, 'Calendar'); await expect(candles).toHaveCount(1);
+  // The switch for birthdays.
+  await tab(page, 'Today'); await gear(page).click(); await page.getByRole('button', { name: /^Calendars/ }).click();
+  await page.getByRole('switch', { name: /^Birthdays/ }).click(); await close(page);
+  await tab(page, 'Calendar'); await expect(main(page).locator('.candle')).toHaveCount(0); await expect(main(page).locator('.cal-cd')).toHaveCount(1);
+});
+
+test('a countdown can be set from a day in Calendar', async ({ page }) => {
+  await begin(page);
+  await tab(page, 'Calendar');
+  const add = page.getByRole('button', { name: 'Count down to this day' });
+  await expect(add).toHaveCount(0); // not for today, and not for a day that has passed
+  await cell(page, 'Tuesday 10 November').click(); await expect(add).toHaveCount(0);
+  await cell(page, 'Friday 27 November').click(); await add.click();
+  const sheet = page.getByRole('dialog', { name: 'Countdown' });
+  await expect(sheet.getByLabel('Date')).toHaveValue('2026-11-27');
+  await sheet.getByLabel('Label').fill('Trip'); await sheet.getByRole('button', { name: 'Save' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(cell(page, 'Friday 27 November')).toHaveAccessibleName(/countdown: Trip/); await expect(add).toHaveCount(0);
+});
+
+/** Every light that a tick starts, half a second in: where it is, measured from the middle of the circle it belongs to, and whether it is filled. */
+async function lights(page: Page, tap: string, around: string) {
+  return page.evaluate(async ({ tap, around }) => {
+    const seen: { off: number; size: number; filled: boolean }[] = [], mid = (e: Element) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+    document.querySelector<HTMLElement>(tap)!.click();
+    const until = performance.now() + 1500;
+    while (performance.now() < until) {
+      const to = [...document.querySelectorAll(around)].map(mid);
+      for (const e of document.querySelectorAll('.fx-bloom i')) { const [x, y, size] = mid(e); seen.push({ off: Math.min(...to.map(([a, b]) => Math.hypot(a - x, b - y))), size, filled: getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)' }); }
+      await new Promise(requestAnimationFrame);
+    }
+    return seen;
+  }, { tap, around });
+}
+for (const look of ['dark', 'light', 'space']) test(`the light of a ticked habit widens round its own circle and nowhere else, ${look}`, async ({ page }) => {
+  await begin(page, {}, { look: look === 'light' ? 'light' : 'dark', space: look === 'space', spaceFound: look === 'space' });
+  await tab(page, 'Habits'); await page.waitForTimeout(700);
+  const dot = (h: string, d: string) => `.dots [data-h=${h}][data-d="${d}"]`, orb = '.orb[data-h=h1]', count = '.orb[data-h=h2]';
+  for (let i = 0; i < 7; i++) await page.locator(count).click(); // the eighth glass finishes it
+  for (const [tap, around] of [[orb, `${orb},${dot('h1', DAY)}>i`], [count, `${count},${dot('h2', DAY)}>i`], [dot('h1', '2026-11-11'), `${dot('h1', '2026-11-11')}>i`]]) {
+    const seen = await lights(page, tap, around);
+    if (test.info().project.name === 'phone-reduced-motion') { expect(seen).toEqual([]); continue; }
+    expect(seen.length, tap).toBeGreaterThan(3);
+    expect(Math.max(...seen.map((x) => x.off)), tap).toBeLessThan(3);
+    expect(seen.some((x) => x.filled), tap).toBe(false);
+  }
 });
 
 test('a no to Android\'s question is an answer: nothing is asked again and the way back is shown', async ({ page }) => {
@@ -298,14 +382,17 @@ for (const look of ['dark', 'light', 'space']) test(`everything new is readable 
   test.skip(test.info().project.name === 'phone-reduced-motion', 'same screens');
   const bad: string[] = [], check = async (where: string) => { await page.waitForTimeout(900); bad.push(...(await axe(page, where)), ...(await targetsAndText(page, where))); };
   const kv = { look: look === 'light' ? 'light' : 'dark', space: look === 'space', spaceFound: look === 'space' };
-  await page.clock.setFixedTime(NOW); await onAndroid(page, { calendars: CALS, events: [...EVENTS, ev('30', 'Holiday', '00:00', '23:59', { allDay: true, startDay: 2461359, endDay: 2461359 })], access: 'granted' });
+  await page.clock.setFixedTime(NOW); await onAndroid(page, { calendars: CALS, events: [...EVENTS, ev('30', 'Holiday', '00:00', '23:59', { allDay: true, startDay: 2461359, endDay: 2461359 }), ...BIRTHDAYS], access: 'granted' });
   await page.goto('/'); await expect(page.getByRole('region', { name: 'Welcome' })).toBeVisible();
   await put(page, [], kv); await page.reload(); await page.getByRole('region', { name: 'Welcome' }).getByRole('button', { name: 'Study' }).click(); await check('welcome'); await shot(page, `next-welcome-${look}`);
-  await put(page, records(), kv); await page.reload(); await allow(page); await check('calendars');
+  await put(page, [...records(), ...COUNTDOWNS], kv); await page.reload(); await allow(page); await check('calendars');
   await close(page); await check('today with events'); await shot(page, `next-events-${look}`);
   await expect(main(page)).toContainText('Holiday');
   await blocksCard(page).getByRole('button', { name: /Design review/ }).first().click(); await check('event'); await close(page);
   await blocksCard(page).getByRole('button', { name: 'Hour view' }).click(); await check('hours'); await page.getByRole('button', { name: /Back/ }).first().click();
+  await tab(page, 'Calendar'); await check('calendar with birthdays'); await shot(page, `next-birthdays-${look}`);
+  await cell(page, 'Saturday 21 November').click(); await check('a day with a birthday and a countdown');
+  await tab(page, 'Today');
   await gear(page).click(); await page.getByRole('button', { name: /^Home screen widgets/ }).click(); await check('widgets');
   expect(bad).toEqual([]);
 });

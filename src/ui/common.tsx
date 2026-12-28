@@ -38,6 +38,10 @@ const P: Record<string, ReactNode> = {
 export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none' }}>{P[name]}</svg>;
 }
+/** A birthday candle, drawn for a height of 14 px beside a date. */
+export const Candle = ({ size = 14, className = '' }: { size?: number; className?: string }) => <svg className={`candle ${className}`} width={size / 2} height={size} viewBox="0 0 10 20" aria-hidden="true">
+  <path className="fl" d="M5 0C7 2.3 8 3.7 8 5.2A3 3 0 012 5.2C2 3.7 3 2.3 5 0z" /><rect className="wx" x="2" y="9.6" width="6" height="10.4" rx="1.5" /><path className="st" d="M1.4 14.6L8.6 11.6M1.4 18.6L8.6 15.6" strokeWidth="1.3" />
+</svg>;
 /** The tick, drawn on a finished circle. */
 export const Mark = () => <svg className="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M7.63 15.35L10.93 18.72L20.44 9.21" /></svg>;
 /** One-tap completion control: a 48 px target. `onToggle` receives the element so effects can start from it. */

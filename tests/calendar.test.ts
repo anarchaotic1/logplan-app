@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAL_PREFS, clashOf, clearSpot, eventDays, eventNow, eventSoon, freeFrom, julianDate, markMoved, shownEvents, type CalEvent, type PhoneCal, type RawEvent } from '../src/lib/phonecal';
+import { birthdayKey, calendarKind, isBirthday, said } from '../src/lib/birthdays';
 import { CAL_FILE, readEvents, sendEvents } from '../src/lib/calsync';
 import { firstFree, offers, placeFor, plansTomorrow } from '../src/lib/welcome';
 import { MemoryStore, newSalt, readManifest, saltBytes } from '../src/lib/sync';
@@ -58,6 +59,45 @@ describe('events of the phone on their days', () => {
     expect(markMoved([ev({})], seen)[0].was).toBeUndefined();
     expect(markMoved([ev({ start: 660 })], seen)[0].was).toBe(600);
     expect(markMoved([ev({})], seen)[0].was).toBeUndefined();
+  });
+});
+
+describe('birthdays', () => {
+  const yearly = { kind: 'any', yearly: true, allDay: true, oneDay: true } as const, once = { ...yearly, yearly: false };
+  it('knows the ways people write them', () => {
+    for (const t of ["Asha's Birthday 🎂 ", 'Asha’s birthday', 'Ravi Birthday', 'Meeras birthday', "Mom's Birthday 🎂 🥳", 'Happy birthday!', 'Birthday: Ravi Kumar', 'Ravi bday', "Ravi's B'day", 'Asha b-day', 'Geburtstag von Lena', 'Lena hat Geburtstag', 'आशा का जन्मदिन', 'ಆಶಾ ಹುಟ್ಟುಹಬ್ಬ', 'Asha 🎂']) { expect(isBirthday(t, yearly), t).toBe(true); expect(isBirthday(t, once), `${t}, one year`).toBe(true); }
+  });
+  it('leaves out what only mentions one, other yearly days, and public holidays', () => {
+    for (const t of ["Buy a gift for Asha's birthday", 'Order birthday cake', "Ravi's birthday party", 'Birthday dinner', 'Plan Mom birthday', 'Birthday week', 'Asha and Ravi anniversary', 'Wedding anniversary 🎂', 'Rebirthdays', 'Birthdays', 'Plan B day', 'Rent', '', ' ']) expect(isBirthday(t, yearly), t).toBe(false);
+    expect(isBirthday('Office closed for the birthday of the founder of the company', once)).toBe(false);
+    expect(isBirthday("Asha's birthday", { ...yearly, oneDay: false })).toBe(false);
+    expect(isBirthday("Asha's birthday", { ...once, allDay: false })).toBe(false); // a meeting with that name
+    expect(isBirthday("Asha's birthday", { ...yearly, allDay: false })).toBe(true); // every year at midnight
+    expect(isBirthday("A saint's Birthday", { ...yearly, kind: calendarKind({ name: 'Holidays in India', owner: 'en.indian#holiday@group.v.calendar.google.com' }) })).toBe(false);
+  });
+  it('takes every name in a calendar of birthdays, but not its anniversaries', () => {
+    for (const c of [{ name: 'Kontakte', owner: 'addressbook#contacts@group.v.calendar.google.com' }, { name: 'x', owner: 'local.samsungbirthday' }, { name: 'Birthdays' }, { name: "Contacts' birthdays" }, { name: 'Contact birthdays' }]) expect(calendarKind(c), c.name).toBe('birthdays');
+    for (const c of [{ name: 'Work', owner: 'me@work' }, { name: 'Birthday parties' }, { name: '' }]) expect(calendarKind(c), c.name).toBe('any');
+    const kind = 'birthdays' as const;
+    expect(isBirthday('Asha Rao', { ...once, kind })).toBe(true); expect(isBirthday('Asha Rao Anniversary', { ...yearly, kind })).toBe(false); expect(isBirthday('Asha Rao', { ...yearly, kind, allDay: false })).toBe(false);
+  });
+  it('says a title without its pictures, and knows one birthday in two calendars', () => {
+    expect(said("Mom's Birthday 🎂 🥳 ")).toBe("Mom's Birthday"); expect(said('🎂')).toBe('🎂');
+    expect(new Set(["Asha Rao's Birthday 🎂", 'Asha Rao birthday', 'asha rao', "Birthday - Asha Rao"].map(birthdayKey)).size).toBe(1);
+    expect(birthdayKey('Asha')).not.toBe(birthdayKey('Ravi'));
+  });
+  it('are marked on their day, whatever is done with other all-day events', () => {
+    const day = (o: Partial<RawEvent>) => raw({ allDay: true, yearly: true, repeats: true, startDay: J('2026-12-28'), endDay: J('2026-12-28'), begin: Date.parse('2026-12-28T00:00:00Z'), end: Date.parse('2026-12-29T00:00:00Z'), ...o });
+    const list = eventDays([day({ id: '1', title: "Asha's Birthday 🎂" }), day({ id: '2', title: 'Ravi birthday' }), day({ id: '3', title: 'Trip' }), day({ id: '4', cal: '2', title: 'Asha' })], [cals[0], { ...cals[1], owner: 'local.samsungbirthday' }], '2026-12-28', '2026-12-28')['2026-12-28'];
+    const see = (p: object) => shownEvents(list, { ...CAL_PREFS, on: true, ...p }).map((e) => `${e.title}${e.bday ? '*' : ''}`), series = (t: string) => list.find((e) => e.title === t)!.series;
+    expect(see({})).toEqual(['Asha*', 'Ravi birthday*', 'Trip']); // Asha is in both calendars
+    expect(see({ allDay: false })).toEqual(['Asha*', 'Ravi birthday*']);
+    expect(see({ bdays: false })).toEqual(['Asha', "Asha's Birthday 🎂", 'Ravi birthday', 'Trip']);
+    expect(see({ bdays: false, allDay: false })).toEqual([]);
+    expect(see({ hidden: [series('Asha')] })).toEqual(['Ravi birthday*', 'Trip']); // hidden in one, gone from both
+    expect(see({ off: ['2'] })).toEqual(["Asha's Birthday 🎂*", 'Ravi birthday*', 'Trip']);
+    expect(see({ off: ['2'], marks: { [series('Trip')]: true, [series('Ravi birthday')]: false } })).toEqual(["Asha's Birthday 🎂*", 'Ravi birthday', 'Trip*']);
+    expect(see({ on: false })).toEqual([]);
   });
 });
 

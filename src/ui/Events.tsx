@@ -1,15 +1,16 @@
 /** What the phone's calendar looks like in the app: events among the blocks, in one colour of their own and with a calendar where a block has its circle. */
 import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { dayMin, fmtDur, fmtMin, type ISODate } from '../lib/dates';
+import { addDays, dayMin, fmtDur, fmtMin, type ISODate } from '../lib/dates';
+import { said } from '../lib/birthdays';
 import type { Block } from '../lib/model';
-import { clearSpot, clashOf, eventSoon, shownEvents, type CalEvent } from '../lib/phonecal';
+import { birthdayOf, clearSpot, clashOf, eventSoon, shownEvents, type CalEvent } from '../lib/phonecal';
 import { askCalendar, needDay, openAppSettings, openInCalendar, setCal, stopCalendar, useCal } from '../calctl';
 import { useNow } from '../hooks';
 import { useApp } from '../store';
 import { addBlock, patch, remove } from '../data';
 import { haptic, isNative } from '../lib/native';
 import { useSync } from '../syncctl';
-import { Icon, Switch } from './common';
+import { Candle, Icon, Switch } from './common';
 import { sayUndo } from './act';
 
 const NONE: CalEvent[] = [];
@@ -20,13 +21,23 @@ export function useEvents(date: ISODate, blocks: Block[]): CalEvent[] {
   useEffect(() => { if (ready) needDay(date); }, [date, ready]);
   return useMemo(() => { const l = shownEvents(list, prefs, blocks); return l.length ? l : NONE; }, [list, prefs, blocks]);
 }
+/** The birthdays of a month, by day: whose they are, in one line. The months on either side are read ahead, so their candles are there when they slide in. */
+export function useBirthdays(grid: ISODate[]): Map<ISODate, string> {
+  const days = useCal((s) => s.days), prefs = useCal((s) => s.prefs), ready = useCal((s) => s.allowed && s.prefs.on), a = grid[0], z = grid[grid.length - 1];
+  useEffect(() => { if (ready && a) needDay(addDays(a, -35), addDays(z, 35)); }, [a, z, ready]);
+  return useMemo(() => { const out = new Map<ISODate, string>(); for (const g of grid) { const b = shownEvents(days[g], prefs).filter((e) => e.bday); if (b.length) out.set(g, b.map((e) => said(e.title)).join(', ')); } return out; }, [grid, days, prefs]);
+}
+/** Whether birthdays can show at all here, for the line that explains the marks. */
+export const useHasBirthdays = () => useCal((s) => s.prefs.on && s.prefs.bdays && (s.allowed || !!s.sentAt));
+/** The sign in front of an event: a candle for a birthday, else a calendar. */
+const Sign = ({ e, size }: { e: CalEvent; size: number }) => (e.bday ? <Candle size={size + 2} /> : <Icon name="calendar" size={size} />);
 export const openEvent = (e: CalEvent) => useApp.getState().open('event', { uid: e.uid, date: e.date });
 
 export const EventRow = memo(function EventRow({ e, past, live }: { e: CalEvent; past: boolean; live: boolean }) {
   return (
     <div className={`ev${past ? ' past' : ''}`} data-k={`ev:${e.uid}`}>
       <button type="button" className="ev-row" onClick={() => openEvent(e)}>
-        <span className="ev-ic" aria-hidden="true"><Icon name="calendar" size={22} /></span>
+        <span className="ev-ic" aria-hidden="true"><Sign e={e} size={22} /></span>
         <span className="do-time">{fmtMin(e.start)}</span>
         <span className="do-title"><span><span className="sr">Calendar event </span><span style={{ fontWeight: 500 }}>{e.title}</span></span>
           <span className="muted small do-meta"><span>{fmtDur(e.dur)}{e.calName && <> · <span className="ev-c">{e.calName}</span></>}</span>
@@ -36,7 +47,7 @@ export const EventRow = memo(function EventRow({ e, past, live }: { e: CalEvent;
   );
 });
 export const AllDay = ({ events }: { events: CalEvent[] }) => (
-  <ul className="chips ev-days" aria-label="All day">{events.map((e) => <li key={e.uid}><button type="button" className="ev-day" onClick={() => openEvent(e)}><Icon name="calendar" size={15} /><span><span className="sr">All day: </span>{e.title}</span></button></li>)}</ul>
+  <ul className="chips ev-days" aria-label="All day">{events.map((e) => <li key={e.uid}><button type="button" className="ev-day" onClick={() => openEvent(e)}><Sign e={e} size={15} /><span><span className="sr">{e.bday ? 'Birthday' : 'All day'}: </span>{e.title}</span></button></li>)}</ul>
 );
 /** Under a block that runs into an event: which one, and one tap to the next free time. */
 export const Clash = memo(function Clash({ b, blocks, events, now, startHour }: { b: Block; blocks: Block[]; events: CalEvent[]; now: number | null; startHour: number }) {
@@ -79,7 +90,7 @@ export const HourEvent = ({ e, style }: { e: CalEvent; style: React.CSSPropertie
     <span className="col grow" style={{ gap: 0 }}><span className="clip" style={{ fontWeight: 500 }}><span className="sr">Calendar event </span>{e.title}</span>{e.dur >= 45 && <span className="muted small clip">{fmtMin(e.start)} · {fmtDur(e.dur)}</span>}</span>
   </button>
 );
-export const EventLine = ({ e }: { e: CalEvent }) => <div className="row between ev-line" style={{ gap: 10 }}><span className="row" style={{ gap: 8, minWidth: 0 }}><Icon name="calendar" size={16} /><span className="clip"><span className="sr">Calendar event </span>{e.title}</span></span><span className="mono muted small">{e.allDay ? 'all day' : fmtMin(e.start)}</span></div>;
+export const EventLine = ({ e }: { e: CalEvent }) => <div className="row between ev-line" style={{ gap: 10 }}><span className="row" style={{ gap: 8, minWidth: 0 }}><Sign e={e} size={16} /><span className="clip"><span className="sr">{e.bday ? 'Birthday: ' : 'Calendar event '}</span>{e.title}</span></span><span className="mono muted small">{e.allDay ? 'all day' : fmtMin(e.start)}</span></div>;
 
 /** The offer in Calendar, until it is used or closed. Only where there are calendars to show: in the Android app. */
 export function Invite() {
@@ -95,10 +106,12 @@ export function Invite() {
 
 /** One event: what it is, and what can be done with it here. The calendar itself never changes. */
 export function EventSheet({ uid, date }: { uid: string; date: ISODate }) {
-  const e = useCal((s) => s.days[date]?.find((x) => x.uid === uid)), hidden = useCal((s) => s.prefs.hidden);
+  const e = useCal((s) => s.days[date]?.find((x) => x.uid === uid)), prefs = useCal((s) => s.prefs), { hidden } = prefs;
   const { today } = useNow(), close = useApp((s) => s.close);
   if (!e) return <p className="empty">This event is no longer in your calendar.</p>;
   const hide = (key: string, text: string) => { haptic(); close(); void setCal({ hidden: [...hidden, key] }); sayUndo(text, async () => setCal({ hidden: useCal.getState().prefs.hidden.filter((x) => x !== key) })); };
+  const bday = birthdayOf(e, prefs);
+  const mark = (is: boolean) => { haptic(); close(); void setCal({ marks: { ...prefs.marks, [e.series]: is } }); sayUndo(is ? `${e.title} has a candle now.` : `${e.title} is not a birthday.`, async () => setCal({ marks: prefs.marks })); };
   const make = async () => {
     haptic('success'); close();
     const b = await addBlock(date, e.start, Math.max(5, e.dur), { title: e.title, ev: e.uid, ...(e.place ? { cue: e.place } : {}) });
@@ -106,10 +119,11 @@ export function EventSheet({ uid, date }: { uid: string; date: ISODate }) {
   };
   return <>
     <div className="ev-sheet"><h2>{e.title}</h2>
-      <p>{e.allDay ? 'All day' : `${fmtMin(e.start)} to ${fmtMin(end(e))}`}{e.was != null && <span className="muted"> (was {fmtMin(e.was)})</span>}</p>
+      <p>{e.allDay ? (bday ? 'Birthday' : 'All day') : `${fmtMin(e.start)} to ${fmtMin(end(e))}`}{e.was != null && <span className="muted"> (was {fmtMin(e.was)})</span>}</p>
       {e.place && <p className="muted" style={{ overflowWrap: 'anywhere' }}>{e.place}</p>}
       <p className="muted small">{[e.repeats && 'Repeats', e.calName].filter(Boolean).join(' · ')}</p></div>
     {!e.allDay && <button type="button" className="btn block" onClick={() => void make()}><Icon name="check" size={18} />{date < today ? 'Make it a block' : 'Make it a block I can tick'}</button>}
+    {prefs.bdays && (e.allDay || e.bday) && <button type="button" className="btn block" onClick={() => mark(!bday)}>{bday ? 'Not a birthday' : 'Mark as a birthday'}</button>}
     <button type="button" className="btn block" onClick={() => hide(e.uid, `${e.title} is hidden.`)}>Hide {e.repeats ? 'this one' : 'it'} from Log/Plan</button>
     {e.repeats && <button type="button" className="btn block" onClick={() => hide(e.series, `Every ${e.title} is hidden.`)}>Hide every one</button>}
     {e.open && <button type="button" className="btn quiet block" onClick={() => { close(); openInCalendar(e); }}>Open in your calendar app</button>}
@@ -143,6 +157,7 @@ export function CalendarsSheet() {
       : <div className="card tight sep" style={{ padding: '4px 12px 4px 14px' }}>{cals.map((c) => (
         <Switch key={c.id} checked={!prefs.off.includes(c.id)} onChange={(on) => flip(c.id, on)} label={<span className="row" style={{ gap: 12, minHeight: 56 }}><i className="cal-dot" style={{ background: c.color }} aria-hidden="true" /><span className="col" style={{ gap: 0, minWidth: 0 }}><span style={{ overflowWrap: 'anywhere' }}>{c.name}</span><span className="small muted" style={{ overflowWrap: 'anywhere' }}>{c.account}</span></span></span>} />))}</div>}
     <Switch label={<span className="col" style={{ gap: 0 }}><span>All-day events</span><span className="small muted">Shown as a line above your blocks.</span></span>} checked={prefs.allDay} onChange={(v) => void setCal({ allDay: v })} />
+    <Switch label={<span className="col" style={{ gap: 0 }}><span>Birthdays</span><span className="small muted">Marked with a candle, also when all-day events are off.</span></span>} checked={prefs.bdays} onChange={(v) => void setCal({ bdays: v })} />
     <Switch label={<span className="col" style={{ gap: 0 }}><span>Show on the website too</span><span className="small muted">{connected || prefs.web ? 'Sent with your Drive sync, locked with your passphrase.' : 'Needs Google Drive sync, which is off on this phone.'}</span></span>} checked={prefs.web} disabled={!connected && !prefs.web} onChange={(v) => void setCal({ web: v })} />
     <Hidden />
     <button type="button" className="btn primary block" onClick={close}>Done</button>
