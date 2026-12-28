@@ -62,7 +62,7 @@ describe('automatic backup', () => {
   it('secrets and sync keys never enter a backup', async () => {
     await db.kv.bulkPut([{ key: 'syncKey', value: 'KEY-MATERIAL' }, { key: 'sync', value: { salt: 'SALT' } }]);
     await run(db, emptyBackupState(), NOW);
-    const all = [...phone.files.values(), ...inner.files.values(), JSON.stringify(await buildBackup(db))].join();
+    const all = [...phone.files.values(), ...inner.files.values(), JSON.stringify(await buildBackup(db, true, NOW))].join();
     for (const s of ['KEY-MATERIAL', 'SALT', '12.97']) expect(all).not.toContain(s);
   });
   it('unchanged data is not written twice in a day; a change, a new day or a missing file is', async () => {

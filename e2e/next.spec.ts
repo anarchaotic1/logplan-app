@@ -136,7 +136,7 @@ const cell = (page: Page, day: string) => main(page).getByRole('button', { name:
 
 test('birthdays from the phone\'s calendars have a candle, beside the diamond of a countdown and without the other all-day events', async ({ page }) => {
   await begin(page, { access: 'granted', events: [...EVENTS, ...BIRTHDAYS, bd('45', 'Trip', '2026-11-17', { yearly: false })] });
-  await put(page, COUNTDOWNS);
+  await put(page, COUNTDOWNS); await page.reload();
   await tab(page, 'Calendar'); await expect(main(page).locator('.candle')).toHaveCount(0); // nothing before the calendars are on, and no word of it in the legend
   await tab(page, 'Today'); await allow(page);
   await page.getByRole('switch', { name: /^All-day events/ }).click(); await close(page);

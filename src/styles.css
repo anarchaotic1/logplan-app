@@ -280,7 +280,7 @@ html.rm .t-time{display:none}
 .cal-cd,.dia{width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}.cal-cd{position:absolute;right:4px;top:4px}.dia{display:inline-block;flex:none}
 /* a birthday: a small candle on the other side of the date, so that a day can have both. It stands still. */
 .candle{flex:none;display:block}.candle .fl{fill:var(--flame)}.candle .wx{fill:var(--accent)}.candle .st{stroke:var(--bg);fill:none}
-.cal-bd{position:absolute;left:3px;top:2px}
+.cal-bd{position:absolute;left:5px;top:3px}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:.75rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 
