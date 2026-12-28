@@ -27,7 +27,8 @@ const song = () => { const rate = 16000, n = rate * 24, b = Buffer.alloc(44 + n 
 
 test('nothing changes for someone who never opens it', async ({ page }) => {
   await begin(page); await expect.poll(() => rings(page)).toEqual({ block: 'default', todo: 'default', habit: 'default' });
-  expect(await page.evaluate(() => [Object.keys(window.phone.channels), window.phone.pending.some((p) => 'sound' in p), window.phone.opened])).toEqual([[], false, []]); // and Android's settings do not open by themselves
+  expect(await page.evaluate(() => [Object.keys(window.phone.channels), window.phone.pending.some((p) => 'sound' in p), window.phone.opened])).toEqual([[], false, []]);
+  expect(await page.evaluate(() => { const g = window.phone.pending.map((p) => p.group); return [g.length > 3, g.every(Boolean), new Set(g).size === g.length]; })).toEqual([true, true, true]); // and Android's settings do not open by themselves
 });
 test('a tap chooses a sound and plays it, and every reminder moves to it', async ({ page }) => {
   const errors = await begin(page); await openSounds(page);

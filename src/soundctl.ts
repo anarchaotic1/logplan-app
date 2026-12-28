@@ -5,7 +5,7 @@ import { registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { b64 } from './lib/crypto';
 import { kvGet, kvSet } from './lib/db';
-import { applyNotifications, isNative, notifPermission } from './lib/native';
+import { applyNotifications, groupOf, isNative, notifPermission } from './lib/native';
 import type { PlannedNotif } from './lib/notif';
 import { channelOf, soundFor, soundsInUse, toneOf, type Channel, type OwnSound, type SoundId, type SoundKind } from './lib/sounds';
 import { useApp } from './store';
@@ -112,7 +112,7 @@ export async function tryReminder(id: SoundId): Promise<boolean> {
   // Android gives no sound to a notification that is only updated, so each try is a new one and the last one leaves.
   await LocalNotifications.removeDeliveredNotifications({ notifications: [{ id: base + (tries % 2), title: '', body: '' }] }).catch(() => {});
   tries++;
-  await LocalNotifications.schedule({ notifications: [{ id: base + (tries % 2), title: '14:00 · Deep work', body: 'This is how your reminders sound.', isExactNotification: false, ...(c ? { channelId: c.id, ...(toneOf(id) ? { sound: c.sound } : {}) } : {}) }] });
+  await LocalNotifications.schedule({ notifications: [{ id: base + (tries % 2), group: groupOf(base), title: '14:00 · Deep work', body: 'This is how your reminders sound.', isExactNotification: false, ...(c ? { channelId: c.id, ...(toneOf(id) ? { sound: c.sound } : {}) } : {}) }] });
   return true;
 }
 export async function openPhoneSettings(id: SoundId) { const c = channelOf(id, await ownSound()); if (c) await native.channel(c).catch(() => {}); await native.settings({ id: c?.id ?? 'default' }).catch(() => {}); }

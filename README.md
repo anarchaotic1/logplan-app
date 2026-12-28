@@ -33,6 +33,8 @@ today, `←` `→` change day, `/` searches.
   - **A part of a song**: 3, 6 or 10 seconds of an audio file of up to 10 minutes, cut on the phone (`src/lib/cut.ts`), brought to the loudness of the other sounds and faded out. It is saved in the phone's folder Notifications/LogPlan, because Android can play it from there also after a restart. This needs Android 10. The file belongs to that phone: it is in no backup and no sync, and if it is gone, reminders use the phone's sound.
   - Sounds play at the phone's volume for notifications. Silent mode and Do Not Disturb keep them quiet.
   - The website does not ring, so it has no sound setting.
+- **Fixed: reminders without a sound on Android 16.** While one reminder was still showing, every one after it came silently: the system groups notifications that have no group from the second on, and mutes them. Now each reminder has a group of its own and rings first. Android's own notification cooldown still lowers what comes within a minute or two of another.
+- **Fixed: Android's "Alarms & reminders" page opening by itself.** Since its version 8.3 the notification plugin opens that page whenever reminders are planned without the permission for exact alarms. Now they are planned without it, some minutes late at worst, and Settings has the button for the permission, as before.
 - Nothing changes in the stored records. The settings have one more field, `sound`.
 
 ### Changed in v2.8 (from v2.7.1)

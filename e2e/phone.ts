@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 /** The Android side of the app, played by the test: the same calls the real one answers (PhoneCalendarPlugin.java, WidgetsPlugin.java), with a
  *  calendar and a home screen that a test can change. The app itself runs as built and believes that it is on a phone. */
 export interface FakePhone { access: 'granted' | 'denied' | 'prompt'; answer: 'granted' | 'denied'; asked: number; calendars: object[]; events: object[]; ticks: object[]; copy: string; saves: number; target: string; canPin: boolean; pinned: string[]; opened: string[]; files: Record<string, string>; safe: Record<string, string>; keyboard: number;
-  notif: 'granted' | 'denied'; pending: { id: number; title: string; channelId?: string; sound?: string }[]; shown: { id: number; channelId?: string }[]; channels: Record<string, { name: string; sound: string }>; heard: string[]; quiet: string; changed: string; kept: Record<string, { name: string; bytes: number }>; rows: number }
+  notif: 'granted' | 'denied'; pending: { id: number; title: string; channelId?: string; sound?: string; group?: string }[]; shown: { id: number; channelId?: string }[]; channels: Record<string, { name: string; sound: string }>; heard: string[]; quiet: string; changed: string; kept: Record<string, { name: string; bytes: number }>; rows: number }
 declare global { interface Window { phone: FakePhone; Capacitor: any; androidBridge: object; say: (plugin: string, event: string, data?: object) => void } }
 
 export async function onAndroid(page: Page, start: Partial<FakePhone> = {}) {
