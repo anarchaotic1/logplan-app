@@ -1,0 +1,4 @@
+package: name='com.hari.logplan' versionCode='200109' versionName='2.8.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+b540f9fcd4c86d4afc26328851acd896dd75f4aca826d344c42fe5b71205f0aa  app-release.apk
