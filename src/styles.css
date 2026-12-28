@@ -607,7 +607,8 @@ html.lg .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .snd-row[aria-pressed=true],.snd-row[data-press]{background:var(--a08)}.snd-row[data-press]{transform:none}
 .snd-row i{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;color:var(--ink)}.snd-row i svg{opacity:0;stroke-width:3}.snd-row[aria-pressed=true] i{background:var(--accent);border-color:var(--accent)}.snd-row[aria-pressed=true] i svg{opacity:1}
 .snd-w{width:52px;height:30px;flex:none;color:var(--accent)}.snd-w.phone{display:grid;place-items:center}.snd-w path{stroke:currentColor;stroke-width:2;stroke-linecap:round}.snd-w .dim{opacity:.4}.snd-w .run{animation:snd-run linear both}
-@keyframes snd-run{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+/* A growing width, not clip-path: newer WebViews give an animated clip-path a layer of its own in the middle of the list. */
+@keyframes snd-run{from{width:0}to{width:52px}}
 .snd-cut{position:relative;height:120px;flex:none;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line);overflow:hidden}.snd-cut[hidden]{display:none}
 .snd-cut .run{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x}.snd-cut .run::-webkit-scrollbar{display:none}.snd-cut svg{display:block}.snd-cut path{stroke:var(--muted);stroke-width:2;stroke-linecap:round}
 .snd-cut .frame{position:absolute;top:6px;bottom:6px;left:50%;transform:translateX(-50%);max-width:100%;border:2px solid var(--accent);border-radius:14px;background:var(--a14);pointer-events:none;overflow:hidden}

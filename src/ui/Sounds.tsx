@@ -24,7 +24,7 @@ function Wave({ id, peaks }: { id: string; peaks: string }) {
   const p = useSounds((s) => (s.playing?.id === id ? s.playing : null)), v = levels(peaks), end = Math.max(BARS, v.reduce((a, x, i) => (x > 0.1 ? i + 1 : a), 0));
   let d = '';
   for (let i = 0; i < BARS; i++) { const h = 1.5 + 11 * Math.max(...v.slice(Math.floor((i * end) / BARS), Math.floor(((i + 1) * end) / BARS) + 1)); d += `M${2 + i * 4} ${(15 - h).toFixed(1)}V${(15 + h).toFixed(1)}`; }
-  return <svg className="snd-w" viewBox="0 0 52 30" aria-hidden="true"><path className="dim" d={d} />{p && <path key={p.at} className="run" d={d} style={{ animationDuration: `${p.ms}ms` }} />}</svg>;
+  return <svg className="snd-w" viewBox="0 0 52 30" aria-hidden="true"><path className="dim" d={d} />{p && <svg key={p.at} className="run" width="52" height="30" style={{ animationDuration: `${p.ms}ms` }}><path d={d} /></svg>}</svg>;
 }
 const pictureOf = (id: SoundId, own: string | undefined) => { const peaks = id === 'own' ? own : toneOf(id)?.peaks; return peaks ? <Wave id={id} peaks={peaks} /> : id === 'none' ? <svg className="snd-w" viewBox="0 0 52 30" aria-hidden="true"><path className="dim" d="M4 15H48" /></svg> : <span className="snd-w phone"><Icon name="phone" size={26} /></span>; };
 
