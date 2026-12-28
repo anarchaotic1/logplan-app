@@ -6,7 +6,7 @@ import { reducedNow, useApp } from '../store';
 import { Icon, useGlide } from './common';
 
 const GAP = 8; // between the rows, as in styles.css
-const name: Record<DayPart, string> = { strip: 'Day strip', now: 'Now and next', journal: 'Journal', blocks: 'Blocks', todos: 'To-dos', sleep: 'Sleep' };
+const name: Record<DayPart, string> = { strip: 'Day strip', now: 'Now and next', days: 'Countdowns and birthdays', journal: 'Journal', blocks: 'Blocks', todos: 'To-dos', sleep: 'Sleep' };
 /** The order of the parts of a day. It is one setting, so it holds on every day. Drag by the handle, or use the arrows. */
 export function ArrangeSheet() {
   const saved = useApp((s) => s.settings.dayOrder), set = useApp((s) => s.setSetting);

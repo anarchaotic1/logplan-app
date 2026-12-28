@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { isPhone, main, shot, tab } from './helpers';
 import { awayAndBack, onAndroid } from './phone';
 import { FakeDrive } from './drive';
@@ -140,7 +140,17 @@ test('birthdays from the phone\'s calendars have a candle, beside the diamond of
   await tab(page, 'Calendar'); await expect(main(page).locator('.candle')).toHaveCount(0); // nothing before the calendars are on, and no word of it in the legend
   await tab(page, 'Today'); await allow(page);
   await page.getByRole('switch', { name: /^All-day events/ }).click(); await close(page);
-  await expect(main(page).getByRole('list', { name: 'All day' })).toContainText("Birthday: Mom's Birthday");
+  const bdays = main(page).getByRole('list', { name: 'All day' }), counts = main(page).getByRole('list', { name: 'Countdowns' });
+  await expect(bdays).toContainText("Birthday: Mom's Birthday");
+  // Countdowns and birthdays are one section of the day, so they move together.
+  await main(page).getByRole('button', { name: 'Arrange sections' }).click();
+  await page.getByRole('button', { name: 'Move Countdowns and birthdays up' }).click(); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Move Countdowns and birthdays up' }).click(); await page.waitForTimeout(400);
+  await expect(page.getByRole('dialog', { name: 'Arrange sections' }).getByRole('listitem').first()).toContainText('Countdowns and birthdays');
+  await close(page);
+  const y = async (l: Locator) => (await l.boundingBox())!.y;
+  expect(await y(counts)).toBeLessThan(await y(bdays)); expect(await y(bdays)).toBeLessThan(await y(blocksCard(page)));
+  await shot(page, 'next-birthdays-first');
   await tab(page, 'Calendar');
   const candles = main(page).locator('.cal-cell .candle'), both = cell(page, 'Saturday 21 November');
   await expect(candles).toHaveCount(2); // Mom, and the 21st with two; the cake and the trip have none

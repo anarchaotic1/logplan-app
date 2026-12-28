@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { isPhone, main, noDialog, pngBuffer, project, reduced, settle, shot, start, tab } from './helpers';
 import { arcPoint, arcPos } from '../src/lib/sky';
 
@@ -514,13 +514,13 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   expect(await drawn()).toBe('Journal Blocks To-dos Sleep');
   await m.getByRole('textbox', { name: 'Journal' }).fill('Stays with its card');
   await open();
-  expect(await listed()).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  expect(await listed()).toEqual(['Day strip', 'Now and next', 'Countdowns and birthdays', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
   await expect(sheet.getByRole('button', { name: 'Move Day strip up' })).toBeDisabled();
   // With the arrows, and the focus follows the section that moved.
   await sheet.getByRole('button', { name: 'Move Journal down' }).click();
   await expect(sheet.getByRole('button', { name: 'Move Journal down' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Blocks', 'To-dos', 'Journal', 'Sleep']);
+  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Countdowns and birthdays', 'Blocks', 'To-dos', 'Journal', 'Sleep']);
   await settle(page);
   await shot(page, '18-arrange');
   await shut();
@@ -539,7 +539,7 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   // Back to how it was, in one tap.
   await open();
   await sheet.getByRole('button', { name: 'Back to the usual order' }).click();
-  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Countdowns and birthdays', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
   // Dragging the handle: Sleep goes to the top, with reduced motion too.
   await settle(page);
   const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=strip]').boundingBox())!;
@@ -554,6 +554,30 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   await page.reload();
   await expect(m.getByRole('region', { name: 'Journal' })).toBeVisible();
   await expect.poll(() => drawn()).toBe('Sleep Journal Blocks To-dos');
+  expect(errors).toEqual([]);
+});
+
+test('the countdowns of a day are a section of their own, and leave no gap on a day without any', async ({ page }) => {
+  const errors = await start(page);
+  const m = main(page), sheet = page.getByRole('dialog', { name: 'Arrange sections' }), chips = m.getByRole('list', { name: 'Countdowns' });
+  const top = async (l: Locator) => (await l.boundingBox())!.y;
+  const card = (name: string) => m.getByRole('region', { name, exact: true });
+  await expect(chips).toContainText('IELTS exam · 5d');
+  expect(await top(chips)).toBeLessThan(await top(card('Journal'))); // where they always were
+  await m.getByRole('button', { name: 'Arrange sections' }).click(); await settle(page);
+  const down = sheet.getByRole('button', { name: 'Move Countdowns and birthdays down' });
+  for (let i = 0; i < 3; i++) { await down.click(); await settle(page); }
+  await expect.poll(() => sheet.getByRole('listitem').allInnerTexts()).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Countdowns and birthdays', 'Sleep']);
+  await page.keyboard.press('Escape'); await noDialog(page);
+  expect(await top(chips)).toBeGreaterThan(await top(card('To-dos')));
+  expect(await top(chips)).toBeLessThan(await top(card('Sleep')));
+  await chips.scrollIntoViewIfNeeded(); await shot(page, '18c-countdowns-moved');
+  // Three days earlier there is nothing to count down to: the cards on both sides stand as far apart as any other two.
+  for (let i = 0; i < 3; i++) await m.getByRole('button', { name: 'Previous day' }).click();
+  await expect(chips).toHaveCount(0);
+  await settle(page);
+  const below = async (a: string, b: string) => { const x = (await card(a).boundingBox())!; return Math.round((await top(card(b))) - x.y - x.height); };
+  expect(await below('To-dos', 'Sleep')).toBe(await below('Journal', 'Blocks'));
   expect(errors).toEqual([]);
 });
 

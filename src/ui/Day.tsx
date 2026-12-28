@@ -130,8 +130,8 @@ function DayBody({ date, data, events, fresh, today, min, mode, step, onHours, o
   // The next block comes in from the side only when it takes the place of one that was here.
   const firstNow = useRef(current?.id);
   if (!isToday) firstNow.current = undefined; else firstNow.current ??= current?.id;
-  // What moves with its part: the countdowns stay under the block of the moment, and what is left for tomorrow under the to-dos.
-  const slid = (part: DayPart | 'rest' | 'days', children: ReactNode) => { const s = slide(part === 'rest' ? order.length : order.indexOf(part === 'days' ? 'now' : part)); return <div key={`${part}${date}`} className={`col ${s.className ?? ''}`} style={{ gap: 14, ...s.style }}>{children}</div>; };
+  // What moves with its part: what is left for tomorrow stays under the to-dos.
+  const slid = (part: DayPart | 'rest', children: ReactNode) => { const s = slide(part === 'rest' ? order.length : order.indexOf(part)); return <div key={`${part}${date}`} className={`col ${s.className ?? ''}`} style={{ gap: 14, ...s.style }}>{children}</div>; };
   const parts: Record<DayPart, ReactNode> = {
     strip: slid('strip', <SwipeDay onStep={step}><Strip date={date} todos={todos} blocks={list} fresh={fresh} today={today} min={min} startHour={startHour} onOpen={onHours} /></SwipeDay>),
     now: <>
@@ -141,9 +141,12 @@ function DayBody({ date, data, events, fresh, today, min, mode, step, onHours, o
             <span className="label accent">All blocks done</span><h2>Perfect day{name && `, ${name}`}</h2>{sp && <p className="muted small">{todos.every((t) => t.done) ? 'Every star is lit: your ship is in the sky.' : 'Finish your to-dos too and the constellation is whole.'}</p>}
             <button type="button" className="star-btn" aria-label="Look up" onClick={(e) => { haptic(); const o = originOf(e.currentTarget); useApp.setState({ skyOpen: { date, x: o?.x ?? 0, y: o?.y ?? 0 } }); }}><Icon name="star" size={22} /></button>
           </section>)}
-      {urgent.length > 0 && slid('now', <ul className="chips" aria-label="Countdowns" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{urgent.map(({ c, n }) => <li key={c.id} className="tag" style={{ padding: '6px 10px' }}>{c.label} · {n === 0 ? 'today' : `${n}d`}</li>)}</ul>)}
-      {allDay.length > 0 && slid('days', <AllDay events={allDay} />)}
     </>,
+    // The countdowns of the coming week, then the birthdays and other all-day events. A day without any has no gap for them.
+    days: urgent.length + allDay.length > 0 && slid('days', <>
+      {urgent.length > 0 && <ul className="chips" aria-label="Countdowns" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{urgent.map(({ c, n }) => <li key={c.id} className="tag" style={{ padding: '6px 10px' }}>{c.label} · {n === 0 ? 'today' : `${n}d`}</li>)}</ul>}
+      {allDay.length > 0 && <AllDay events={allDay} />}
+    </>),
     journal: slid('journal', <JournalCard date={date} stored={data.journal} />),
     blocks: slid('blocks', <BlockList date={date} list={list} events={events} fresh={fresh} isToday={isToday} past={date < today} min={min} onHours={onHours} />),
     todos: slid('todos', <>

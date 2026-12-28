@@ -280,15 +280,19 @@ describe('v2.2 meals, Now card, streaks, settings', () => {
 describe('the order of a day', () => {
   it('starts as it always was, and keeps the order that was saved', () => {
     expect(dayOrder(undefined)).toEqual([...DAY_PARTS]);
-    expect(dayOrder(['journal', 'blocks', 'strip', 'now', 'sleep', 'todos'])).toEqual(['journal', 'blocks', 'strip', 'now', 'sleep', 'todos']);
+    expect(dayOrder(['journal', 'days', 'blocks', 'strip', 'now', 'sleep', 'todos'])).toEqual(['journal', 'days', 'blocks', 'strip', 'now', 'sleep', 'todos']);
+  });
+  it('puts countdowns and birthdays where they always were for an order saved before they were a section', () => {
+    expect(dayOrder(['strip', 'now', 'journal', 'blocks', 'todos', 'sleep'])).toEqual([...DAY_PARTS]);
+    expect(dayOrder(['sleep', 'blocks', 'now', 'todos', 'strip', 'journal'])).toEqual(['sleep', 'blocks', 'now', 'days', 'todos', 'strip', 'journal']);
   });
   it('never loses or doubles a section, whatever is stored', () => {
     for (const bad of [null, 'journal', 7, {}, [], ['sleep'], ['x', null, 'todos', 'todos', 'journal']]) expect([...dayOrder(bad)].sort()).toEqual([...DAY_PARTS].sort());
-    expect(dayOrder(['sleep', 'journal', 'strip', 'now', 'todos'])).toEqual(['sleep', 'journal', 'blocks', 'strip', 'now', 'todos']); // blocks come after the journal, as usual
+    expect(dayOrder(['sleep', 'journal', 'strip', 'now', 'todos'])).toEqual(['sleep', 'journal', 'blocks', 'strip', 'now', 'days', 'todos']); // blocks come after the journal, as usual
   });
   it('moves one section a step at a time and stops at both ends', () => {
-    expect(movePart([...DAY_PARTS], 'journal', -1)).toEqual(['strip', 'journal', 'now', 'blocks', 'todos', 'sleep']);
-    expect(movePart([...DAY_PARTS], 'journal', 1)).toEqual(['strip', 'now', 'blocks', 'journal', 'todos', 'sleep']);
+    expect(movePart([...DAY_PARTS], 'journal', -1)).toEqual(['strip', 'now', 'journal', 'days', 'blocks', 'todos', 'sleep']);
+    expect(movePart([...DAY_PARTS], 'journal', 1)).toEqual(['strip', 'now', 'days', 'blocks', 'journal', 'todos', 'sleep']);
     expect(movePart([...DAY_PARTS], 'strip', -1)).toEqual([...DAY_PARTS]);
     expect(movePart([...DAY_PARTS], 'sleep', 1)).toEqual([...DAY_PARTS]);
   });
