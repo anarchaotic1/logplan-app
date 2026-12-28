@@ -1,0 +1,223 @@
+sdk 34 Tue Dec 29 09:00:00 IST 2026
+--- 2.8 with reminders, then this version over it
+pending in 2.8 0
+PASS every record is as it was 
+FAIL reminders are as they were, on the same channel 
+[{"id":"default","name":"Default","sound":"content://settings/system/notification_sound","importance":3}]
+PASS no new channel 
+--- all eight
+topResumedActivity=ActivityRecord{d648fb9 u0 com.hari.logplan/.MainActivity t8}
+PASS no page of Android opens over the app 
+["  AudioPlaybackConfiguration piid:127 deviceId:0 type:android.media.MediaPlayer u/pid:10192/5259 state:started attr:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:129 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}"]
+PASS First light plays 
+PASS Noon plays 
+PASS Dusk plays 
+PASS Dewdrop plays 
+PASS Star dart plays 
+PASS Orbit plays 
+PASS Totality plays 
+PASS Liftoff plays 
+PASS the reminders are on the last one 
+[{"id":"sound-liftoff","name":"Liftoff","sound":"android.resource://com.hari.logplan/raw/lp_liftoff","importance":3},{"id":"default","name":"Default","sound":"content://settings/system/notification_sound","importance":3}]
+PASS and only its channel is left 
+PASS the try is there 
+PASS on First light 
+[{"id":"sound-first_light","name":"First light","sound":"android.resource://com.hari.logplan/raw/lp_first_light","importance":3},{"id":"sound-liftoff","name":"Liftoff","sound":"android.resource://com.hari.logplan/raw/lp_liftoff","importance":3},{"id":"default","name":"Default","sound":"content://settings/system/notification_sound","importance":3}]
+--- it rings
+["NotificationRecord(0x042833be: pkg=com.hari.logplan user=UserHandle{0} id=664618468 tag=null importance=3 key=0|com.hari.logplan|664618468|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 fl","NotificationRecord(0x0b9a0ae4: pkg=com.hari.logplan user=UserHandle{0} id=2000000101 tag=null importance=3 key=0|com.hari.logplan|2000000101|null|10192: Notification(channel=sound-liftoff shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flag"]
+PASS First light: it came on sound-first_light 
+First light alert: ["12-30 10:00:01.733   554   554 I notification_alert: [0|com.hari.logplan|664618468|null|10192,0,1,0]"] errors: [] players: ["12-29 09:01:24:855 player piid:175 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 09:01:24:936 player piid:183 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 09:01:32:731 player piid:191 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 09:01:37:285 player piid:199 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 10:00:01:736 player piid:207 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10050
+PASS with its sound, without an error 
+--- a real MP3
+Large files | This week | BROWSE FILES IN OTHER APPS | Drive | Recent files | Grid view | Show roots | Recent | Search | More options | No items
+PASS it is opened 
+A part of a song
+Choose another file
+
+Test song 0:48.0
+
+Starts at 0:00.0
+3 sec
+6 sec
+10 sec
+Play this part
+Use this part
+
+It fades out at the end. The part is kept in this phone's Notifications folder and is not in your backups or sync. On a new phone, reminders use the phone's sound until you choose again.
+slide at 1015.1562652587891 2400
+from 20.5 to 24.9
+PASS a finger slides the song 
+Reminder sound
+A sound for each kind
+Your phone's own sound
+What reminders always had
+No sound
+They show without a sound
+Day
+First light
+Four soft notes, rising
+Noon
+Two clear bells
+Dusk
+Three notes settling down
+Dewdrop
+Two quick drops, the shortest
+Space
+Star dart
+A rush upward, then a spark
+Orbit
+Glass notes, twice round
+Totality
+A singing bowl, fading
+Liftoff
+Three, two, one, up
+Yours
+Test song
+6 seconds, on this phone only
+Use a part of a song
+An MP3 or another audio file
+Try it as a reminder
+
+Rings at your phone's volume for notifications. Silent mode and Do Not Disturb keep it quiet.
+{"id":"sound-own-1000000023","name":"Test song","sound":"content://media/external_primary/audio/media/1000000023","importance":3}
+PASS the reminders are on it 
+FAIL all of them 
+Row: 0 _id=1000000020, _display_name=Test song.mp3, relative_path=Download/, is_notification=0, mime_type=audio/mpeg, duration=48039
+Row: 1 _id=1000000023, _display_name=LogPlan Test song.wav, relative_path=Notifications/LogPlan/, is_notification=1, mime_type=audio/x-wav, duration=6000
+total 380
+-rwxrwx--- 1 u0_a177 media_rw 384044 2026-12-30 10:00 LogPlan Test song.wav
+--- the own sound rings
+["NotificationRecord(0x042833be: pkg=com.hari.logplan user=UserHandle{0} id=664618468 tag=null importance=3 key=0|com.hari.logplan|664618468|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 fl","NotificationRecord(0x0b9a0ae4: pkg=com.hari.logplan user=UserHandle{0} id=2000000101 tag=null importance=3 key=0|com.hari.logplan|2000000101|null|10192: Notification(channel=sound-liftoff shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flag"]
+FAIL own: it came on sound-own-1000000023 
+own alert: [] errors: [] players: ["12-29 09:01:24:936 player piid:183 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 09:01:32:731 player piid:191 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 09:01:37:285 player piid:199 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 10:00:01:736 player piid:207 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 10:00:51:678 player piid:223 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10050
+FAIL own: with its sound, without an error 
+--- after a restart of the phone
+Wed Dec 30 11:30:15 IST 2026 app running: 3069
+["NotificationRecord(0x0c19b5af: pkg=com.hari.logplan user=UserHandle{0} id=664618467 tag=null importance=3 key=0|com.hari.logplan|664618467|null|10192: Notification(channel=sound-own-1000000023 shortcut=null contentView=null vibrate=null sound=null defaults=0x0","NotificationRecord(0x0955fdcb: pkg=com.hari.logplan user=UserHandle{0} id=664618468 tag=null importance=3 key=0|com.hari.logplan|664618468|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 fl","NotificationRecord(0x06865b43: pkg=com.hari.logplan user=UserHandle{0} id=1319294797 tag=null importance=3 key=0|com.hari.logplan|1319294797|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 "]
+FAIL own after a restart, app not opened: it came on sound-own-1000000023 
+own after a restart, app not opened alert: [] errors: [] players: ["12-30 11:30:02:843 requestAudioFocus() from uid/pid 10168/776 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@6d03b32 callingPack=com.android.systemui req=3 flags=0x0 sdk=34","12-30 11:30:10:254 requestAudioFocus() from uid/pid 10168/776 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@54af64c callingPack=com.android.systemui req=3 flags=0x0 sdk=34","12-30 11:30:02:304 player piid:103 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 11:30:05:416 player piid:111 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 11:30:09:783 player piid:119 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10050
+FAIL after a restart: with its sound, without an error 
+PASS and the app keeps it 
+PASS chosen in the list 
+--- Do Not Disturb and silent
+Reminder sound
+A sound for each kind
+Your phone's own sound
+What reminders always had
+No sound
+They show without a sound
+Day
+First light
+Four soft notes, rising
+Noon
+Two clear bells
+Dusk
+Three notes settling down
+Dewdrop
+Two quick drops, the shortest
+Space
+Star dart
+A rush upward, then a spark
+Orbit
+Glass notes, twice round
+Totality
+A singing bowl, fading
+Liftoff
+Three, two, one, up
+Yours
+Test song
+6 seconds, on this phone only
+Use a part of a song
+An MP3 or another audio file
+Try it as a reminder
+
+Do Not Disturb is on, so your phone may keep reminders quiet.
+PASS the screen says so 
+["NotificationRecord(0x0c19b5af: pkg=com.hari.logplan user=UserHandle{0} id=664618467 tag=null importance=3 key=0|com.hari.logplan|664618467|null|10192: Notification(channel=sound-own-1000000023 shortcut=null contentView=null vibrate=null sound=null defaults=0x0","NotificationRecord(0x0955fdcb: pkg=com.hari.logplan user=UserHandle{0} id=664618468 tag=null importance=3 key=0|com.hari.logplan|664618468|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 fl","NotificationRecord(0x06865b43: pkg=com.hari.logplan user=UserHandle{0} id=1319294797 tag=null importance=3 key=0|com.hari.logplan|1319294797|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 "]
+FAIL Do Not Disturb: it came on sound-own-1000000023 
+Do Not Disturb alert: [] errors: [] players: ["12-30 11:30:02:843 requestAudioFocus() from uid/pid 10168/776 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@6d03b32 callingPack=com.android.systemui req=3 flags=0x0 sdk=34","12-30 11:30:10:254 requestAudioFocus() from uid/pid 10168/776 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@54af64c callingPack=com.android.systemui req=3 flags=0x0 sdk=34","12-30 11:30:02:304 player piid:103 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 11:30:05:416 player piid:111 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 11:30:09:783 player piid:119 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10050
+PASS no sound then 
+Reminder sound
+A sound for each kind
+Your phone's own sound
+What reminders always had
+No sound
+They show without a sound
+Day
+First light
+Four soft notes, rising
+Noon
+Two clear bells
+Dusk
+Three notes settling down
+Dewdrop
+Two quick drops, the shortest
+Space
+Star dart
+A rush upward, then a spark
+Orbit
+Glass notes, twice round
+Totality
+A singing bowl, fading
+Liftoff
+Three, two, one, up
+Yours
+Test song
+6 seconds, on this phone only
+Use a part of a song
+An MP3 or another audio file
+Try it as a reminder
+
+Rings at your phone's volume for notifications. Silent mode and Do Not Disturb keep it quiet.
+--- one for each kind, and none
+["To-do,sound-none","Read,sound-own-1000000023","11:10 · Gym,sound-own-1000000023","14:10 · Mail,sound-own-1000000023","15:10 · Walk,sound-own-1000000023","12:10 · Lunch,sound-own-1000000023","13:10 · Reading,sound-own-1000000023","Log/Plan,sound-own-1000000023"]
+FAIL each on its own 
+["NotificationRecord(0x0415aabd: pkg=com.hari.logplan user=UserHandle{0} id=664618463 tag=null importance=3 key=0|com.hari.logplan|664618463|null|10192: Notification(channel=sound-own-1000000023 shortcut=null contentView=null vibrate=null sound=null defaults=0x0","NotificationRecord(0x01f735b9: pkg=com.hari.logplan user=UserHandle{0} id=664618464 tag=null importance=3 key=0|com.hari.logplan|664618464|null|10192: Notification(channel=sound-own-1000000023 shortcut=null contentView=null vibrate=null sound=null defaults=0x0","NotificationRecord(0x0c19b5af: pkg=com.hari.logplan user=UserHandle{0} id=664618467 tag=null importance=3 key=0|com.hari.logplan|664618467|null|10192: Notification(channel=sound-own-1000000023 shortcut=null contentView=null vibrate=null sound=null defaults=0x0","NotificationRecord(0x0955fdcb: pkg=com.hari.logplan user=UserHandle{0} id=664618468 tag=null importance=3 key=0|com.hari.logplan|664618468|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 fl","NotificationRecord(0x06865b43: pkg=com.hari.logplan user=UserHandle{0} id=1319294797 tag=null importance=3 key=0|com.hari.logplan|1319294797|null|10192: Notification(channel=sound-first_light shortcut=null contentView=null vibrate=null sound=null defaults=0x0 "]
+FAIL a silent to-do: it came on sound-none 
+a silent to-do alert: [] errors: [] players: ["12-30 11:30:02:304 player piid:103 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 11:30:05:416 player piid:111 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 11:30:09:783 player piid:119 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 13:00:50:398 player piid:127 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-30 19:59:42:188 player piid:135 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10050
+PASS it shows without a sound 
+--- the phone's settings win
+First light | Navigate up | First light | Log/Plan | Reminders with this sound | Show notifications | Default | May ring or vibrate based on device settings | Silent | Pop on screen | When device is unlocked, show notifications as a banner across the top of the screen | Sound | App provided sound
+Blocks
+Your phone's own sound
+What reminders always had
+No sound
+They show without a sound
+Day
+First light
+Four soft notes, rising
+Noon
+Two clear bells
+Dusk
+Three notes settling down
+Dewdrop
+Two quick drops, the shortest
+Space
+Star dart
+A rush upward, then a spark
+Orbit
+Glass notes, twice round
+Totality
+A singing bowl, fading
+Liftoff
+Three, two, one, up
+Yours
+Test song
+6 seconds, on this phone only
+Use a part of a song
+An MP3 or another audio file
+Try it as a reminder
+
+These reminders are turned off in your phone's settings.
+
+Open phone settings
+
+Rings at your phone's volume for notifications. Silent mode and Do Not Disturb keep it quiet.
+PASS the screen says that they are off 
+PASS and no longer once they are on 
+--- the own file is deleted
+
+FAIL back to the phone's sound 
+PASS the screen says why 
+PASS the app never crashed 
+FAILED: reminders are as they were, on the same channel; all of them; own: it came on sound-own-1000000023; own: with its sound, without an error; own after a restart, app not opened: it came on sound-own-1000000023; after a restart: with its sound, without an error; Do Not Disturb: it came on sound-own-1000000023; each on its own; a silent to-do: it came on sound-none; back to the phone's sound
