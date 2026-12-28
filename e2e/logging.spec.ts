@@ -188,6 +188,8 @@ for (const look of ['light', 'space']) test(`everything new is readable and easy
   await hours(page).getByRole('button', { name: 'Log', exact: true }).click(); await page.getByLabel('What did you do?').fill('Fixed the tap'); await check('log'); expect(await page.locator('.sheet-body').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0); await page.getByRole('button', { name: 'Log it' }).click(); await noDialog(page);
   await check('today'); await hours(page).getByRole('button', { name: 'Hour view' }).click(); await m.getByRole('button', { name: 'Lock what you logged' }).click(); await m.getByRole('button', { name: /^Select Fixed the tap/ }).click(); await check('hours unlocked'); await m.getByRole('button', { name: 'Back to the day overview' }).click();
   await m.getByRole('button', { name: /^Start a timer for / }).click(); await check('timer'); await m.getByRole('button', { name: 'Discard' }).click();
+  // Folded: axe misreads the colour under a card that is scrolled off the screen. The hours were checked above.
+  await hours(page).getByRole('button', { name: 'Hours of the day' }).click();
   const card = m.getByRole('region', { name: 'To-dos' }); await card.getByRole('button', { name: /^To-do: Book dentist/ }).click(); await card.getByLabel(/^Add a step/).fill('Find the number'); await page.keyboard.press('Enter'); await card.locator('.td-h').click(); await card.scrollIntoViewIfNeeded(); await check('to-dos');
   await tab(page, 'Sleep'); await m.getByRole('button', { name: 'Log sleep' }).click(); await check('sleep');
   await tab(page, 'Calendar'); await m.getByRole('button', { name: 'Look back on this week' }).click(); await check('week');

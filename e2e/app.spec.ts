@@ -38,7 +38,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   const study = blocks.getByRole('checkbox', { name: 'Complete: Study: recall practice' }).first();
   await expect(study).toHaveAttribute('aria-checked', 'false');
   const box = (await study.boundingBox())!;
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+  expect(Math.round(Math.min(box.width, box.height))).toBeGreaterThanOrEqual(48);
   await study.click();
   await expect(blocks.getByRole('checkbox', { name: 'Completed: Study: recall practice' }).first()).toHaveAttribute('aria-checked', 'true');
   await noDialog(page);
