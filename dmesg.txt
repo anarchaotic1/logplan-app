@@ -1,0 +1,18 @@
+[    9.500137] systemd-fstab-generator[1068]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.302761] ephemeral0: Can't lookup blockdev
+[   10.840248] loop0: detected capacity change from 0 to 8
+[   10.919405] NET: Registered PF_QIPCRTR protocol family
+[   11.699548] Initializing XFRM netlink socket
+[   11.720032] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   12.013840] systemd-fstab-generator[1918]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   12.712034] systemd-fstab-generator[2096]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.020923] systemd-fstab-generator[2172]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.370657] systemd-fstab-generator[2246]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.332928] systemd-fstab-generator[2550]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   14.629663] Adding 3145724k swap on /swapfile.  Priority:-1 extents:15 across:152854528k 
+[   15.021072] workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 7 times, consider switching to WQ_UNBOUND
+[   48.960483] hv_balloon: Max. dynamic memory size: 16384 MB
+[   83.549583] kvm: kvm [3125]: vcpu0, guest rIP: 0xffffffffabe03a51 Unhandled WRMSR(0xc0010007) = 0xffff
+               total        used        free      shared  buff/cache   available
+Mem:           15983        1330        9624          46        5419       14652
+Swap:           3071           0        3071
