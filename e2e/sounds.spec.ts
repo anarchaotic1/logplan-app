@@ -27,7 +27,7 @@ const song = () => { const rate = 16000, n = rate * 24, b = Buffer.alloc(44 + n 
 
 test('nothing changes for someone who never opens it', async ({ page }) => {
   await begin(page); await expect.poll(() => rings(page)).toEqual({ block: 'default', todo: 'default', habit: 'default' });
-  expect(await page.evaluate(() => [Object.keys(window.phone.channels), window.phone.pending.some((p) => 'sound' in p)])).toEqual([[], false]);
+  expect(await page.evaluate(() => [Object.keys(window.phone.channels), window.phone.pending.some((p) => 'sound' in p), window.phone.opened])).toEqual([[], false, []]); // and Android's settings do not open by themselves
 });
 test('a tap chooses a sound and plays it, and every reminder moves to it', async ({ page }) => {
   const errors = await begin(page); await openSounds(page);
@@ -79,7 +79,7 @@ test('a try is a real notification, and what the phone says is passed on', async
   await expect(dialog(page).getByText('Your phone is on silent')).toBeVisible(); await expect(dialog(page).getByText('another sound')).toBeVisible();
   for (let i = 0; i < 3; i++) { await dialog(page).getByRole('button', { name: 'Try it as a reminder' }).click(); await page.waitForTimeout(150); }
   expect(await page.evaluate(() => window.phone.shown.map((n) => n.channelId))).toEqual(['sound-dusk']);
-  await dialog(page).getByRole('button', { name: 'Open phone settings' }).click(); await expect.poll(() => page.evaluate(() => window.phone.opened)).toEqual(['sound-dusk']);
+  await dialog(page).getByRole('button', { name: 'Open phone settings' }).click(); await expect.poll(() => page.evaluate(() => window.phone.opened)).toEqual(['sound-dusk']); // and nothing else was opened
   await page.evaluate(() => { window.phone.quiet = ''; window.phone.changed = ''; }); await awayAndBack(page); await expect(dialog(page).getByText('Your phone is on silent')).toHaveCount(0);
 });
 test('reads well in every look, with large text too', async ({ page }) => {

@@ -36,7 +36,7 @@ export async function onAndroid(page: Page, start: Partial<FakePhone> = {}) {
         checkPermissions: () => ({ display: phone.notif }), requestPermissions: () => ({ display: phone.notif }), checkExactNotificationSetting: () => ({ exact_alarm: 'denied' }), getPending: () => ({ notifications: phone.pending }),
         cancel: ({ notifications: l }) => { phone.pending = phone.pending.filter((p) => !l.some((x: any) => x.id === p.id)); }, removeDeliveredNotifications: ({ notifications: l }) => { phone.shown = phone.shown.filter((p) => !l.some((x: any) => x.id === p.id)); },
         // Like Android: what goes to a channel that is not there never shows.
-        schedule: ({ notifications: l }) => { for (const n of l) if (!n.channelId || n.channelId in phone.channels) (n.schedule ? phone.pending : phone.shown).push(n); return { notifications: l }; },
+        schedule: ({ notifications: l }) => { if (l.some((n: any) => n.isExactNotification !== false)) phone.opened.push('alarms'); /* without the permission the plugin opens Android's settings */ for (const n of l) if (!n.channelId || n.channelId in phone.channels) (n.schedule ? phone.pending : phone.shown).push(n); return { notifications: l }; },
       },
       Sounds: {
         status: () => ({ channels: true, own: true, quiet: phone.quiet, changed: phone.changed }), channel: ({ id, name, sound }) => { phone.channels[id] ??= { name, sound }; },

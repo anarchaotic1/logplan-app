@@ -112,7 +112,7 @@ export async function tryReminder(id: SoundId): Promise<boolean> {
   // Android gives no sound to a notification that is only updated, so each try is a new one and the last one leaves.
   await LocalNotifications.removeDeliveredNotifications({ notifications: [{ id: base + (tries % 2), title: '', body: '' }] }).catch(() => {});
   tries++;
-  await LocalNotifications.schedule({ notifications: [{ id: base + (tries % 2), title: '14:00 · Deep work', body: 'This is how your reminders sound.', ...(c ? { channelId: c.id, ...(toneOf(id) ? { sound: c.sound } : {}) } : {}) }] });
+  await LocalNotifications.schedule({ notifications: [{ id: base + (tries % 2), title: '14:00 · Deep work', body: 'This is how your reminders sound.', isExactNotification: false, ...(c ? { channelId: c.id, ...(toneOf(id) ? { sound: c.sound } : {}) } : {}) }] });
   return true;
 }
 export async function openPhoneSettings(id: SoundId) { const c = channelOf(id, await ownSound()); if (c) await native.channel(c).catch(() => {}); await native.settings({ id: c?.id ?? 'default' }).catch(() => {}); }
