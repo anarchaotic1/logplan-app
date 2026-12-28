@@ -297,7 +297,6 @@ describe('the order of a day', () => {
     expect(movePart([...DAY_PARTS], 'sleep', 1)).toEqual([...DAY_PARTS]);
   });
 });
-});
 
 describe('category colours', () => {
   it('the built-in ones are fixed, and the user\'s own differ from each other', () => {

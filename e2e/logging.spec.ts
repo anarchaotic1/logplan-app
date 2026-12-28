@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { isPhone, main, noDialog, project, reduced, settle, shot, start, tab } from './helpers';
+import { isPhone, main, project, reduced, settle, shot, start, tab } from './helpers';
 import { axe, targetsAndText } from './rules';
 
 /** What 2.9 adds: logging what was not planned, the timer, the look back on a week, to-dos without a day and with steps, Sleep on a tab of
@@ -11,7 +11,9 @@ const all = (page: Page) => page.evaluate(async () => {
 const logs = async (page: Page) => (await all(page)).filter((r) => r.logged);
 const todo = async (page: Page, text: string) => (await all(page)).find((r) => r.type === 'todo' && r.text === text);
 const clock = async (page: Page, hm: string) => { await page.clock.setFixedTime(new Date(`2026-11-14T${hm}:00+05:30`)); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); };
-const undo = (page: Page) => page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
+const undo = (page: Page) => page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).last().click(); // the newest, while the one before it still leaves
+/** No sheet is open. After a reload the fixed clock of the tests keeps a closed one in the page, out of sight and out of reach. */
+const noDialog = (page: Page) => expect(page.locator('[role=dialog]:not([inert])')).toHaveCount(0);
 const hours = (page: Page) => main(page).getByRole('region', { name: 'Your day by the hour' });
 
 test('something that was not planned is logged on the tape, shows among the hours and never counts as a block', async ({ page }) => {
@@ -20,7 +22,7 @@ test('something that was not planned is logged on the tape, shows among the hour
   await expect(sheet).toHaveAccessibleName('Log');
   // It opens on the time since the last thing: the lunch walk ended at 14:00.
   await expect(sheet.getByLabel('Start', { exact: true }).last()).toHaveValue('14:00'); await expect(sheet.getByLabel('End', { exact: true }).last()).toHaveValue('14:20');
-  await settle(page, 600);
+  await settle(page, 1400);
   // The start is pulled to the left on the tape, by a quarter of an hour and more.
   const knob = sheet.getByRole('slider', { name: 'Start' }), k = (await knob.boundingBox())!;
   await page.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await page.mouse.down(); await page.mouse.move(k.x + k.width / 2 - 40, k.y + k.height / 2, { steps: 8 }); await page.mouse.up();

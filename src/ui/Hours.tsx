@@ -81,10 +81,13 @@ export function HourGrid({ date, blocks, logs, events, timer, fresh, now, today,
   }, [edit, ref]);
   const spanOf = (b: Block): Span => ({ s: dayMin(b.start, startHour), l: b.dur });
   const shape = (k: 'a' | 'b' | 'm', m: number, r: Span) => (k === 'a' ? withStart(r, Math.min(m, r.s + r.l - 5), startHour * 60, now) : k === 'b' ? withEnd(r, Math.max(m, r.s + 5), startHour * 60, now) : movedTo(r, m, startHour * 60, now));
+  // Quick presses of a key build on each other, also before the first one has been written.
+  const keyed = useRef<{ id: string; r: Span } | null>(null);
+  useEffect(() => { const k = keyed.current, b = k && logs.find((x) => x.id === k.id); if (k && (!b || (b.dur === k.r.l && dayMin(b.start, startHour) === k.r.s))) keyed.current = null; }, [logs, startHour]);
   const store = (id: string, r: Span) => {
     const b = logs.find((x) => x.id === id);
     if (!b || (r.s === dayMin(b.start, startHour) && r.l === b.dur)) { setHeld(null); return; }
-    haptic('success');
+    haptic('success'); keyed.current = { id, r };
     void patch<Block>(id, { start: r.s % 1440, dur: r.l });
     sayUndo(`${b.title || 'Entry'}: ${fmtMin(r.s)} to ${fmtMin(r.s + r.l)}`, async () => patch<Block>(id, { start: b.start, dur: b.dur }));
     setTimeout(() => setHeld((h) => (h?.id === id && !grab.current ? null : h)), 600);
@@ -119,7 +122,7 @@ export function HourGrid({ date, blocks, logs, events, timer, fresh, now, today,
     onKeyDown: (e: KeyboardEvent) => {
       const d = { ArrowUp: -5, ArrowLeft: -5, ArrowDown: 5, ArrowRight: 5 }[e.key]; if (!d) return;
       e.preventDefault(); e.stopPropagation();
-      const r = spanOf(b); setSel(b.id); store(b.id, shape(k, (k === 'b' ? r.s + r.l : r.s) + d, r));
+      const r = keyed.current?.id === b.id ? keyed.current.r : spanOf(b); setSel(b.id); store(b.id, shape(k, (k === 'b' ? r.s + r.l : r.s) + d, r));
     },
   });
   const drop = (e: RPointerEvent) => { const g = grab.current; if (g?.p !== e.pointerId) return; grab.current = null; hush(); if (live.current) store(g.id, live.current.r); live.current = null; };
@@ -172,10 +175,12 @@ export function HourGrid({ date, blocks, logs, events, timer, fresh, now, today,
     const val = (m: number) => ({ 'aria-valuemin': from, 'aria-valuemax': to, 'aria-valuenow': Math.round(m), 'aria-valuetext': fmtMin(m) }), s = r ?? spanOf(b);
     return [
       <span key={`m${b.id}`} role="slider" tabIndex={0} className="ek m" style={{ ...col, left: c.x, top: top + Math.min(h, r ? h : c.room, c.need) / 2 - 24 }} aria-label={`Move ${name}`} {...val(s.s)} {...grip(b, 'm')}><Icon name="dots" size={20} /></span>,
-      ...(sel === b.id ? (['a', 'b'] as const).map((k) => <span key={`${k}${b.id}`} role="slider" tabIndex={0} className={`kn ek ${k}`} style={{ ...col, top: (k === 'a' ? top : top + h) - 24 }} aria-label={`${k === 'a' ? 'Start' : 'End'} of ${name}`} {...val(k === 'a' ? s.s : s.s + s.l)} {...grip(b, k)} />) : []),
+      ...(sel === b.id ? (['a', 'b'] as const).map((k) => <span key={`${k}${b.id}`} role="slider" tabIndex={0} className={`kn ek ${k}${h >= 64 ? ' far' : ''}`} style={{ ...col, top: (k === 'a' ? top : top + h) - 24 }} aria-label={`${k === 'a' ? 'Start' : 'End'} of ${name}`} {...val(k === 'a' ? s.s : s.s + s.l)} {...grip(b, k)} />) : []),
     ];
   };
   const hours: number[] = []; for (let h = from; h < to; h += 60) hours.push(h);
+  // An hour can be tapped where nothing stands on it, as long as that is enough for a finger.
+  const free = (a: number, b: number) => { let at = a, most = 0; for (const c of [...cells].sort((x, y) => x.top - y.top)) { if (c.top >= b) break; most = Math.max(most, c.top - at); at = Math.max(at, c.top + c.h); } return Math.max(most, b - at) >= 24; };
   return (
     <div className="tl" ref={ref} style={{ height }} onPointerDown={hold} onPointerMove={(e) => { const p = press.current; if (p && Math.abs(e.clientY - p.y) + Math.abs(e.clientX - p.x) > 10) lift(); }} onPointerUp={lift} onPointerCancel={lift}
       onContextMenu={(e) => { if ((e.nativeEvent as globalThis.PointerEvent).pointerType !== 'mouse') e.preventDefault(); }} onClickCapture={(e) => { if (still.current) { still.current = false; e.stopPropagation(); e.preventDefault(); } }}>
@@ -183,7 +188,7 @@ export function HourGrid({ date, blocks, logs, events, timer, fresh, now, today,
         {hours.map((h) => { const y = map.y(h); return (
           <div className="tl-hour" key={h} style={{ height: map.y(Math.min(to, h + 60)) - y }}>
             <span aria-hidden="true">{fmtMin(h).slice(0, 2)}</span>
-            <button type="button" aria-label={`${h < now ? 'Log something' : 'Add a block'} at ${fmtMin(h)}`} onClick={(e) => { haptic(); onHour(e.detail ? Math.max(h, Math.min(h + 59, map.min(e.clientY - ref.current!.getBoundingClientRect().top))) : h + 1); }} />
+            {free(y, map.y(Math.min(to, h + 60))) && <button type="button" aria-label={`${h < now ? 'Log something' : 'Add a block'} at ${fmtMin(h)}`} onClick={(e) => { haptic(); onHour(e.detail ? Math.max(h, Math.min(h + 59, map.min(e.clientY - ref.current!.getBoundingClientRect().top))) : h + 1); }} />}
           </div>); })}
         {cells.map(cell)}
         {edit && cells.filter((c) => c.k === 'log').map(grips)}

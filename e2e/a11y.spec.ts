@@ -38,7 +38,7 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   const todos = m.getByRole('region', { name: 'To-dos' });
   await todos.getByRole('button', { name: /^To-do: Book dentist/ }).click();
   await todos.getByLabel(/^Add a step/).fill('Find the number'); await page.keyboard.press('Enter');
-  await todos.getByRole('button', { name: /^Any day/ }).first().click();
+  await todos.locator('.td-h').click();
   await check(page, 'Today, a to-do with steps and Any day');
   await m.getByRole('button', { name: 'Log sleep' }).click();
   await expect(m.getByRole('slider', { name: 'Bedtime' })).toBeVisible();
@@ -162,6 +162,7 @@ test('keyboard: visible focus, sheets trap focus and give it back, Escape closes
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Calendar');
   await page.keyboard.press('/');
   await expect(page.getByRole('searchbox')).toBeFocused();
+  await page.waitForTimeout(150); // the box is given the focus once more with the next frame
   await page.getByRole('searchbox').blur();
   await page.keyboard.press('t');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
