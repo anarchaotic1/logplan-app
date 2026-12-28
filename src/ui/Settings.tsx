@@ -198,7 +198,7 @@ export function SettingsSheet() {
       <Switch label="Large text" checked={s.largeText} onChange={(v) => set('largeText', v)} />
       <button type="button" className="btn block" onClick={() => useApp.getState().go('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
     </section>
-    <section className="col" aria-label="Sunset and focus" style={{ gap: 8 }}><h3 className="label">Sunset and focus</h3>
+    <section className="col" aria-label="Sunset" style={{ gap: 8 }}><h3 className="label">Sunset</h3>
       <div className="field"><span>Sunset is worked out for</span><Seg label="Place for the sunset" value={s.place.mode} onChange={(v) => {
         if (v === 'default') set('place', { ...s.place, mode: 'default' });
         else if (v === 'manual') set('place', { ...s.place, mode: 'manual' });
@@ -211,7 +211,6 @@ export function SettingsSheet() {
         <label className="field grow"><span>Longitude</span><input className="input" type="number" inputMode="decimal" step="0.01" min={-180} max={180} readOnly={s.place.mode === 'device'} value={Number.isFinite(s.place.lon) ? s.place.lon : ''} onChange={(e) => set('place', { ...s.place, lon: Math.max(-180, Math.min(180, parseFloat(e.target.value))) })} /></label>
       </div>}
       <p className="small muted">Sunset is computed on this device, without the network, and is approximate. The place is rounded to about a kilometre and stays in this device's settings.</p>
-      <div className="field"><span>Focus length, minutes</span><Seg label="Focus length in minutes" value={String(s.focusLen)} onChange={(v) => set('focusLen', +v)} options={[15, 25, 45, 60].map((n) => ({ v: String(n), l: String(n) }))} /></div>
     </section>
     <section className="col" aria-label="Sync"><h3 className="label">Google Drive sync</h3><SyncSection /></section>
     <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label">Privacy</h3>

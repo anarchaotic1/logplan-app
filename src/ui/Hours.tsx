@@ -16,6 +16,7 @@ import { useApp } from '../store';
 import { Check, Icon, useArrivals } from './common';
 import { dateLabel, longDate } from './Day';
 import { Clash, openEvent } from './Events';
+import { Clocking } from './Focus';
 import { openEntry, openLog } from './Log';
 import { Strip } from './Strip';
 import { applyTemplateNow, copyDayNow, sayUndo, toggleBlock } from './act';
@@ -46,13 +47,6 @@ function useSize() {
   }, []);
   return [ref, size] as const;
 }
-
-const Clocking = ({ at }: { at: number }) => {
-  const [, force] = useState(0);
-  useEffect(() => { const t = setInterval(() => force((n) => n + 1), 1000); return () => clearInterval(t); }, []);
-  return <>{hms(Date.now() - at)}</>;
-};
-export const hms = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), p = (v: number) => String(v).padStart(2, '0'); return `${h ? `${h}:` : ''}${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`; };
 
 /* ---------- the hours ---------- */
 interface GridProps {

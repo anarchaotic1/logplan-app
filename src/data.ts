@@ -220,7 +220,7 @@ export async function moveItem(id: string, to: ISODate): Promise<{ id: string; u
     return { id, undo: () => patch<Block | Todo>(id, { date: cur.date }) };
   });
   if (done.id === id) return done;
-  // A running focus timer follows the block to its new id.
+  // A running timer follows the block to its new id.
   const follow = async (a: string, b: string) => { const f = await getFocus(); if (f?.blockId === a) await kvSet('focus', { ...f, blockId: b }); };
   await follow(id, done.id);
   return { id: done.id, undo: async () => { await done.undo(); await follow(done.id, id); } };
@@ -288,37 +288,42 @@ export async function dropIfEmpty(id: string): Promise<Block | null> {
   });
 }
 
-export interface Focus { blockId: string; startedAt: number; len?: number }
+/** The running timer. Only its start is kept, so nothing has to run for it to be right. On a block (`blockId`) it is as long as the block was
+ *  planned (`len`); without one it has a name and a category of its own and becomes an entry when it stops. Until 2.8 this was the focus timer,
+ *  which never counted past its length: a session from then has no `open`. */
+export interface Focus { blockId?: string; startedAt: number; len?: number; title?: string; cat?: string; open?: true }
 export const getFocus = () => kvGet<Focus | null>('focus', null);
-export async function startFocus(blockId: string, len?: number) { await kvSet('focus', { blockId, startedAt: Date.now(), len }); announceChange(); }
-/** Minutes to record for a focus. A timer that ran on past its length (the phone lay on the desk) counts as its length. */
+const setFocus = async (f: Focus | null) => { await kvSet('focus', f); announceChange(); }; // announced, so its notifications are planned again or taken away
+export const startTimer = (o: Omit<Focus, 'startedAt' | 'open'>) => setFocus({ ...o, startedAt: Date.now(), open: true });
+/** A name or a category for the timer that is running. */
+export async function renameTimer(o: Pick<Focus, 'title' | 'cat'>) { const f = await getFocus(); if (f && !f.blockId) await setFocus({ ...f, ...o }); }
+/** Minutes to record for a timer. A focus session of an earlier version that ran on past its length counts as its length. */
 export function focusMinutes(f: Focus, now = Date.now()): number {
   const min = Math.max(1, Math.round((now - f.startedAt) / 60000));
-  return f.len ? Math.min(min, f.len) : min;
+  return f.len && !f.open ? Math.min(min, f.len) : min;
 }
 /** Starts the same timer again, unless another one was started since. */
-const resumeFocus = async (f: Focus) => { if (!(await getFocus())) { await kvSet('focus', f); announceChange(); } };
-/** Ends the timer. Changes to the timer are announced, so its "time is up" notification is planned again or taken away. */
-export async function stopFocus(markDone: boolean): Promise<Undo> {
+const resumeFocus = async (f: Focus) => { if (!(await getFocus())) await setFocus(f); };
+/** Ends the timer. `markDone` finishes the block it runs on, with the minutes it took or the ones given. */
+export async function stopFocus(markDone: boolean, minutes?: number): Promise<Undo> {
   const f = await getFocus();
   if (!f) return async () => {};
-  const b = markDone ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
-  if (b && !b.deleted) return setBlockDone(b, true);
-  await kvSet('focus', null);
-  announceChange();
+  const b = markDone && f.blockId ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
+  if (b && !b.deleted) return setBlockDone(b, true, minutes);
+  await setFocus(null);
   return () => resumeFocus(f);
 }
-/** Finishes or reopens a block. Finishing the block a focus timer runs on also stops the timer and records how long it took. */
-export async function setBlockDone(b: Block, done: boolean): Promise<Undo> {
+/** Finishes or reopens a block. Finishing the block a timer runs on also stops the timer and records how long it took. */
+export async function setBlockDone(b: Block, done: boolean, minutes?: number): Promise<Undo> {
   const f = await getFocus(), mine = f?.blockId === b.id ? f : null;
-  await patch<Block>(b.id, done ? { done, ...(mine ? { actualDur: focusMinutes(mine) } : {}) } : { done, actualDur: undefined });
-  if (done && mine) { await kvSet('focus', null); announceChange(); }
+  await patch<Block>(b.id, done ? { done, ...(mine ? { actualDur: minutes ?? focusMinutes(mine) } : {}) } : { done, actualDur: undefined });
+  if (done && mine) await setFocus(null);
   return async () => {
     await patch<Block>(b.id, { done: b.done, actualDur: b.actualDur });
     if (done && mine) await resumeFocus(mine);
   };
 }
-/** Deletes a record, and the focus timer if it ran on it. The record comes back exactly as it was. */
+/** Deletes a record, and the timer if it ran on it. The record comes back exactly as it was. */
 export async function removeRec(r: Rec): Promise<Undo> {
   const cur = (await db.rec.get(r.id)) ?? r, f = await getFocus();
   await remove(r.id);

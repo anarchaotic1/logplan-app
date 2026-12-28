@@ -28,14 +28,14 @@ export function reminderTime(r: Block | Todo, startHour = 0): Date | null {
 }
 
 export function planNotifications(input: { now: Date; today: ISODate; habits: Habit[]; doneToday: Record<string, number>; blocks: Block[]; todos: Todo[];
-  /** The running focus timer, if any: one notification when its length is over. */
-  focus?: { blockId: string; startedAt: number; len?: number; title?: string } | null;
+  /** The running timer, if any: one notification when its planned length is over. */
+  focus?: { blockId?: string; startedAt: number; len?: number; title?: string } | null;
   /** The hour the user's day starts; times before it belong to the night after `date`. */
   startHour?: number }): PlannedNotif[] {
   const { now, today, focus, startHour = 0 } = input;
   const out: PlannedNotif[] = [];
   const add = (key: string, title: string, body: string, when: Date, extra: NotifTarget) => { if (when > now) out.push({ key, id: nid(key), title, body, at: when, extra }); };
-  if (focus?.len) add('focus', 'Focus time is up', focus.title || 'Mark the block complete, or keep going.', new Date(focus.startedAt + focus.len * 60000), { kind: 'focus', id: focus.blockId });
+  if (focus?.len) add('focus', 'The planned time is up', focus.title || 'Stop the timer, or keep going.', new Date(focus.startedAt + focus.len * 60000), { kind: 'focus', id: focus.blockId });
   for (const b of input.blocks) {
     if (b.deleted || b.done || b.remindLead == null) continue;
     add(`block:${b.id}`, `${fmtMin(b.start)} · ${b.title || 'Planned block'}`, b.cue || 'Starting soon.', reminderTime(b, startHour)!, { kind: 'block', id: b.id, date: b.date });

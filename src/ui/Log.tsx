@@ -1,13 +1,13 @@
 /** Logging what was not planned: the fields with the tape, and one entry on a page of its own. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
-import { addDays, dayMin, fmtDur, fmtMin, parseHM, type ISODate } from '../lib/dates';
+import { addDays, dayMin, fmtDur, fmtMin, logicalDay, nowMin, parseHM, type ISODate } from '../lib/dates';
 import { db } from '../lib/db';
 import type { Block } from '../lib/model';
 import { catColor } from '../lib/day';
 import { busyOf, firstRange, nowOn, withEnd, withStart, words, type Busy, type Span } from '../lib/logs';
 import type { CalEvent } from '../lib/phonecal';
-import { addLog, dropIfEmpty, nameFrom, patch, put, remove } from '../data';
+import { addLog, dropIfEmpty, getFocus, nameFrom, stopFocus, type Focus, patch, put, remove } from '../data';
 import { loadHours } from '../queries';
 import { useDebounced, useLive, useNow, useReduce } from '../hooks';
 import { FADE, LEAVE, SCREEN } from '../motion';
@@ -19,7 +19,7 @@ import { useEvents } from './Events';
 import { focusSoon } from './Focus';
 import { useDraft } from './Sheets';
 import { Tape } from './Tape';
-import { removeWithUndo, sayUndo } from './act';
+import { beginTimer, endFocus, LONG, removeWithUndo, sayUndo } from './act';
 
 const EMPTY: { blocks: Block[]; logs: Block[] } = { blocks: [], logs: [] };
 /** Everything the tape shows of one day, and the clock counted from that day. `ready` is false until the day has been read. */
@@ -66,13 +66,13 @@ let kept: { title: string; log: string; cat: string } | null = null;
 export const openLog = (date: ISODate, range?: Span) => useApp.getState().open('log', { date, range });
 export const openEntry = (id: string, o: { fresh?: boolean } = {}) => useApp.setState({ logOpen: { id, ...o } });
 
-/** The fields of a new entry. `head` stands above them and `side` beside the button; `onSaved` runs in place of nothing else once it is stored. */
-export function LogForm({ date, range, name = '', cat: ofCat = '', head, side, onSaved, onUndo }: { date: ISODate; range?: Span; name?: string; cat?: string; head?: ReactNode; side?: (now: { title: string; cat: string }) => ReactNode; onSaved?: () => Promise<unknown>; onUndo?: () => Promise<unknown> }) {
+/** The fields of a new entry. `head` stands above them and `side` beside the button; `timer` offers to start a timer instead. `onSaved` runs once it is stored. */
+export function LogForm({ date, range, name = '', cat: ofCat = '', head, side, timer, onSaved, onUndo }: { date: ISODate; range?: Span; name?: string; cat?: string; head?: ReactNode; side?: ReactNode; timer?: boolean; onSaved?: () => Promise<unknown>; onUndo?: () => Promise<unknown> }) {
   const [day, setDay] = useState(date), { ready, blocks, logs, events, busy, from, now } = useLogDay(day);
   const { today } = useNow(), close = useApp((s) => s.close), say = useApp((s) => s.say), cats = useApp((s) => s.settings.cats);
   const [r, setR] = useState<Span | null>(range ?? null), [locked, setLocked] = useState(false);
   const [title, setTitle] = useState(name || kept?.title || ''), [log, setLog] = useState(kept?.log ?? ''), [cat, setCat] = useState(ofCat || kept?.cat || '');
-  const ref = useRef<HTMLInputElement>(null), done = useRef(false);
+  const ref = useRef<HTMLInputElement>(null), done = useRef(false), running = useLive(async () => !!(await getFocus()), [], true, 'timing');
   useLayoutEffect(() => { if (ready && !r) setR(firstRange(busy, from, now)); }, [ready, r, busy, from, now]);
   useEffect(() => { if (range) setR(range); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [range?.s, range?.l]);
   useEffect(() => { if (!done.current) kept = title.trim() || log.trim() ? { title, log, cat } : null; }, [title, log, cat]);
@@ -87,6 +87,7 @@ export function LogForm({ date, range, name = '', cat: ofCat = '', head, side, o
     haptic('success');
     sayUndo(`Logged: ${b.title}`, async () => { await remove(b.id); await onUndo?.(); });
   };
+  const time = async () => { if (done.current) return; done.current = true; kept = log.trim() ? { title: '', log, cat: '' } : null; close(); await beginTimer({ title: title.trim(), cat }); };
   const full = async () => { if (done.current) return; const b = await store(); close(); openEntry(b.id, { fresh: true }); };
   // A start later than now belongs to the evening before, with the end where it was.
   const earlier = (m: number) => { const l = r.s + r.l + 1440 - m; if (day !== today || l > 720) return false; setDay(addDays(day, -1)); setR({ s: m, l }); return true; };
@@ -100,10 +101,36 @@ export function LogForm({ date, range, name = '', cat: ofCat = '', head, side, o
     <Cats value={cat} onChange={setCat} />
     <div className="lg-more"><AutoText className="" label="Description" rows={2} placeholder="Description, as long as you like" value={log} onChange={setLog} />
       <button type="button" className="icon-btn bare" aria-label="Write on a full page" onClick={() => void full()}><Icon name="grow" size={20} /></button></div>
-    <div className="row">{side?.({ title, cat })}<button type="submit" className="btn primary grow">Log it</button></div>
+    <div className="row">{side}{timer && !running && <button type="button" className="btn" onClick={() => void time()}><Icon name="play" size={16} />Start timer</button>}<button type="submit" className="btn primary grow">Log it</button></div>
   </form>;
 }
 export const LogSheet = ({ date, range }: { date: ISODate; range?: Span }) => <LogForm date={date} range={range} />;
+
+/** Where a timer stands on its day. */
+export const timerSpan = (f: Focus, startHour: number, now = Date.now()): { date: ISODate } & Span => { const d = new Date(f.startedAt); return { date: logicalDay(d, startHour), s: dayMin(nowMin(d), startHour), l: Math.max(1, Math.round((now - f.startedAt) / 60000)) }; };
+/** The timer has stopped, or was forgotten: what was it, and until when? */
+export function StopSheet() {
+  const startHour = useApp((s) => s.settings.startHour), close = useApp((s) => s.close);
+  const got = useLive(async () => {
+    const f = await getFocus(); if (!f) return null;
+    const t = timerSpan(f, startHour), { blocks } = await loadHours(t.date);
+    return { f, t, own: blocks.find((b) => b.id === f.blockId), later: blocks.filter((b) => b.id !== f.blockId && b.title.trim()) };
+  }, [], undefined), first = useRef(got); if (got && !first.current) first.current = got; // the timer is gone once this is logged; the sheet leaves with what it had
+  const [end, setEnd] = useState<number | null>(null), d = first.current, undo = useRef<(() => Promise<void>) | null>(null);
+  useEffect(() => { if (got === null && !first.current) close(); }, [got, close]);
+  const range = useMemo(() => (d ? { s: d.t.s, l: end ?? d.t.l } : undefined), [d, end]);
+  if (!d || !range) return null;
+  const { f, t, own, later } = d, at = (b: Block) => dayMin(b.start, startHour) - t.s;
+  // The moments it could have ended at: the planned end, and the starts of what came next.
+  const ends = t.l < LONG ? [] : [...(own ? [{ l: own.dur, n: `${fmtMin(t.s + own.dur)}, as long as planned` }] : []), ...later.filter((b) => at(b) >= 5 && at(b) < t.l).slice(0, 2).map((b) => ({ l: at(b), n: `${fmtMin(b.start)}, when ${b.title} began` })), { l: t.l, n: `${fmtMin(t.s + t.l)}, now` }].filter((x, i, a) => x.l <= t.l && a.findIndex((y) => y.l === x.l) === i);
+  const head = ends.length > 0 && <div className="field"><span>When did you stop?</span><div className="chips" role="group" aria-label="When did you stop?">{ends.map((x) => <button type="button" key={x.l} className={`chip${range.l === x.l ? ' on' : ''}`} aria-pressed={range.l === x.l} onClick={() => { haptic(); setEnd(x.l); }}>{x.n}</button>)}</div></div>;
+  const side = <button type="button" className="btn" onClick={close}>Keep going</button>;
+  if (own) return <>
+    <p className="muted">{own.title || own.log}, since {fmtMin(t.s)}</p>{head}
+    <div className="row">{side}<button type="button" className="btn primary grow" onClick={() => { close(); endFocus(true, own.title || own.log || 'Block', range.l); }}>Mark done</button></div>
+  </>;
+  return <LogForm date={t.date} range={range} name={f.title} cat={f.cat} head={head} side={side} onSaved={async () => { undo.current = await stopFocus(false); }} onUndo={async () => undo.current?.()} />;
+}
 
 /** One entry in full: as much text as there is, saved while it is typed. */
 export function LogView() {

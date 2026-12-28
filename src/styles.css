@@ -249,6 +249,7 @@ html.rm .t-time{display:none}
 .tl-w{font-size:.875rem;line-height:1.125rem;white-space:nowrap;font-variant-numeric:tabular-nums}.tl-block .tl-w,.tl-block .tl-x{color:var(--muted)}
 .tl-x{font-size:.8125rem;line-height:1.1875rem;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .one>.tl-hd{align-items:center}.one .tl-nm{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding-block:0}.one .tl-tt{display:block;white-space:nowrap;text-overflow:ellipsis;min-width:0}.one .tl-w{flex:none}
+.tl-ev,.tl-log{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
 .tl-ev{border:1.5px solid color-mix(in srgb,var(--blue) 60%,transparent);background:color-mix(in srgb,var(--blue) 13%,var(--bg));text-align:left}.tl-ev .ev-ic{width:44px;height:48px}
 .tl-log.live{background:color-mix(in srgb,var(--warm) 22%,var(--bg));color:var(--text);box-shadow:inset 0 0 0 1.5px var(--warm)}
 .tl-ghost{left:54px;display:flex;align-items:center;gap:8px;padding:0 14px;border:1.5px dashed var(--line-2);color:var(--accent);font-weight:500;background:var(--bg)}
@@ -407,6 +408,7 @@ html.rm .orb-liq svg{animation:none!important}
   .main{padding:28px 32px 48px}
   .page{max-width:640px}
   .fab{right:372px;bottom:28px}
+  .tm-bar,.shell:has(.hv) .tm-bar{left:264px;right:460px;bottom:28px}body:has(.tm-bar) .toast-zone:not(.up){bottom:96px}
   .sheet{bottom:auto;top:50%;border-bottom:1px solid var(--line-2);border-radius:var(--r-xl);max-height:86%;translate:0 -50%;padding-top:20px}
   .sheet .grab{display:none}
   .toast-zone{left:0;right:444px;justify-items:end;bottom:28px}.toast-zone.up{left:16px;justify-items:center}
@@ -479,7 +481,18 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 @keyframes star-pop{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.35)}100%{transform:none}}
 .now.perfect{border-color:var(--accent);align-items:center;text-align:center;padding:34px 20px;background:var(--surface);gap:8px}
 
-/* eclipse focus */
+/* the timer: a card in the place of the Now card, and a bar above the sections elsewhere */
+.tm-top{display:flex;align-items:center;gap:16px}.tm-r{position:relative;width:128px;height:128px;flex:none;margin:-6px 0 -6px -8px;border-radius:50%}.tm-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tm-ring .r0,.tm-ring .r1{fill:none;stroke-width:6;stroke:var(--track)}.tm-ring .r1{stroke:var(--warm);stroke-linecap:round}.tm-ring .r2{stroke:var(--line-2);stroke-width:2;stroke-linecap:round}.tm-ring .r3{fill:#FFC65C;stroke:var(--surface);stroke-width:2.5}
+.tm-ship{position:absolute;left:0;top:0;width:26px;height:26px;display:grid;place-items:center}
+.tm-n{position:absolute;inset:0;display:grid;place-items:center;font:600 min(1.5rem,26px)/1 var(--f-head);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tm-name{width:100%;border:0;background:none;resize:none;outline:none;display:block;padding:10px 0;font:600 1.3125rem/1.25 var(--f-head);min-height:48px;overflow:hidden}.tm-name::placeholder{color:var(--muted);opacity:1;font-weight:500;font-size:1.125rem}
+.tm-long{padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--warm) 13%,transparent);font-size:.9375rem}
+.tm-bar{position:fixed;z-index:21;left:max(16px,calc(50% - 260px));right:max(88px,calc(50% - 260px + 72px));bottom:calc(var(--safe-b) + 98px);height:56px;display:flex;align-items:center;border-radius:28px;background:var(--bar);border:1.5px solid color-mix(in srgb,var(--warm) 55%,var(--line));box-shadow:0 8px 24px var(--shadow);transition:opacity var(--fade)}.tm-bar.out,.kb .tm-bar{opacity:0;visibility:hidden}
+.tm-bar .grow{display:flex;align-items:center;gap:10px;height:100%;padding-left:18px}.tm-bar i{width:9px;height:9px;border-radius:50%;background:var(--warm);flex:none}.tm-bar .clip{flex:1;min-width:0}.tm-bar b{font:600 1.0625rem/1 var(--f-head);font-variant-numeric:tabular-nums}.tm-s{width:52px;height:52px;display:grid;place-items:center;color:var(--warm);border-radius:50%}
+.shell:has(.hv) .tm-bar{right:max(16px,calc(50% - 260px))}
+body:has(.tm-bar) .toast-zone:not(.up){bottom:calc(var(--safe-b) + 166px)}
+
+/* the eclipse of a timer */
 .eclipse{position:fixed;inset:0;z-index:70;background:#02050F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;overflow-y:auto}
 .eclipse svg{width:min(280px,64vw);height:auto;margin:14px 0;flex:none;overflow:hidden;border-radius:50%}
 .eclipse .corona{transform-box:fill-box;transform-origin:center;animation:corona 4s ease-in-out infinite;transition:opacity var(--draw)}

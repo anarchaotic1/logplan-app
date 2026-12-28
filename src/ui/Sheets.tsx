@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { addDays, DOW, dow, fmtDur, fmtMin, nowMin, parseHM, snap15, type ISODate } from '../lib/dates';
+import { addDays, dayMin, DOW, dow, fmtDur, fmtMin, nowMin, parseHM, snap15, type ISODate } from '../lib/dates';
 import { byType, byTypeDate, db, plannedBlocks } from '../lib/db';
 import type { Block, Countdown, Habit, HabitLog, MealCat, Recurring, Todo } from '../lib/model';
 import { nextSlot, slotAfter } from '../lib/day';
@@ -7,7 +7,7 @@ import { reminderTime } from '../lib/notif';
 import { useLive, useNow } from '../hooks';
 import { useApp, type SheetState } from '../store';
 import { HabitInfo } from './Habits';
-import { addBlock, addHabit, addMeal, addTodo, dropIfEmpty, getFocus, makeRepeat, moveItem, patch, put, ruleFor, shiftBlock, startFocus, stopRepeating, tagFor, uid } from '../data';
+import { addBlock, addHabit, addMeal, addTodo, dropIfEmpty, getFocus, makeRepeat, moveItem, patch, put, ruleFor, shiftBlock, stopRepeating, tagFor, uid } from '../data';
 import { isDone } from '../lib/habits';
 import { haptic, notifPermission, showKeyboard } from '../lib/native';
 import { AutoText, Check, Icon, Seg, Sheet } from './common';
@@ -17,8 +17,9 @@ import { ArrangeSheet } from './Arrange';
 import { PLANNING, PlanningSheet, type PlanPart } from './Planning';
 import { CalendarsSheet, EventSheet } from './Events';
 import { WidgetsSheet } from './Widgets';
-import { LogForm, LogSheet } from './Log';
-import { endFocus, removeWithUndo, sayUndo, stopRepeatingNow, tickHabit, toggleBlock, toggleTodo } from './act';
+import { nowOn } from '../lib/logs';
+import { LogForm, LogSheet, openLog, StopSheet } from './Log';
+import { beginTimer, removeWithUndo, sayUndo, stopRepeatingNow, stopTimer, tickHabit, toggleBlock, toggleTodo } from './act';
 
 function useRec<T>(id: string | undefined): T | undefined {
   return useLive(async () => (id ? ((await db.rec.get(id)) as T | undefined) : undefined), [id], undefined);
@@ -124,7 +125,7 @@ function BlockSheet({ id, fresh }: { id: string; fresh?: boolean }) {
 }
 function BlockForm({ b, fresh }: { b: Block; fresh?: boolean }) {
   const close = useApp((s) => s.close), say = useApp((s) => s.say), lead = useApp((s) => s.settings.remindLead), cats = useApp((s) => s.settings.cats), startHour = useApp((s) => s.settings.startHour);
-  const { today } = useNow();
+  const { today, min } = useNow();
   const focus = useLive(getFocus, [], null);
   const titleRef = useRef<HTMLInputElement>(null);
   const opened = useRef(b);
@@ -140,6 +141,8 @@ function BlockForm({ b, fresh }: { b: Block; fresh?: boolean }) {
     const was = opened.current;
     void writes.then(() => dropIfEmpty(was.id)).then((x) => { if (x && (was.title.trim() || was.log.trim() || x.cue?.trim())) sayUndo('Empty block removed.', async () => { await put<Block>({ ...x, title: x.title.trim() ? x.title : was.title, log: x.log.trim() ? x.log : was.log }); }); });
   }, []);
+  // The time of the block that is already over: what was done instead can be logged on it.
+  const at = dayMin(b.start, startHour), clock = nowOn(b.date, today, min, startHour), begun = clock - at >= 5, over = { s: at, l: Math.max(5, Math.min(b.dur, clock - at)) };
   const running = focus?.blockId === b.id, named = !!(title.value.trim() || log.value.trim());
   const saved = async () => { title.flush(); cue.flush(); log.flush(); mins.flush(); await writes; };
   const jump = async (to: ISODate) => { await saved(); close(); await moveTo(b, to, today); };
@@ -184,9 +187,10 @@ function BlockForm({ b, fresh }: { b: Block; fresh?: boolean }) {
       <button type="button" className={`chip${b.remindLead != null ? ' on' : ''}`} aria-pressed={b.remindLead != null} onClick={async () => { if (b.remindLead != null) set({ remindLead: null }); else if (await wantReminder()) set({ remindLead: lead }); }}>
         <Icon name="bell" size={16} />{b.remindLead != null ? `Remind ${b.remindLead}m before` : 'Remind me'}
       </button>
-      {!b.done && <button type="button" className={`chip plain${running ? ' on' : ''}`} onClick={async () => { if (running) endFocus(true, title.value || log.value || 'Block'); else { haptic('medium'); await saved(); useApp.setState({ focusHidden: false }); await startFocus(b.id, useApp.getState().settings.focusLen); close(); } }}>
-        <Icon name={running ? 'stop' : 'play'} size={14} />{running ? 'Stop and mark done' : 'Start focus timer'}
+      {!b.done && <button type="button" className={`chip plain${running ? ' on' : ''}`} onClick={async () => { await saved(); close(); if (running) await stopTimer(); else { const now = (await db.rec.get(b.id)) as Block | undefined; if (now && !now.deleted) await beginTimer({ blockId: b.id, len: now.dur }); } }}>
+        <Icon name={running ? 'stop' : 'play'} size={14} />{running ? 'Stop and mark done' : 'Start timer'}
       </button>}
+      {!b.done && named && b.date <= today && begun && <button type="button" className="chip plain" onClick={async () => { await saved(); close(); openLog(b.date, over); }}><Icon name="pen" size={14} />Did something else</button>}
     </div>
     <PastNote item={b} />
     <Repeat item={b} name={title.value} />
@@ -291,7 +295,7 @@ function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; dat
   return <>
     <Seg label="Capture type" value={mode} onChange={(m) => { setMode(m); setAdded(''); }} options={[...(over ? [{ v: 'log' as const, l: 'Log' }] : []), { v: 'todo', l: 'To-do' }, { v: 'block', l: 'Block' }, { v: 'meal', l: 'Meal' }, { v: 'habit', l: 'Habit' }]} />
     {date !== today && mode !== 'log' && <p className="small muted">Adding to {longDate(date)}.</p>}
-    {mode === 'log' ? <LogForm date={date} /> : mode === 'habit' ? (
+    {mode === 'log' ? <LogForm date={date} timer /> : mode === 'habit' ? (
       habits.length ? <div className="col" style={{ gap: 8 }}>{habits.map((h) => { const cur = logs.find((l) => l.habitId === h.id)?.value; return (
         <div key={h.id} className="row card" style={{ padding: '4px 14px 4px 4px' }}><Check big on={isDone(h, cur)} label={`${isDone(h, cur) ? 'Completed' : 'Complete'}: ${h.name}`} onToggle={(el) => tickHabit(h, date, cur, el)} /><span className="grow">{h.name}</span>{h.target.kind === 'count' && <span className="mono muted small">{cur || 0}/{h.target.count || 1}</span>}</div>); })}</div>
         : <p className="empty">No habits yet. Add one in the Habits tab.</p>
@@ -359,7 +363,7 @@ function CountdownSheet({ id, on = '' }: { id?: string; on?: string }) {
     {ex && <button type="button" className="btn danger block" onClick={() => { close(); void removeWithUndo(ex, 'Countdown'); }}>Delete countdown</button>}
   </>;
 }
-const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', log: 'Log', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections', calendars: 'Calendars', event: 'From your calendar', widgets: 'Home screen widgets' };
+const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', log: 'Log', stop: 'Stop the timer', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections', calendars: 'Calendars', event: 'From your calendar', widgets: 'Home screen widgets' };
 const titleOf = (s: SheetState) => (s.kind === 'planning' ? PLANNING[s.props.part as PlanPart] : TITLES[s.kind] || '');
 export function Sheets() {
   const sheet = useApp((s) => s.sheet), close = useApp((s) => s.close), goBack = useApp((s) => s.back);
@@ -373,6 +377,7 @@ export function Sheets() {
       {s?.kind === 'todo' && <TodoSheet key={p.id} id={p.id} />}
       {s?.kind === 'capture' && <CaptureSheet key={p.type ? p.mode : ''} mode={p.mode} date={p.date} type={p.type} />}
       {s?.kind === 'log' && <LogSheet key={`${p.date}${p.range?.s}`} date={p.date} range={p.range} />}
+      {s?.kind === 'stop' && <StopSheet />}
       {s?.kind === 'habit' && <HabitSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'habitInfo' && <HabitInfo key={p.id} id={p.id} />}
       {s?.kind === 'countdown' && <CountdownSheet key={p.id || `new${p.target ?? ''}`} id={p.id} on={p.target} />}

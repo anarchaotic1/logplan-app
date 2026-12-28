@@ -41,6 +41,12 @@ export async function applyNotifications(planned: PlannedNotif[]): Promise<numbe
   if (planned.length) await LocalNotifications.schedule({ notifications: planned.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: n.extra, schedule: { at: n.at, allowWhileIdle: true } })) });
   return planned.length;
 }
+const timer = registerPlugin<{ show(o: { title: string; at: number }): Promise<void>; hide(): Promise<void> }>('TimerNote');
+/** The quiet notification of a running timer (TimerNotePlugin.java); null takes it away. Nothing is asked for: without the permission there is none. */
+export async function timerNote(t: { title: string; at: number } | null) {
+  if (!isNative) return;
+  try { if (t) await timer.show(t); else await timer.hide(); } catch { /* an older shell */ }
+}
 /** Calls the handler when a reminder is tapped, also when the tap started the app (the plugin holds the event until someone listens). */
 export function onNotificationTap(handler: (target: NotifTarget) => void) {
   if (!isNative) return () => {};

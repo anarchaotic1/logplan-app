@@ -26,7 +26,7 @@ import { Sheets } from './ui/Sheets';
 import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
 import { SkyView } from './ui/SkyView';
-import { FocusOverlay } from './ui/Focus';
+import { FocusOverlay, TimerBar, TimerNote } from './ui/Focus';
 import { LogView } from './ui/Log';
 import { openFromNotification, openFromWidget, toggleBlock, toggleTodo } from './ui/act';
 import { useWidgets } from './widgetctl';
@@ -137,11 +137,11 @@ const Page = memo(function Page() {
   const scrolled = useRef(false), onScroll = () => { const on = ref.current!.scrollTop > (tab === 'today' ? 90 : 6); if (on !== scrolled.current) { scrolled.current = on; ref.current!.parentElement!.classList.toggle('scrolled', on); } };
   return <main className="main" ref={ref} id="main" onScroll={onScroll}><div key={tab} className="in-tab"><P /></div></main>;
 });
-/** Whether something covers the whole page (a focus session, a meal, a photo, the night sky). A sheet only pauses what loops. */
+/** Whether something covers the whole page (the eclipse of a timer, a meal, a photo, the night sky). A sheet only pauses what loops. */
 function useCovered() {
   const focus = useLive(getFocus, [], null, 'focus');
   const over = useApp((s) => !!s.viewer || !!s.mealOpen || !!s.logOpen || !!s.skyOpen), focusHidden = useApp((s) => s.focusHidden);
-  return over || (!!focus && !focusHidden);
+  return over || (!!focus?.len && !focusHidden);
 }
 /** Endless movements stand still under anything that covers them and while the app is in the background. */
 function LoopPause() {
@@ -162,6 +162,7 @@ function Shell({ locked, wide }: { locked: boolean; wide: boolean }) {
       <Page />
       {wide && <GlancePane />}
       {!wide && <nav className="nav" aria-label="Sections"><Tabs /></nav>}
+      <TimerBar />
       <Fab />
     </div>
   );
@@ -222,9 +223,9 @@ export function App() {
       const habits = await byType<Habit>('habit');
       const doneToday: Record<string, number> = {};
       (await byTypeDate<HabitLog>('habitLog', today)).forEach((l) => (doneToday[l.habitId] = l.value));
-      const f = await getFocus(), fb = f ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
+      const f = await getFocus(), fb = f?.blockId ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
       const coming = await comingCopies(today, horizon); // repeating items ring too on days that were not opened yet
-      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: [...(await plannedBlocks(today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
+      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log || f.title }, habits, doneToday, blocks: [...(await plannedBlocks(today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
     };
     const soon = () => { clearTimeout(t); t = setTimeout(() => void run(), 1500); };
     soon();
@@ -300,6 +301,7 @@ export function App() {
       <LiveText />
       <LookKeeper />
       <LoopPause />
+      <TimerNote />
       {locked && <div className="lock" role="dialog" aria-modal="true" aria-label="Log/Plan is locked">
         <span className="accent"><Icon name="lock" size={40} /></span><h1>Locked</h1>
         <button type="button" className="btn primary" onClick={() => void askLock.current()}>Unlock</button>

@@ -12,7 +12,7 @@ export interface Settings {
   /** 'system' follows the phone's "remove animations" setting; the other two override it. */
   motion: 'system' | 'reduce' | 'full'; haptics: boolean; largeText: boolean; cats: string[];
   /** v2.2: `sky` chose between the night sky and a ring until 2.4; nothing reads it since 2.5, it is kept for older versions. `showCalories` and `macroTargets` (grams a day) are kept in the same way since 2.5.3, for Pro Mode. Also new in 2.2:
-   *  focus length in minutes, and where the sky is computed for ('default' = Bengaluru; the position never leaves the device unless settings sync). */
+   *  the length of a focus session (nothing reads it since 2.9: a timer is as long as its block), and where the sky is computed for ('default' = Bengaluru; the position never leaves the device unless settings sync). */
   sky: boolean; showCalories: boolean; macroTargets: { protein: number; carbs: number; fat: number }; focusLen: number;
   place: { mode: 'default' | 'device' | 'manual'; lat: number; lon: number };
   /** The order of the parts of a day, the same on every day. Read it through dayOrder(). */
@@ -32,7 +32,7 @@ export interface SheetState { kind: string; props?: any; back?: SheetState }
 export interface Toast { id: number; text: string; ms: number; action?: { label: string; run: () => void } }
 
 interface State {
-  tab: Tab; date: ISODate; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; focusHidden: boolean; mealOpen: string | null;
+  tab: Tab; date: ISODate; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; /** The eclipse of the timer is not on screen. */ focusHidden: boolean; /** Today shows the hour view or another page of its own. */ deep: boolean; mealOpen: string | null;
   /** One logged entry on a page of its own; `fresh` is one that was only just made. */
   logOpen: { id: string; fresh?: boolean } | null;
   /** The night sky: the day it belongs to, and the point on screen it opens from. */
@@ -66,7 +66,7 @@ const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useApp = create<State>((set, get) => ({
-  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null, logOpen: null, skyOpen: null, calFind: false,
+  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: true, deep: false, mealOpen: null, logOpen: null, skyOpen: null, calFind: false,
   sheet: null, toast: null, live: '', settings: DEFAULTS, ready: false,
   // Tabs swap at once and nothing is held back while a page settles, so quick taps always end on the last one.
   setTab: (tab) => { if (tab !== get().tab) set({ tab }); },
