@@ -1,0 +1,74 @@
+sdk 34 Tue Dec 29 09:00:00 IST 2026
+--- 2.8 with reminders, then this version over it
+FAIL 2.8 with reminders, then this version over it Error: Runtime.evaluate timed out
+    at Timeout._onTimeout (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:38:166)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+--- all eight
+topResumedActivity=ActivityRecord{9de642 u0 com.hari.logplan/.MainActivity t8}
+PASS no page of Android opens over the app 
+FAIL all eight Error: Runtime.evaluate timed out
+    at Timeout._onTimeout (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:38:166)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+--- it rings
+[]
+FAIL First light: it came on sound-first_light 
+First light alert: [] errors: [] players: ["\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10049
+FAIL with its sound, without an error 
+--- a real MP3
+FAIL a real MP3 Error: no button /^Reminder sound/
+    at click (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:40:414)
+    at async toSounds (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:76:78)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:116:36
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:114:1
+--- the own sound rings
+[]
+FAIL own: it came on undefined 
+own alert: [] errors: [] players: ["\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10049
+FAIL own: with its sound, without an error 
+--- after a restart of the phone
+exact alarms SCHEDULE_EXACT_ALARM: allow
+Wed Dec 30 11:30:15 IST 2026 app running: 2685
+[]
+FAIL own after a restart, app not opened: it came on undefined 
+own after a restart, app not opened alert: [] errors: [] players: ["\tAudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)"] systemui 10049
+FAIL after a restart: with its sound, without an error 
+FAIL and the app keeps it 
+FAIL after a restart of the phone Error: no button /^Reminder sound/
+    at click (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:40:414)
+    at async toSounds (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:76:78)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:129:90
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:126:1
+--- Do Not Disturb and silent
+FAIL Do Not Disturb and silent Error: no button /^Reminder sound/
+    at click (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:40:414)
+    at async toSounds (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:76:78)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:132:57
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:131:1
+--- one for each kind, and none
+FAIL one for each kind, and none Error: no button /^Reminder sound/
+    at click (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:40:414)
+    at async toSounds (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:76:78)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:136:18
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:135:1
+--- the phone's settings win
+FAIL the phone's settings win Error: no button /^Reminder sound/
+    at click (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:40:414)
+    at async toSounds (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:76:78)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:141:18
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:140:1
+--- the own file is deleted
+FAIL the own file is deleted Error: no button /^Reminder sound/
+    at click (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:40:414)
+    at async toSounds (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:76:78)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:147:3
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu-sounds.mjs:146:1
+PASS the app never crashed 
+FAILED: 2.8 with reminders, then this version over it; all eight; First light: it came on sound-first_light; with its sound, without an error; a real MP3; own: it came on undefined; own: with its sound, without an error; own after a restart, app not opened: it came on undefined; after a restart: with its sound, without an error; and the app keeps it; after a restart of the phone; Do Not Disturb and silent; one for each kind, and none; the phone's settings win; the own file is deleted
