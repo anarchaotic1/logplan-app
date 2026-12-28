@@ -1,0 +1,16 @@
+sdk 30 Tue Dec 29 09:00:00 IST 2026
+--- the native side on an older Android
+status {"channels":true,"own":true,"quiet":"","changed":""}
+play {"ms":2000,"quiet":""} {"ms":1729,"quiet":""}
+{"uri":"content://media/external_primary/audio/media/18","row":"18"} {"there":true}
+Row: 0 _id=18, _display_name=LogPlan Test song1.wav, relative_path=Notifications/LogPlan/, is_notification=1, mime_type=audio/x-wav, duration=3000
+Noon alert: [] errors: [] players: ["12-29 03:30:23:707 player piid:31 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 03:30:23:829 player piid:39 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null"] systemui 10058
+FAIL Noon sounds 
+Mine alert: [] errors: [] players: ["12-29 03:30:23:707 player piid:31 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 03:30:23:829 player piid:39 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null"] systemui 10058
+FAIL Mine sounds 
+No sound alert: [] errors: [] players: ["12-29 03:30:23:707 player piid:31 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null","12-29 03:30:23:829 player piid:39 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null"] systemui 10058
+PASS No sound is silent 
+[{"id":"sound-none","name":"No sound","importance":3},{"id":"sound-noon","name":"Noon","sound":"android.resource://com.hari.logplan/raw/lp_noon","importance":3},{"id":"sound-own-18","name":"Mine","sound":"content://media/external_primary/audio/media/18","importance":3},{"id":"default","name":"Default","sound":"content://settings/system/notification_sound","importance":3}]
+PASS the file is gone when dropped 
+PASS the app never crashed 
+FAILED: Noon sounds; Mine sounds
