@@ -25,6 +25,18 @@ completion and every delete can be undone from the notice that appears.
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
 
+### Reminder sounds (new after v2.8)
+
+- **Settings, Notifications, Reminder sound** (Android): eight sounds made for the app, the phone's own sound, no sound, or a part of a song. One for all reminders, or with a switch one each for blocks, to-dos, habits and the end of a focus session. Whoever never opens it keeps what they had, on the same notification channel.
+  - Since Android 8 a sound belongs to a notification channel and is fixed when the channel is made; after that only the person can change it. So every sound has a channel of its own (`src/lib/sounds.ts`, `SoundsPlugin.java`). Changing the sound makes the new channel, plans all reminders again on it (`src/soundctl.ts`), and then removes the old one. What was changed in the phone's settings wins, and the screen says so.
+  - The eight sounds are in `android/app/src/main/res/raw`. They were computed from sine tones and noise, so there is no recording and no licence behind them. The four space sounds are listed once the hidden space look was found.
+  - **A part of a song**: 3, 6 or 10 seconds of an audio file of up to 10 minutes, cut on the phone (`src/lib/cut.ts`), brought to the loudness of the other sounds and faded out. It is saved in the phone's folder Notifications/LogPlan, because Android can play it from there also after a restart. This needs Android 10. The file belongs to that phone: it is in no backup and no sync, and if it is gone, reminders use the phone's sound.
+  - Sounds play at the phone's volume for notifications. Silent mode and Do Not Disturb keep them quiet.
+  - The website does not ring, so it has no sound setting.
+- **Fixed: reminders without a sound on Android 16.** While one reminder was still showing, every one after it came silently: the system groups notifications that have no group from the second on, and mutes them. Now each reminder has a group of its own and rings first. Android's own notification cooldown still lowers what comes within a minute or two of another.
+- **Fixed: Android's "Alarms & reminders" page opening by itself.** Since its version 8.3 the notification plugin opens that page whenever reminders are planned without the permission for exact alarms. Now they are planned without it, some minutes late at worst, and Settings has the button for the permission, as before.
+- Nothing changes in the stored records. The settings have one more field, `sound`.
+
 ### Changed in v2.8 (from v2.7.1)
 
 - **Birthdays have a candle in Calendar**, at the top left of the date, across from the diamond of a countdown, so a day can have both. Today and the day's card show the candle beside the name. They come from the phone's calendars, so those have to be on; they show also while **All-day events** is off, and have a switch of their own (Settings, Calendars, **Birthdays**).
@@ -270,7 +282,7 @@ npm run palette    # redraws docs/palette-options.png
 `npm run e2e` uses the installed Google Chrome. To use another Chromium, set `CHROME_PATH`.
 
 Code map: `src/lib` is plain TypeScript with tests (`migrate`, `merge`, `sync`, `crypto`, `dates`,
-`habits`, `notif`, `photos`, `search`, `day`, `phonecal`, `calsync`, `welcome`, `widget`, `nova`, `hlc`, `db`). `src/ui` holds the screens. The native parts are in
+`habits`, `notif`, `photos`, `search`, `day`, `phonecal`, `calsync`, `welcome`, `widget`, `sounds`, `cut`, `nova`, `hlc`, `db`). `src/ui` holds the screens. The native parts are in
 `android/app/src/main/java/com/hari/logplan`, with their own tests (`scripts/gradle.sh testDebugUnitTest`). `e2e/phone.ts` plays the Android side in the browser tests. `legacy/v1` is the
 old single-file app, kept for reference.
 

@@ -4,6 +4,7 @@ import { kvGet, kvSet } from './lib/db';
 import { DAY_PARTS, type DayPart } from './lib/day';
 import { CATS } from './lib/model';
 import { setHaptics } from './lib/native';
+import type { SoundSetting } from './lib/sounds';
 
 export type Tab = 'today' | 'calendar' | 'meals' | 'habits' | 'sleep';
 export const TABS: Tab[] = ['today', 'calendar', 'meals', 'habits', 'sleep'];
@@ -24,11 +25,13 @@ export interface Settings {
   lockWidgets: boolean;
   /** v2.9: the hours on Today are folded to their top line. */
   hoursFolded: boolean;
+  /** The sound of reminders in the Android app. */
+  sound: SoundSetting;
 }
 export type LookChoice = 'dark' | 'light' | 'phone' | 'sunset';
 export const DEFAULTS: Settings = { name: '', startHour: 0, lock: false, remindLead: 10, sleepTarget: 480, motion: 'system', haptics: true, largeText: false, cats: [...CATS],
   sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS],
-  look: 'dark', space: false, spaceFound: false, lockWidgets: false, hoursFolded: false };
+  look: 'dark', space: false, spaceFound: false, lockWidgets: false, hoursFolded: false, sound: { all: 'phone', each: false } };
 /** `back` is the sheet this one was opened from. */
 export interface SheetState { kind: string; props?: any; back?: SheetState }
 export interface Toast { id: number; text: string; ms: number; action?: { label: string; run: () => void } }

@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PhoneCalendarPlugin.class); // the phone's calendars, only to read
         registerPlugin(WidgetsPlugin.class); // the home screen widgets
         registerPlugin(TimerNotePlugin.class); // the running timer among the notifications
+        registerPlugin(SoundsPlugin.class); // the sounds of reminders
         WidgetsPlugin.restored = savedInstanceState != null;
         super.onCreate(savedInstanceState);
     }

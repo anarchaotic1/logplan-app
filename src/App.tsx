@@ -7,7 +7,7 @@ import { ENTER, FADE, LEAVE, initPress } from './motion';
 import { loadBlocks, primeTabs } from './queries';
 import { adherence } from './lib/day';
 import { planNotifications } from './lib/notif';
-import { applyNotifications, onBack, onKeyboard, onNotificationTap, onPause, onResume, unlock } from './lib/native';
+import { onBack, onKeyboard, onNotificationTap, onPause, onResume, unlock } from './lib/native';
 import { checkUpdate } from './update';
 import { referencedPhotos } from './lib/sync';
 import { useLive, useMedia, useNow, useReduce } from './hooks';
@@ -29,6 +29,7 @@ import { SkyBackground } from './ui/Sky';
 import { SkyView } from './ui/SkyView';
 import { FocusOverlay, TimerBar, TimerNote } from './ui/Focus';
 import { LogView } from './ui/Log';
+import { ring, useSounds } from './soundctl';
 import { openFromNotification, openFromWidget, toggleBlock, toggleTodo } from './ui/act';
 import { useWidgets } from './widgetctl';
 
@@ -215,7 +216,8 @@ export function App() {
   // A tapped widget opens what it is for, once the lock is open.
   const target = useWidgets((s) => s.target);
   useEffect(() => { if (!target || !ready || locked || (lock && !open.current)) return; useWidgets.setState({ target: null }); openFromWidget(target, today); }, [target, ready, lock, locked, today]);
-  // Keep scheduled notifications in step with the data (debounced; looks ahead only).
+  // Keep scheduled notifications in step with the data and with the chosen sound (debounced; looks ahead only).
+  const sound = useApp((s) => s.settings.sound), ownSound = useSounds((s) => s.own?.row);
   useEffect(() => {
     if (!ready) return;
     let t: ReturnType<typeof setTimeout>;
@@ -226,13 +228,13 @@ export function App() {
       (await byTypeDate<HabitLog>('habitLog', today)).forEach((l) => (doneToday[l.habitId] = l.value));
       const f = await getFocus(), fb = f?.blockId ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
       const coming = await comingCopies(today, horizon); // repeating items ring too on days that were not opened yet
-      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log || f.title }, habits, doneToday, blocks: [...(await plannedBlocks(today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
+      await ring(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log || f.title }, habits, doneToday, blocks: [...(await plannedBlocks(today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
     };
     const soon = () => { clearTimeout(t); t = setTimeout(() => void run(), 1500); };
     soon();
     const off = onDirty(soon);
     return () => { clearTimeout(t); off(); };
-  }, [ready, today, startHour]);
+  }, [ready, today, startHour, sound, ownSound]);
   // Photos removed by the user in an earlier session: drop the bytes now (sync, when connected, also clears the remote copy).
   useEffect(() => {
     if (!ready) return;

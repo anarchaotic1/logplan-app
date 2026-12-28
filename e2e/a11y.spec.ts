@@ -8,8 +8,10 @@ import { axe, targetsAndText } from './rules';
 
 /** Problems are collected across all screens and reported together. */
 let found: string[] = [];
+/** A page that opens grows to its full size. On a busy runner that can outlast the pause, and its buttons measured smaller than they are: wait until it is full size. */
+const grown = (page: Page) => page.waitForFunction(() => [...document.querySelectorAll<HTMLElement>('[role=dialog]')].every((e) => !e.offsetWidth || Math.abs(e.getBoundingClientRect().width / e.offsetWidth - 1) < 0.003), null, { polling: 100, timeout: 10000 });
 const check = async (page: Page, where: string) => {
-  await settle(page, 700);
+  await settle(page, 700); await grown(page);
   let seen = await axe(page, where);
   // A notice caught halfway through its fade-out has no contrast to measure: look again. A real fault is still there the second time.
   for (let i = 0; i < 3 && seen.some((v) => /\.toast|\.t-tx/.test(v)); i++) { await settle(page, 600); seen = await axe(page, where); }

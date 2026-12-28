@@ -32,13 +32,20 @@ export async function notifPermission(request: boolean): Promise<'granted' | 'de
     return s.display === 'granted' ? 'granted' : s.display === 'denied' ? 'denied' : 'prompt';
   } catch { return 'unsupported'; }
 }
-/** Replaces everything pending with the planned list. Uses inexact alarms (no special permission needed). */
-export async function applyNotifications(planned: PlannedNotif[]): Promise<number> {
+/** Since Android 16 a notification without a group is put in one by the system as soon as another of the app is still showing, and is then muted.
+ *  With a group of its own it rings first. */
+export const groupOf = (id: number) => `reminder-${id}`;
+/** Replaces everything pending with the planned list. On time where Android's "Alarms & reminders" is allowed, otherwise some minutes late at
+ *  worst. That has to be said for each one: asked for an exact alarm without the permission, the plugin (since 8.3) opens Android's settings
+ *  over the app, every time, and plans nothing until the person comes back. `voice` says how one rings;
+ *  without an answer it rings with the phone's own sound. */
+export async function applyNotifications(planned: PlannedNotif[], voice: (n: PlannedNotif) => { channelId?: string; sound?: string } = () => ({})): Promise<number> {
   if (!isNative) return 0;
   if ((await notifPermission(false)) !== 'granted') return 0;
+  const isExactNotification = (await exactAlarms()) !== 'denied';
   const pending = await LocalNotifications.getPending();
   if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
-  if (planned.length) await LocalNotifications.schedule({ notifications: planned.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: n.extra, schedule: { at: n.at, allowWhileIdle: true } })) });
+  if (planned.length) await LocalNotifications.schedule({ notifications: planned.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: n.extra, ...voice(n), group: groupOf(n.id), isExactNotification, schedule: { at: n.at, allowWhileIdle: true } })) });
   return planned.length;
 }
 const timer = registerPlugin<{ show(o: { title: string; at: number }): Promise<void>; hide(): Promise<void> }>('TimerNote');

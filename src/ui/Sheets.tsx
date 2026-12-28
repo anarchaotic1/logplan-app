@@ -21,6 +21,8 @@ import { WidgetsSheet } from './Widgets';
 import { nowOn } from '../lib/logs';
 import { LogForm, LogSheet, openLog, StopSheet } from './Log';
 import { beginTimer, removeWithUndo, sayUndo, stopRepeatingNow, stopTimer, tickHabit, toggleBlock, toggleTodo } from './act';
+import { CutSheet, SoundsSheet } from './Sounds';
+import { KINDS } from '../lib/sounds';
 
 function useRec<T>(id: string | undefined): T | undefined {
   return useLive(async () => (id ? ((await db.rec.get(id)) as T | undefined) : undefined), [id], undefined);
@@ -389,8 +391,8 @@ function CountdownSheet({ id, on = '' }: { id?: string; on?: string }) {
     {ex && <button type="button" className="btn danger block" onClick={() => { close(); void removeWithUndo(ex, 'Countdown'); }}>Delete countdown</button>}
   </>;
 }
-const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', log: 'Log', stop: 'Stop the timer', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections', calendars: 'Calendars', event: 'From your calendar', widgets: 'Home screen widgets' };
-const titleOf = (s: SheetState) => (s.kind === 'planning' ? PLANNING[s.props.part as PlanPart] : TITLES[s.kind] || '');
+const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', log: 'Log', stop: 'Stop the timer', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections', calendars: 'Calendars', event: 'From your calendar', widgets: 'Home screen widgets', sounds: 'Reminder sound', cut: 'A part of a song' };
+const titleOf = (s: SheetState) => (s.kind === 'sounds' && s.props?.of ? KINDS.find((k) => k.id === s.props.of)!.name : s.kind === 'planning' ? PLANNING[s.props.part as PlanPart] : TITLES[s.kind] || '');
 export function Sheets() {
   const sheet = useApp((s) => s.sheet), close = useApp((s) => s.close), goBack = useApp((s) => s.back);
   const last = useRef(sheet);
@@ -413,6 +415,8 @@ export function Sheets() {
       {s?.kind === 'calendars' && <CalendarsSheet />}
       {s?.kind === 'event' && <EventSheet key={p.uid} uid={p.uid} date={p.date} />}
       {s?.kind === 'widgets' && <WidgetsSheet />}
+      {s?.kind === 'sounds' && <SoundsSheet key={p.of || 'all'} of={p.of} />}
+      {s?.kind === 'cut' && <CutSheet of={p.of} />}
     </Sheet>
   );
 }
