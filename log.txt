@@ -1,0 +1,17 @@
+sdk 36 Tue Dec 29 09:00:00 IST 2026
+--- which notifications Android lets sound
+2.8 plain [",0,0,0,2,32768]",",0,0,0,2,2048]",",0,0,0,2,2048]",",0,0,0,2,2048]",",0,0,0,2,2048]"]
+mDisableNotificationEffects=false
+      mCallState=CALL_STATE_IDLE
+    mZenMode=ZEN_MODE_OFF
+new plain [",0,0,0,2,32768]",",0,0,0,2,2048]",",0,0,0,2,2048]",",0,0,0,2,2048]",",0,0,0,2,2048]"]
+new ownChannel [",0,0,0,2,32768]",",0,0,0,2,2048]",",0,0,0,0,2048]",",0,0,0,0,2048]",",0,0,0,0,2048]"]
+new oneGroup [",0,1,0,0,0]",",0,1,0,1,0]",",0,0,0,2,32768]",",0,0,0,2,32768]",",0,1,0,1,0]"]
+new groupEach [",0,1,0,1,0]",",0,0,0,2,32768]",",0,1,0,0,0]",",0,1,0,1,0]",",0,0,0,2,32768]"]
+new withSummary [",0,0,0,2,32768]",",0,0,0,2,32768]",",0,1,0,1,0]",",0,0,0,2,32768]",",0,0,0,2,32768]"]
+new eachSummary [",0,1,0,1,0]",",0,0,0,2,32768]",",0,1,0,0,0]",",0,1,0,1,0]",",0,0,0,2,32768]"]
+mDisableNotificationEffects=false
+      mCallState=CALL_STATE_IDLE
+    mZenMode=ZEN_MODE_OFF
+PASS the app never crashed 
+all good
