@@ -12,6 +12,7 @@ const P: Record<string, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  sleep: <path d="M20 13.500A8.200 8.200 0 1110.500 4a6.600 6.600 0 009.500 9.500z" />,
   left: <path d="M15 18l-6-6 6-6" />, right: <path d="M9 6l6 6-6 6" />,
   bell: <><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 01-3.4 0" /></>,
   trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,
@@ -20,6 +21,11 @@ const P: Record<string, ReactNode> = {
   hours: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
   play: <path d="M7 5l12 7-12 7V5z" />, stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
   lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></>,
+  unlock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7.500a4 4 0 017.600-1.700" /></>,
+  pen: <path d="M4.500 19.500l1-4.200L15.800 5a2.200 2.200 0 013.200 3.200L8.700 18.500zM13.800 7l3.200 3.200" />,
+  grow: <path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6" />,
+  dots: <path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth="2.600" />,
+  week: <path d="M5 19v-6M10 19V8M15 19v-9M20 19V5" />,
   cloud: <path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9.5a4.2 4.2 0 01-.5 8.5H7z" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   up: <path d="M6 15l6-6 6 6" />, down: <path d="M6 9l6 6 6-6" />,
@@ -45,13 +51,35 @@ export const Candle = ({ size = 14, className = '' }: { size?: number; className
 /** The tick, drawn on a finished circle. */
 export const Mark = () => <svg className="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M7.63 15.35L10.93 18.72L20.44 9.21" /></svg>;
 /** One-tap completion control: a 48 px target. `onToggle` receives the element so effects can start from it. */
-export function Check({ on, onToggle, label, big }: { on: boolean; onToggle: (el: HTMLElement) => void; label: string; big?: boolean }) {
+export function Check({ on, onToggle, label, big, parts }: { on: boolean; onToggle: (el: HTMLElement) => void; label: string; big?: boolean; /** The steps in it: the ring around the check has one piece for each. */ parts?: boolean[] }) {
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={label} className={`check${big ? ' big' : ''}`}
       onClick={(e) => { e.stopPropagation(); onToggle(e.currentTarget); }}>
-      <span className="box"><Mark /></span>
+      <span className={`box${parts?.length ? ' bs' : ''}`}>{parts && parts.length > 0 && <Pieces of={parts} />}<Mark /></span>
     </button>
   );
+}
+function Pieces({ of }: { of: boolean[] }) {
+  const n = of.length, C = 2 * Math.PI * 13, gap = n > 1 ? Math.min(5, C / n / 2) : 0, l = C / n - gap;
+  return <svg className="td-r" viewBox="0 0 28 28" aria-hidden="true">{of.map((d, i) => <circle key={i} cx="14" cy="14" r="13" className={d ? 'on' : undefined} strokeDasharray={`${l.toFixed(2)} ${(C - l).toFixed(2)}`} transform={`rotate(${(-90 + (i * 360) / n + (gap / C) * 180).toFixed(1)} 14 14)`} />)}</svg>;
+}
+/** Opens and closes in place. What stands below moves along with it, so nothing jumps, and a second tap turns it around from where it is. */
+export function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+  const [kept, setKept] = useState(open), ref = useRef<HTMLDivElement>(null), was = useRef(open), reduce = useReduce();
+  if (open && !kept) setKept(true);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (was.current === open || !el) return;
+    was.current = open;
+    const run = el.getAnimations().find((a) => a.id === 'fold'), h = run ? el.offsetHeight : open ? 0 : el.scrollHeight, o = run ? +getComputedStyle(el).opacity : open ? 0 : 1;
+    run?.cancel();
+    if (reduce) { if (!open) setKept(false); return; }
+    el.style.overflow = 'clip';
+    const a = el.animate([{ height: `${h}px`, opacity: o }, { height: `${open ? el.scrollHeight : 0}px`, opacity: open ? 1 : 0 }], { ...waapi('screen'), fill: open ? 'none' : 'forwards' });
+    a.id = 'fold';
+    a.onfinish = () => { if (open) el.style.overflow = ''; else setKept(false); };
+  }, [open, reduce]);
+  return kept || open ? <div ref={ref} inert={!open || undefined}>{children}</div> : null;
 }
 /** One screen inside a tab. `how` says where it came from: 'grow' out of what was tapped, 'back' to what was there before, 'fade' in place,
  *  or nothing (the tab around it is already moving). Only a fade and a small scale, so tall pages cost nothing extra.

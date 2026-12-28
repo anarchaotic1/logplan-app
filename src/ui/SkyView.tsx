@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useIsPresent } from 'motion/react';
 import type { Block } from '../lib/model';
-import { byTypeDate } from '../lib/db';
+import { plannedBlocks } from '../lib/db';
 import type { ISODate } from '../lib/dates';
 import { useLive, useNow, useReduce } from '../hooks';
 import { FADE, LEAVE, SCREEN } from '../motion';
@@ -20,7 +20,7 @@ export function SkyView() {
 const STARS = Array.from({ length: 44 }, (_, i) => ({ x: (i * 61.8 + 7) % 100, y: (i * 38.2 + (i % 5) * 9) % 100, r: i % 5 ? 1.5 : 2.5 }));
 function SkyBody({ date, x, y }: { date: ISODate; x: number; y: number }) {
   const reduce = useReduce(), present = useIsPresent(), { today, min } = useNow();
-  const blocks = useLive(async () => (await byTypeDate<Block>('block', date)).filter((b) => b.title.trim() || b.log.trim()), [date], null as Block[] | null);
+  const blocks = useLive(async () => (await plannedBlocks(date)).filter((b) => b.title.trim() || b.log.trim()), [date], null as Block[] | null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { void eggSeen('sky'); }, []);
   useEffect(() => {

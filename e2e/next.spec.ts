@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { isPhone, main, shot, tab } from './helpers';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { allHours, isPhone, main, shot, tab } from './helpers';
 import { awayAndBack, onAndroid } from './phone';
 import { FakeDrive } from './drive';
 import { axe, targetsAndText } from './rules';
@@ -32,11 +32,11 @@ async function begin(page: Page, phone: object = {}, settings: object = {}) {
   await expect(page.getByRole('region', { name: 'Welcome' })).toBeVisible();
   await put(page, records(), { name: '', haptics: false, ...settings });
   await page.reload();
-  await expect(main(page).getByRole('region', { name: 'Blocks', exact: true })).toBeVisible();
+  await expect(main(page).getByRole('region', { name: 'Your day by the hour', exact: true })).toBeVisible();
 }
 const copy = async (page: Page) => JSON.parse(await page.evaluate(() => window.phone.copy || '{}'));
 const today = async (page: Page) => (await copy(page)).days?.find((d: { d: string }) => d.d === DAY);
-const blocksCard = (page: Page) => main(page).getByRole('region', { name: 'Blocks', exact: true });
+const blocksCard = (page: Page) => main(page).getByRole('region', { name: 'Your day by the hour', exact: true });
 const gear = (page: Page) => page.locator('.icon-btn[aria-label=Settings]');
 const allow = async (page: Page) => {
   await gear(page).click();
@@ -56,10 +56,10 @@ test('the phone\'s calendars stand among the blocks, and only what is switched o
   await page.waitForTimeout(500); await shot(page, 'next-calendars');
   await close(page);
   const card = blocksCard(page);
-  await expect(card).toContainText('3 events');
+  await allHours(page);
   await expect(card).not.toContainText('Derby');
   const order = await card.locator('[data-k]').evaluateAll((l) => l.map((x) => x.getAttribute('data-k')));
-  expect(order).toEqual(['b1', 'ev:11@' + T('09:30'), 'ev:10', 'b2', 'b2:clash', 'b3', 'ev:12', 'add']);
+  expect(order).toEqual(['b1', 'ev:11@' + T('09:30'), 'ev:10', 'b2', 'b3', 'ev:12', 'b2:clash']);
   await shot(page, 'next-today-events');
   // The next start shows them in the first frame, before the phone has answered again.
   await page.reload();
@@ -75,17 +75,18 @@ test('a block that runs into an event says so and moves out of its way; Undo put
   await begin(page, { access: 'granted' });
   await allow(page); await close(page);
   const card = blocksCard(page);
-  await expect(card).toContainText('Overlaps Design review');
+  await expect(card).toContainText('Study overlaps Design review');
   await card.getByRole('button', { name: /Move to 16:00/ }).click();
-  await expect(card).not.toContainText('Overlaps');
+  await expect(card).not.toContainText('overlaps');
   expect((await rec(page, 'b2')).start).toBe(960);
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(card).toContainText('Overlaps Design review');
+  await expect(card).toContainText('Study overlaps Design review');
 });
 
 test('an event can be hidden, brought back, and made into a block', async ({ page }) => {
   await begin(page, { access: 'granted' });
   await allow(page); await close(page);
+  await allHours(page);
   const card = blocksCard(page), sheet = page.getByRole('dialog');
   await card.getByRole('button', { name: /Call Mom/ }).click();
   await expect(sheet).toContainText('19:00 to 19:30'); await page.waitForTimeout(400); await shot(page, 'next-event');
@@ -114,7 +115,7 @@ test('events are in the hour view and in Calendar, follow the phone, and leave w
   const card = blocksCard(page);
   await expect(card).toContainText('Design review');
   await page.evaluate((T) => { const e = window.phone.events[0] as { begin: number; end: number }; e.begin = T + 3600000; e.end = T + 7200000; window.say('PhoneCalendar', 'changed'); }, T('16:00'));
-  await expect(card).toContainText('Was 15:00');
+  await expect(card).toContainText('was 15:00');
   await card.getByRole('button', { name: 'Hour view' }).click();
   await expect(page.locator('.tl-ev')).toHaveCount(3); await page.waitForTimeout(500); await shot(page, 'next-hours');
   await page.getByRole('button', { name: /Back/ }).first().click();
@@ -140,7 +141,17 @@ test('birthdays from the phone\'s calendars have a candle, beside the diamond of
   await tab(page, 'Calendar'); await expect(main(page).locator('.candle')).toHaveCount(0); // nothing before the calendars are on, and no word of it in the legend
   await tab(page, 'Today'); await allow(page);
   await page.getByRole('switch', { name: /^All-day events/ }).click(); await close(page);
-  await expect(main(page).getByRole('list', { name: 'All day' })).toContainText("Birthday: Mom's Birthday");
+  const bdays = main(page).getByRole('list', { name: 'All day' }), counts = main(page).getByRole('list', { name: 'Countdowns' });
+  await expect(bdays).toContainText("Birthday: Mom's Birthday");
+  // Countdowns and birthdays are one section of the day, so they move together.
+  await main(page).getByRole('button', { name: 'Arrange sections' }).click();
+  await page.getByRole('button', { name: 'Move Countdowns and birthdays up' }).click(); await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Move Countdowns and birthdays up' }).click(); await page.waitForTimeout(400);
+  await expect(page.getByRole('dialog', { name: 'Arrange sections' }).getByRole('listitem').first()).toContainText('Countdowns and birthdays');
+  await close(page);
+  const y = async (l: Locator) => (await l.boundingBox())!.y;
+  expect(await y(counts)).toBeLessThan(await y(bdays)); expect(await y(bdays)).toBeLessThan(await y(blocksCard(page)));
+  await shot(page, 'next-birthdays-first');
   await tab(page, 'Calendar');
   const candles = main(page).locator('.cal-cell .candle'), both = cell(page, 'Saturday 21 November');
   await expect(candles).toHaveCount(2); // Mom, and the 21st with two; the cake and the trip have none
@@ -285,6 +296,7 @@ test('a tick on a widget is in the day before it is first drawn, once', async ({
   // A tick while the app is open, and the same one delivered again.
   const t = { n: 'x5', at: +NOW, kind: 'block', id: 'b3', date: DAY, was: 0, to: 1 };
   for (let i = 0; i < 2; i++) { await page.evaluate((t) => { window.phone.ticks = [t]; window.say('Widgets', 'tick'); }, t); await expect.poll(() => page.evaluate(() => window.phone.ticks.length)).toBe(0); }
+  await allHours(page);
   await expect(card.getByRole('checkbox', { name: 'Completed: Gym' })).toBeVisible();
   // Taken back in the app: the widgets hear of it.
   await card.getByRole('checkbox', { name: 'Completed: Gym' }).click();

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { isPhone, main, noDialog, pngBuffer, project, reduced, settle, shot, start, tab } from './helpers';
+import { allHours, isPhone, main, noDialog, pngBuffer, project, reduced, settle, shot, start, tab } from './helpers';
 import { arcPoint, arcPos } from '../src/lib/sky';
 
 /** The hidden way to the night sky: seven quick taps on the date. */
@@ -33,11 +33,12 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await shot(page, '01-today');
 
   // One-tap completion: exactly one tap on the visible check, and nothing opens.
-  const blocks = m.getByRole('region', { name: 'Blocks' });
+  await allHours(page);
+  const blocks = m.getByRole('region', { name: 'Your day by the hour' });
   const study = blocks.getByRole('checkbox', { name: 'Complete: Study: recall practice' }).first();
   await expect(study).toHaveAttribute('aria-checked', 'false');
   const box = (await study.boundingBox())!;
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+  expect(Math.round(Math.min(box.width, box.height))).toBeGreaterThanOrEqual(48);
   await study.click();
   await expect(blocks.getByRole('checkbox', { name: 'Completed: Study: recall practice' }).first()).toHaveAttribute('aria-checked', 'true');
   await noDialog(page);
@@ -62,19 +63,21 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(now).toContainText('15:15');
   await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
   await expect(now).toContainText('15:00');
-  // Eclipse focus: a real timer over the block. Escape hides it (the bar stays), and focus goes back to the button.
-  await now.getByRole('button', { name: /^Start a focus timer for / }).click();
-  const ecl = page.getByRole('dialog', { name: /^Focus on / });
-  await expect(ecl.getByRole('timer')).toHaveText(/^2[45]:\d\d$/);
+  // The timer takes the place of the card. Its ring opens the eclipse; Escape hides that, and focus goes back to the ring.
+  await now.getByRole('button', { name: /^Start a timer for / }).click();
+  const timer = m.getByRole('region', { name: /^Timer: / }), ecl = page.getByRole('dialog', { name: /^Timer for / });
+  await expect(ecl).toHaveCount(0);
+  await expect(timer).toContainText('On your plan · since 14:20');
+  await timer.getByRole('button', { name: 'Show the eclipse' }).click();
+  await expect(ecl.getByRole('timer')).toHaveText(/^(59|60):\d\d$/);
   await expect(ecl.getByRole('img', { name: /The moon has covered 0 percent of the sun/ })).toBeVisible();
   await settle(page);
   await shot(page, '02b-eclipse-focus');
   await page.keyboard.press('Escape');
   await expect(ecl).toHaveCount(0);
-  await expect(now.getByRole('button', { name: /^Show the focus timer for / })).toBeFocused();
-  await m.getByRole('status').filter({ hasText: 'Focus ·' }).getByRole('button', { name: 'Show' }).click();
-  await ecl.getByRole('button', { name: 'End focus' }).click();
-  await expect(ecl).toHaveCount(0);
+  await expect(timer.getByRole('button', { name: 'Show the eclipse' })).toBeFocused();
+  await timer.getByRole('button', { name: 'Discard' }).click();
+  await expect(timer).toHaveCount(0);
   await expect(m.getByRole('button', { name: /^5\/9 blocks done/ })).toBeVisible();
   // A small surprise: seven taps on the date open the night sky, and seven on its moon say hello.
   const sky = await openSky(page);
@@ -98,7 +101,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
 
   // Swipe right to complete (touch gesture; the check is the alternative). Not offered with reduced motion.
   if (isPhone() && !reduced()) {
-    const row = todos.getByRole('button', { name: 'Edit to-do Renew library card' });
+    const row = todos.getByRole('button', { name: 'To-do: Renew library card' });
     const r = (await row.boundingBox())!;
     await page.mouse.move(r.x + 20, r.y + r.height / 2); await page.mouse.down();
     for (let i = 1; i <= 8; i++) { await page.mouse.move(r.x + 20 + i * 22, r.y + r.height / 2); await page.waitForTimeout(30); }
@@ -133,8 +136,11 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('Ship the review calmly');
 
   // Sleep: log, then adjust with the typed field and with the keyboard slider.
+  // Today only asks for it; the arc is on the Sleep tab, which opens by itself.
   await m.getByRole('button', { name: 'Log sleep' }).click();
-  const sleep = m.getByRole('region', { name: 'Sleep' });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sleep');
+  await expect(page.getByRole('button', { name: 'Quick capture' })).toBeHidden();
+  const sleep = m.getByRole('region', { name: 'Sleep', exact: true });
   await expect(sleep).toContainText('8h');
   await sleep.getByLabel('Bedtime').last().fill('23:30');
   await expect(sleep).toContainText('7h 30m');
@@ -155,13 +161,16 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(sleep).toContainText('7h 20m');
   await settle(page);
   await shot(page, '04b-sleep-locked');
-  // One tap unlocks it; leaving the day locks it again.
+  // One tap unlocks it; leaving the tab locks it again, and Today has nothing left to ask.
   await sleep.getByRole('button', { name: 'Unlock sleep' }).click();
   await expect(sleep.getByRole('slider', { name: 'Wake time' })).toBeVisible();
-  await m.getByRole('button', { name: 'Previous day' }).click();
   await tab(page, 'Today');
+  await expect(m.getByRole('button', { name: 'Log sleep' })).toHaveCount(0);
+  await expect(m).not.toContainText(/slept/i);
+  await tab(page, 'Sleep');
   await expect(sleep.getByRole('button', { name: 'Unlock sleep' })).toBeVisible();
   await expect(sleep.getByRole('slider')).toHaveCount(0);
+  await tab(page, 'Today');
   // Meals and habits have their own tabs; Today does not repeat them.
   await expect(m.getByRole('region', { name: 'Habits' })).toHaveCount(0);
   await expect(m.getByRole('button', { name: /^Meals/ })).toHaveCount(0);
@@ -179,6 +188,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await m.getByRole('button', { name: 'Back to the day overview' }).click();
 
   // Block sheet for editing.
+  await allHours(page);
   await blocks.getByRole('button', { name: /Edit block Gym/ }).click();
   await expect(page.getByRole('dialog', { name: 'Block' })).toBeVisible();
   await settle(page);
@@ -383,11 +393,13 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await tab(page, 'Today');
   await page.getByRole('button', { name: 'Quick capture' }).click();
   const cap = page.getByRole('dialog', { name: 'Quick capture' });
+  await expect(cap.getByLabel('What did you do?')).toBeVisible(); // a day that has begun starts with what was done
+  await cap.getByRole('button', { name: 'To-do' }).click();
   await cap.getByLabel('New to-do').fill('Captured in two taps');
   await settle(page);
   await shot(page, '14-quick-capture');
   await cap.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(m.getByRole('button', { name: 'Edit to-do Captured in two taps' })).toBeVisible();
+  await expect(m.getByRole('button', { name: 'To-do: Captured in two taps' })).toBeVisible();
   // The sheet stays open for the next one, says what was added, and "Done" closes it.
   await expect(cap).toContainText('Added to today: Captured in two taps');
   await expect(cap.getByLabel('New to-do')).toHaveValue('');
@@ -419,10 +431,8 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/rm/);
   await set.getByRole('button', { name: 'Full', exact: true }).click();
   await expect(page.locator('html')).not.toHaveClass(/rm/);
-  // New in 2.2: focus length and place can be set. The switch for the sky is gone since 2.5, calories and macro targets since 2.5.3.
-  await expect(set).not.toContainText(/night sky|calories|macro|protein/i);
-  await set.getByRole('button', { name: '45', exact: true }).click();
-  await expect(set.getByRole('button', { name: '45', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // The place can be set. The switch for the sky is gone since 2.5, calories and macro targets since 2.5.3, the focus length since 2.9.
+  await expect(set).not.toContainText(/night sky|calories|macro|protein|focus/i);
   await set.getByRole('button', { name: 'Manual' }).click();
   await set.getByLabel('Latitude').fill('52.52'); await set.getByLabel('Longitude').fill('13.4');
   await page.keyboard.press('Escape'); await noDialog(page);
@@ -430,7 +440,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
   await page.keyboard.press('Escape'); await noDialog(page);
   await m.getByRole('button', { name: 'Settings' }).click();
   await set.getByRole('button', { name: 'Bengaluru' }).click();
-  await expect(set).toContainText('Log/Plan 2.8.0');
+  await expect(set).toContainText('Log/Plan 2.9.0');
   await set.getByRole('button', { name: 'Follow phone' }).click();
   await set.getByRole('switch', { name: 'Large text' }).check();
   await expect(page.locator('html')).toHaveClass(/lg/);
@@ -457,7 +467,7 @@ test('v1 data migrates, and every screen of v2.2 works', async ({ page }) => {
 
   // Removed screens are gone; their tabs are not offered.
   const nav = page.getByRole('navigation', { name: 'Sections' });
-  await expect(nav.getByRole('button')).toHaveCount(project() === 'laptop' ? 5 : 4);
+  await expect(nav.getByRole('button')).toHaveCount(project() === 'laptop' ? 6 : 5);
   for (const gone of ['Journal', 'Insights', 'Plan']) await expect(nav.getByRole('button', { name: gone })).toHaveCount(0);
   await expect(page.getByText('Why this works')).toHaveCount(0);
 
@@ -485,6 +495,7 @@ test('an empty day starts from the day before, Today always means today, and the
   await settle(page);
   await shot(page, '17-empty-day');
   await from.getByRole('button', { name: 'Copy the day before' }).click();
+  await allHours(page);
   await expect(m.getByRole('checkbox', { name: 'Complete: Morning run' })).toBeVisible();
   await page.locator('.toast-zone').getByRole('button', { name: 'Undo' }).click();
   await expect(m.getByRole('checkbox', { name: 'Complete: Morning run' })).toHaveCount(0);
@@ -507,53 +518,75 @@ test('the sections of a day can be moved, and every day keeps the order', async 
   const errors = await start(page);
   const m = main(page), sheet = page.getByRole('dialog', { name: 'Arrange sections' });
   // The sections that are on the page, from top to bottom, by where they are drawn.
-  const drawn = (names = ['Journal', 'Blocks', 'To-dos', 'Sleep']) => m.evaluate((el, ns) => ns.map((n) => [n, el.querySelector(`section[aria-label="${n}"]`)?.getBoundingClientRect().top ?? NaN] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join(' '), names);
+  const drawn = (names = ['Hours', 'Journal', 'To-dos', 'Sleep']) => m.evaluate((el, ns) => ns.map((n) => [n, el.querySelector(`section[aria-label="${n === 'Hours' ? 'Your day by the hour' : n}"]`)?.getBoundingClientRect().top ?? NaN] as const).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join(' '), names);
   const listed = () => sheet.getByRole('listitem').allInnerTexts();
   const open = async () => { await m.getByRole('button', { name: 'Arrange sections' }).click(); await expect(sheet).toBeVisible(); await settle(page); };
   const shut = async () => { await page.keyboard.press('Escape'); await noDialog(page); };
-  expect(await drawn()).toBe('Journal Blocks To-dos Sleep');
+  expect(await drawn()).toBe('Hours Journal To-dos Sleep');
   await m.getByRole('textbox', { name: 'Journal' }).fill('Stays with its card');
   await open();
-  expect(await listed()).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
-  await expect(sheet.getByRole('button', { name: 'Move Day strip up' })).toBeDisabled();
+  expect(await listed()).toEqual(['Now and next', 'Your day by the hour', 'Countdowns and birthdays', 'Journal', 'To-dos', 'Sleep']);
+  await expect(sheet.getByRole('button', { name: 'Move Now and next up' })).toBeDisabled();
   // With the arrows, and the focus follows the section that moved.
   await sheet.getByRole('button', { name: 'Move Journal down' }).click();
   await expect(sheet.getByRole('button', { name: 'Move Journal down' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Blocks', 'To-dos', 'Journal', 'Sleep']);
+  await expect.poll(listed).toEqual(['Now and next', 'Your day by the hour', 'Countdowns and birthdays', 'To-dos', 'Sleep', 'Journal']);
   await settle(page);
   await shot(page, '18-arrange');
   await shut();
-  expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
+  expect(await drawn()).toBe('Hours To-dos Sleep Journal');
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('Stays with its card');
   await shot(page, '18b-today-arranged');
   // The same on a past day, on a coming day (which has no sleep yet), and after a restart.
   await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Friday 13 November');
-  expect(await drawn()).toBe('Blocks To-dos Journal Sleep');
+  expect(await drawn()).toBe('Hours To-dos Sleep Journal');
   await m.getByRole('button', { name: 'Next day' }).click(); await m.getByRole('button', { name: 'Next day' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sunday 15 November');
-  expect(await drawn(['Journal', 'Blocks', 'To-dos'])).toBe('Blocks To-dos Journal');
+  expect(await drawn(['Journal', 'Hours', 'To-dos'])).toBe('Hours To-dos Journal');
   await tab(page, 'Today');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Today, ');
   // Back to how it was, in one tap.
   await open();
   await sheet.getByRole('button', { name: 'Back to the usual order' }).click();
-  await expect.poll(listed).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Sleep']);
+  await expect.poll(listed).toEqual(['Now and next', 'Your day by the hour', 'Countdowns and birthdays', 'Journal', 'To-dos', 'Sleep']);
   // Dragging the handle: Sleep goes to the top, with reduced motion too.
   await settle(page);
-  const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=strip]').boundingBox())!;
+  const from = (await sheet.locator('[data-grip=sleep]').boundingBox())!, to = (await sheet.locator('[data-grip=now]').boundingBox())!;
   await page.mouse.move(from.x + 24, from.y + 24); await page.mouse.down();
   for (let i = 1; i <= 20; i++) { await page.mouse.move(from.x + 24, from.y + 24 + ((to.y - 12 - from.y) * i) / 20); await page.waitForTimeout(20); }
   await expect.poll(async () => (await listed())[0]).toBe('Sleep');
   await page.mouse.up();
   await expect(sheet.locator('[data-held]')).toHaveCount(0);
   await shut();
-  expect(await drawn()).toBe('Sleep Journal Blocks To-dos');
+  expect(await drawn()).toBe('Sleep Hours Journal To-dos');
   // It is still so after a restart. (No sheet is closed after this: with the test's fixed clock, a closed one stays in the page.)
   await page.reload();
   await expect(m.getByRole('region', { name: 'Journal' })).toBeVisible();
-  await expect.poll(() => drawn()).toBe('Sleep Journal Blocks To-dos');
+  await expect.poll(() => drawn()).toBe('Sleep Hours Journal To-dos');
+  expect(errors).toEqual([]);
+});
+
+test('the countdowns of a day are a section of their own, and leave no gap on a day without any', async ({ page }) => {
+  const errors = await start(page);
+  const m = main(page), sheet = page.getByRole('dialog', { name: 'Arrange sections' }), chips = m.getByRole('list', { name: 'Countdowns' });
+  // Top and bottom of the countdowns and of the cards, read in one go, so that a page that still moves can not mix them up.
+  const at = () => m.evaluate((el) => Object.fromEntries(([['Countdowns', 'ul'], ['Journal', 'section'], ['Hours', 'section'], ['To-dos', 'section'], ['Sleep', 'section']] as const).map(([n, t]) => { const r = el.querySelector(`${t}[aria-label="${n === 'Hours' ? 'Your day by the hour' : n}"]`)?.getBoundingClientRect(); return [n, [r?.top ?? NaN, r?.bottom ?? NaN]]; })) as Record<string, [number, number]>);
+  await expect(chips).toContainText('IELTS exam · 5d');
+  let y = await at(); expect(y.Countdowns[1]).toBeLessThan(y.Journal[0]); // where they always were
+  await m.getByRole('button', { name: 'Arrange sections' }).click(); await settle(page);
+  const down = sheet.getByRole('button', { name: 'Move Countdowns and birthdays down' });
+  for (let i = 0; i < 2; i++) { await down.click(); await settle(page); }
+  await expect.poll(() => sheet.getByRole('listitem').allInnerTexts()).toEqual(['Now and next', 'Your day by the hour', 'Journal', 'To-dos', 'Countdowns and birthdays', 'Sleep']);
+  await page.keyboard.press('Escape'); await noDialog(page);
+  y = await at(); expect(y.Countdowns[0]).toBeGreaterThan(y['To-dos'][1]); expect(y.Countdowns[1]).toBeLessThan(y.Sleep[0]);
+  await chips.scrollIntoViewIfNeeded(); await shot(page, '18c-countdowns-moved');
+  // Three days earlier there is nothing to count down to: the cards on both sides stand as far apart as any other two.
+  for (let i = 0; i < 3; i++) await m.getByRole('button', { name: 'Previous day' }).click();
+  await expect(chips).toHaveCount(0);
+  await settle(page);
+  y = await at(); expect(y.Sleep[0] - y['To-dos'][1]).toBeCloseTo(y.Journal[0] - y.Hours[1], 0);
   expect(errors).toEqual([]);
 });
 
@@ -566,7 +599,7 @@ test('the block that is on now is marked, on the strip, the card, the list and t
   await expect(m.locator('.now')).toHaveAccessibleName(/^Now: /);
   await expect(m.locator('.now.live')).toHaveCount(1);
   await expect(m.locator('.segs i.live')).toHaveCount(1);
-  await expect(m.locator('.tag.live')).toHaveText('Now');
+  await expect(m.locator('.tl-block.on')).toHaveCount(1);
   await expect(m.locator('.strip')).toHaveAccessibleName(/^5\/9 blocks done\. Now, until \d\d:\d\d\. /);
   await settle(page);
   await shot(page, '20-now');

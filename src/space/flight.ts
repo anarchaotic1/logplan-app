@@ -39,7 +39,7 @@ export function fly(to: Look, from: Look, apply: () => void, done: () => void): 
   const up = to === 'space', ordinary = (up ? from : to) as 'dark' | 'light', score = FLIGHTS[up ? 'up' : 'down'], w = innerWidth, h = innerHeight;
   // The flight starts and ends at the top of today.
   innerBack();
-  useApp.setState((s) => ({ tab: 'today', date: logicalDay(new Date(), s.settings.startHour), sheet: null, mealOpen: null, skyOpen: null, viewer: null }));
+  useApp.setState((s) => ({ tab: 'today', date: logicalDay(new Date(), s.settings.startHour), sheet: null, mealOpen: null, logOpen: null, skyOpen: null, viewer: null }));
   const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3e6 / (w * h))), c = canvas(w * d, h * d), x = c.getContext('2d', { alpha: false })!;
   c.className = 'sp-film'; c.setAttribute('aria-hidden', 'true');
   void ready();

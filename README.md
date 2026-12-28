@@ -1,6 +1,6 @@
-# Log/Plan v2.8
+# Log/Plan v2.9
 
-A local-first app for daily planning and tracking. One codebase builds the Android app
+A local-first app for daily planning and for logging what you really did. One codebase builds the Android app
 (`com.hari.logplan`) and the laptop version (an installable web app). Data lives on the device in
 IndexedDB and works offline. Optional sync goes through your own Google Drive, encrypted on the
 device before upload.
@@ -9,21 +9,47 @@ Screenshots of every screen are in [`docs/screenshots`](docs/screenshots).
 
 ## What is in the app
 
-Four tabs and a quick-capture button. Settings opens from the gear in the Today header. Its first part, **Planning**, has the countdowns, day templates, repeating blocks and to-dos, the day-start hour and the categories.
+Five tabs and a quick-capture button. Settings opens from the gear in the Today header. Its first part, **Planning**, has the countdowns, day templates, repeating blocks and to-dos, the day-start hour and the categories.
 
 | Tab | What it does |
 | --- | --- |
-| **Today** | The top shows the sun or the moon, the **light switch** and the days of the week. The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (tap it for your record of bed and wake times; locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
-| **Calendar** | A month grid with a completion ring per day and a small diamond on days with a countdown, and a small candle on birthdays from the phone's calendars. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. |
+| **Today** | The top shows the sun or the moon, the **light switch** and the days of the week. The **hourly card** has one segment per block, the hours around now with what was planned and what was logged, and **Add block**, **Log** and **Hour view**; its arrow folds it to the top line and it stays that way. The **Next card** shows the block that is running or next, with Complete and **Start**; while a timer runs, the timer is in its place. Below: to-dos with steps, carry-over and an **Any day** drawer, the **Journal** line, a line for last night's sleep, and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down, countdowns and birthdays among them; the order is a setting of the device, and every day uses it. |
+| **Calendar** | A month grid with a completion ring per day and a small diamond on days with a countdown, and a small candle on birthdays from the phone's calendars. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. **Look back on this week** shows where the hours went. |
 | **Meals** | A header card with the day drawn as the sun's path and a dot per meal. Meals sit on a time line; each shows its photo. Tap a meal to open it full screen: name, time, type, and photos from the camera or gallery. Nothing to count. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
+| **Sleep** | The night as an arc with the moon and the sun (locked once logged; Unlock lets you drag the handles or type the times), and the record of the last 7 or 30 nights. |
 
 **Completing things takes one tap.** Every block and to-do has its own check. You can also swipe a
 row to the right, or on a laptop press `X` on a focused row (or `Space` on its title). Every
 completion and every delete can be undone from the notice that appears.
 
-Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
+Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`5` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.9 (from v2.8)
+
+- **Logging what was not planned.** Log is on the hourly card, in the hour view (a free hour that is over opens it) and first in quick capture. A name, a time range on a **tape** that is pulled under the fingers, or typed, a category, and a note without a limit.
+  - A logged entry is a `block` record with `logged: true` and `done: true`. It never counts in "blocks done", week rings, streaks, widgets, reminders or templates. Version 2.8 on another device shows it as a finished block and keeps the mark.
+- **The hour view** (`src/ui/Hours.tsx`, `src/lib/hours.ts`): hours grow where there is more in them, so no card covers another; what overlaps in time stands side by side. Logged entries are **locked** and the page scrolls past them; Unlock, then drag an entry or its ends.
+- **One hourly card and one Next card** on Today, in place of the strip, the Now card and the block list. Finished blocks and to-dos stay where they are, struck through.
+- **Start and stop timer** in place of the focus session (`src/ui/Focus.tsx`, `src/ui/Log.tsx`, `TimerNotePlugin.java`): on a planned block, or on anything else, which it logs when it stops. It is a start time in `kv`, so it goes on when the app is closed. On Android it counts in a quiet notification. A block's timer still opens the eclipse. After a long time it asks when it really ended. A focus session that ran during the update goes on as a timer.
+- **To-dos have steps, and need no day.** Without a day they wait in **Any day**, under the to-dos of today. In the data they have the date `9999-12-31` and `undated: true`, so older versions leave them alone.
+- **Look back on the week** (`src/lib/week.ts`, `src/ui/Week.tsx`): hours per day and per category, what was not on the plan, the longest stretch, and two lines to keep, saved in the `weekReview` record that existed already. From Sunday evening Today has a card for it, until it was opened.
+- **Sleep has a tab of its own**, as on the old card. Today keeps one line for last night.
+- **Countdowns and birthdays are a section** of Today and move with Arrange sections.
+- New fields: `logged` on blocks; `steps` and `undated` on to-dos. No record is changed by the update, and `tests` and `e2e/upgrade.spec.ts` hold that.
+
+#### Reminder sounds
+
+- **Settings, Notifications, Reminder sound** (Android): eight sounds made for the app, the phone's own sound, no sound, or a part of a song. One for all reminders, or with a switch one each for blocks, to-dos, habits and the end of a timer. Whoever never opens it keeps what they had, on the same notification channel.
+  - Since Android 8 a sound belongs to a notification channel and is fixed when the channel is made; after that only the person can change it. So every sound has a channel of its own (`src/lib/sounds.ts`, `SoundsPlugin.java`). Changing the sound makes the new channel, plans all reminders again on it (`src/soundctl.ts`), and then removes the old one. What was changed in the phone's settings wins, and the screen says so.
+  - The eight sounds are in `android/app/src/main/res/raw`. They were computed from sine tones and noise, so there is no recording and no licence behind them. The four space sounds are listed once the hidden space look was found.
+  - **A part of a song**: 3, 6 or 10 seconds of an audio file of up to 10 minutes, cut on the phone (`src/lib/cut.ts`), brought to the loudness of the other sounds and faded out. It is saved in the phone's folder Notifications/LogPlan, because Android can play it from there also after a restart. This needs Android 10. The file belongs to that phone: it is in no backup and no sync, and if it is gone, reminders use the phone's sound.
+  - Sounds play at the phone's volume for notifications. Silent mode and Do Not Disturb keep them quiet.
+  - The website does not ring, so it has no sound setting.
+- **Fixed: reminders without a sound on Android 16.** While one reminder was still showing, every one after it came silently: the system groups notifications that have no group from the second on, and mutes them. Now each reminder has a group of its own and rings first. Android's own notification cooldown still lowers what comes within a minute or two of another.
+- **Fixed: Android's "Alarms & reminders" page opening by itself.** Since its version 8.3 the notification plugin opens that page whenever reminders are planned without the permission for exact alarms. Now they are planned without it, some minutes late at worst, and Settings has the button for the permission, as before.
+- Nothing changes in the stored records. The settings have one more field, `sound`.
 
 ### Changed in v2.8 (from v2.7.1)
 
@@ -270,7 +296,7 @@ npm run palette    # redraws docs/palette-options.png
 `npm run e2e` uses the installed Google Chrome. To use another Chromium, set `CHROME_PATH`.
 
 Code map: `src/lib` is plain TypeScript with tests (`migrate`, `merge`, `sync`, `crypto`, `dates`,
-`habits`, `notif`, `photos`, `search`, `day`, `phonecal`, `calsync`, `welcome`, `widget`, `nova`, `hlc`, `db`). `src/ui` holds the screens. The native parts are in
+`habits`, `notif`, `photos`, `search`, `day`, `phonecal`, `calsync`, `welcome`, `widget`, `sounds`, `cut`, `nova`, `hlc`, `db`). `src/ui` holds the screens. The native parts are in
 `android/app/src/main/java/com/hari/logplan`, with their own tests (`scripts/gradle.sh testDebugUnitTest`). `e2e/phone.ts` plays the Android side in the browser tests. `legacy/v1` is the
 old single-file app, kept for reference.
 
@@ -362,7 +388,7 @@ After changing the icon source in `scripts/make-assets.mjs`, run `npm run assets
   one notice says so. On Android 12+, on-time delivery needs the "Alarms & reminders" setting; Settings
   in the app shows a button when it is off. Without it reminders still arrive, possibly a few minutes late.
 - **App lock:** Settings → Privacy uses the fingerprint or the screen lock.
-- **Back button:** closes a photo, the focus screen, an opened meal, a sheet or an opened calendar day, then returns to Today, then leaves the app.
+- **Back button:** closes a photo, the timer's full screen, the hour view, the look back on a week, an opened meal, a sheet or an opened calendar day, then returns to Today, then leaves the app.
 - **Location:** approximate location is requested only if you choose "Device" for the sky in Settings.
 - **Photos:** camera and gallery use the system picker, so the app needs no camera or storage permission.
 - **Calendars:** `READ_CALENDAR` is asked for only when calendars are turned on. Without it everything else works.

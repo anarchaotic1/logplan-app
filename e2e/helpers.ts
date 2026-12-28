@@ -24,6 +24,12 @@ export async function start(page: Page, fixedClock = true) {
   if (fixedClock) await main(page).getByRole('button', { name: 'Dismiss' }).click(); // the real yesterday has nothing to carry over
   return errors;
 }
+/** The card with the hours shows five of them. This opens the rest, if there is any. */
+export async function allHours(page: Page) {
+  const more = main(page).locator('.hc-more').first();
+  await expect(main(page).getByRole('region', { name: 'Your day by the hour' })).toBeVisible();
+  if (await more.count()) { await more.click(); await expect(main(page).locator('.hc-more')).toHaveCount(0); }
+}
 /** A small real PNG (solid colour), generated in the page so no fixture file is needed. */
 export async function pngBuffer(page: Page, w = 1600, h = 1200, color = '#c06a2b'): Promise<Buffer> {
   const b64 = await page.evaluate(async ({ w, h, color }) => {

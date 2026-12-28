@@ -1,7 +1,7 @@
 /** All writes go through here so screens stay declarative. */
 import { addDays, dayMin, dow, isoDate, type ISODate } from './lib/dates';
-import { announceChange, byType, byTypeDate, db, kvGet, kvSet, patch, put, putAuto, remove } from './lib/db';
-import { uid, type Block, type Habit, type HabitLog, type Journal, type Meal, type Rec, type Recurring, type Sleep, type Template, type TemplateBlock, type Todo } from './lib/model';
+import { announceChange, byType, byTypeDate, db, kvGet, kvSet, patch, plannedBlocks, put, putAuto, remove } from './lib/db';
+import { ANY_DAY, uid, type Block, type Habit, type HabitLog, type Journal, type Meal, type Rec, type Recurring, type Sleep, type Step, type Template, type TemplateBlock, type Todo, type WeekReview } from './lib/model';
 import { tapValue } from './lib/habits';
 
 /** Puts everything back as it was before the action that returned it. */
@@ -16,8 +16,43 @@ export const emptyJournal = (date: ISODate): Journal => ({ id: `journal:${date}`
 export function addBlock(date: ISODate, start: number, dur = 60, extra: Partial<Block> = {}) {
   return put<Block>({ id: uid('b'), type: 'block', date, start, dur, title: '', log: '', cat: '', done: false, remindLead: null, ...extra });
 }
+/** Something that happened and was not on the plan. Without a title it goes by the first line of its description. */
+export function addLog(date: ISODate, start: number, dur: number, o: { title: string; log?: string; cat?: string }) {
+  const log = (o.log ?? '').trim();
+  return addBlock(date, start, dur, { title: o.title.trim() || nameFrom(log), log, cat: o.cat ?? '', done: true, logged: true });
+}
+export const nameFrom = (text: string) => text.trim().split('\n')[0].trim().slice(0, 60);
 export function addTodo(date: ISODate, text: string, extra: Partial<Todo> = {}) {
   return put<Todo>({ id: uid('t'), type: 'todo', date, text, done: false, time: null, remindAt: null, ...extra });
+}
+const stepsOf = (t: Todo) => t.steps ?? [];
+export const stepsDone = (t: Todo) => stepsOf(t).filter((s) => s.d).length;
+/** Changes the steps of a to-do as they are stored, so quick taps all count. */
+async function steps(id: string, change: (s: Step[]) => Step[]): Promise<Step[] | undefined> {
+  return db.transaction('rw', db.rec, async () => {
+    const t = (await db.rec.get(id)) as Todo | undefined;
+    if (!t || t.deleted) return undefined;
+    const next = change(stepsOf(t));
+    await patch<Todo>(id, { steps: next.length ? next : undefined });
+    return next;
+  });
+}
+export const addStep = (id: string, text: string) => steps(id, (s) => [...s, { id: uid('s'), t: text, d: false }]);
+export const renameStep = (id: string, step: string, text: string) => steps(id, (s) => s.map((x) => (x.id === step ? { ...x, t: text } : x)));
+export const removeStep = (id: string, step: string) => steps(id, (s) => s.filter((x) => x.id !== step));
+/** Tells whether every step is done now. */
+export const toggleStep = async (id: string, step: string) => (await steps(id, (s) => s.map((x) => (x.id === step ? { ...x, d: !x.d } : x))))?.every((x) => x.d);
+/** Moves a to-do to a day, or with null to no day at all. Its time stays with it, a reminder does not outlive its day.
+ *  One that a repeat made leaves the repeat when it loses its day. */
+export async function placeTodo(id: string, to: ISODate | null): Promise<{ id: string; undo: Undo }> {
+  const cur = (await db.rec.get(id)) as Todo | undefined;
+  if (!cur || cur.deleted || (to === null ? cur.undated : cur.date === to)) return { id, undo: async () => {} };
+  if (to !== null && !cur.undated) return moveItem(id, to);
+  if (to !== null) { await patch<Todo>(id, { date: to, undated: undefined }); return { id, undo: () => patch<Todo>(id, { date: cur.date, undated: true }) }; }
+  if (!ruleIdOf(id)) { await patch<Todo>(id, { date: ANY_DAY, undated: true, remindAt: null }); return { id, undo: () => patch<Todo>(id, { date: cur.date, undated: undefined, remindAt: cur.remindAt ?? null }) }; }
+  const own = uid('t');
+  await db.transaction('rw', db.rec, async () => { await put<Todo>({ ...cur, id: own, date: ANY_DAY, undated: true, remindAt: null }); await remove(id); });
+  return { id: own, undo: restore([cur], [own]) };
 }
 export async function setMain(date: ISODate, text: string) {
   const cur = (await byTypeDate<Todo>('todo', date)).find((t) => t.main);
@@ -45,6 +80,12 @@ export async function toggleHabit(habit: Habit, date: ISODate): Promise<{ before
 }
 export function addHabit(h: Partial<Habit> & { name: string }, today: ISODate, order: number) {
   return put<Habit>({ id: uid('h'), type: 'habit', cue: '', target: { kind: 'daily' }, restDays: [], remindTime: null, createdOn: today, order, ...h });
+}
+export async function saveReview(monday: ISODate, c: Partial<WeekReview>) {
+  await db.transaction('rw', db.rec, async () => {
+    const id = `wr:${monday}`, cur = (await db.rec.get(id)) as WeekReview | undefined;
+    await put<WeekReview>({ ...(cur && !cur.deleted ? cur : { id, type: 'weekReview', date: monday, good: '', drop: '', obstacle: '', plan: '' }), ...c, deleted: undefined } as WeekReview);
+  });
 }
 export async function saveSleep(date: ISODate, bed: number, wake: number) {
   await put<Sleep>({ id: `sleep:${date}`, type: 'sleep', date, bed, wake });
@@ -96,7 +137,7 @@ async function unfinishedBefore(today: ISODate): Promise<Todo[]> {
   const out: Todo[] = [];
   for (const { rule, items } of groups.values()) {
     const last = items.reduce((a, b) => (b.date > a.date || (b.date === a.date && b.id.length > a.id.length) ? b : a));
-    if (last.deleted || last.done || last.date >= today || !last.text.trim() || skip.has(last.id)) continue;
+    if (last.deleted || last.done || last.undated || last.date >= today || !last.text.trim() || skip.has(last.id)) continue;
     const r = rule ? rules.get(rule) : undefined;
     if (rule ? r && falls(r, today) : items.some((t) => t.done)) continue;
     if (live.some((q) => q.kind === 'todo' && falls(q, today) && q.title.trim() === last.text.trim())) continue; // today has the same one from a repeat
@@ -214,7 +255,7 @@ export async function moveItem(id: string, to: ISODate): Promise<{ id: string; u
     return { id, undo: () => patch<Block | Todo>(id, { date: cur.date }) };
   });
   if (done.id === id) return done;
-  // A running focus timer follows the block to its new id.
+  // A running timer follows the block to its new id.
   const follow = async (a: string, b: string) => { const f = await getFocus(); if (f?.blockId === a) await kvSet('focus', { ...f, blockId: b }); };
   await follow(id, done.id);
   return { id: done.id, undo: async () => { await done.undo(); await follow(done.id, id); } };
@@ -224,7 +265,7 @@ export async function moveUnfinished(date: ISODate, to: ISODate, what: { todos?:
   const { todos = true, blocks = false } = what;
   const items: (Block | Todo)[] = date === to ? [] : [
     ...(todos ? (await byTypeDate<Todo>('todo', date)).filter((t) => !t.done && t.text.trim()) : []),
-    ...(blocks ? (await byTypeDate<Block>('block', date)).filter((b) => !b.done && (b.title.trim() || b.log.trim())) : [])];
+    ...(blocks ? (await plannedBlocks(date)).filter((b) => !b.done && (b.title.trim() || b.log.trim())) : [])];
   const undos: Undo[] = [];
   for (const x of items) undos.push((await moveItem(x.id, to)).undo);
   return { count: items.length, undo: async () => { for (const u of undos.reverse()) await u(); } };
@@ -236,7 +277,7 @@ export async function shiftBlock(id: string, by: number, opts: { rest?: boolean;
   return db.transaction('rw', db.rec, async () => {
     const cur = (await db.rec.get(id)) as Block | undefined;
     if (!cur || cur.deleted) return { moved: 0, undo: async () => {} };
-    const later = opts.rest ? (await byTypeDate<Block>('block', cur.date)).filter((b) => b.id !== id && !b.done && at(b) > at(cur)) : [];
+    const later = opts.rest ? (await plannedBlocks(cur.date)).filter((b) => b.id !== id && !b.done && at(b) > at(cur)) : [];
     const old: [string, number][] = [];
     for (const b of [cur, ...later]) {
       const night = at(b) >= 1440, start = Math.max(night ? 0 : h * 60, Math.min(night ? h * 60 - 1 : 1439, b.start + by));
@@ -253,7 +294,7 @@ async function addPlanned(date: ISODate, blocks: TemplateBlock[]): Promise<{ add
   if (date >= isoDate(new Date())) await ensureRecurring(date); // so a repeating block counts as already there
   return db.transaction('rw', db.rec, async () => {
     const key = (b: { start: number; title: string }) => `${b.start}|${b.title.trim()}`;
-    const have = new Set((await byTypeDate<Block>('block', date)).map(key)), ids: string[] = [];
+    const have = new Set((await plannedBlocks(date)).map(key)), ids: string[] = [];
     for (const b of blocks) {
       if (have.has(key(b))) continue;
       have.add(key(b));
@@ -262,7 +303,7 @@ async function addPlanned(date: ISODate, blocks: TemplateBlock[]): Promise<{ add
     return { added: ids.length, undo: restore([], ids) };
   });
 }
-const planOf = async (date: ISODate) => (await byTypeDate<Block>('block', date)).filter((b) => b.title.trim()).sort((a, b) => a.start - b.start);
+const planOf = async (date: ISODate) => (await plannedBlocks(date)).filter((b) => b.title.trim()).sort((a, b) => a.start - b.start);
 export const applyTemplate = (t: Template, date: ISODate) => addPlanned(date, t.blocks);
 /** Copies one day's planned blocks to another day, at the same times and not done. */
 export const copyDay = async (from: ISODate, to: ISODate) => addPlanned(to, from === to ? [] : await planOf(from));
@@ -282,37 +323,42 @@ export async function dropIfEmpty(id: string): Promise<Block | null> {
   });
 }
 
-export interface Focus { blockId: string; startedAt: number; len?: number }
+/** The running timer. Only its start is kept, so nothing has to run for it to be right. On a block (`blockId`) it is as long as the block was
+ *  planned (`len`); without one it has a name and a category of its own and becomes an entry when it stops. Until 2.8 this was the focus timer,
+ *  which never counted past its length: a session from then has no `open`. */
+export interface Focus { blockId?: string; startedAt: number; len?: number; title?: string; cat?: string; open?: true }
 export const getFocus = () => kvGet<Focus | null>('focus', null);
-export async function startFocus(blockId: string, len?: number) { await kvSet('focus', { blockId, startedAt: Date.now(), len }); announceChange(); }
-/** Minutes to record for a focus. A timer that ran on past its length (the phone lay on the desk) counts as its length. */
+const setFocus = async (f: Focus | null) => { await kvSet('focus', f); announceChange(); }; // announced, so its notifications are planned again or taken away
+export const startTimer = (o: Omit<Focus, 'startedAt' | 'open'>) => setFocus({ ...o, startedAt: Date.now(), open: true });
+/** A name or a category for the timer that is running. */
+export async function renameTimer(o: Pick<Focus, 'title' | 'cat'>) { const f = await getFocus(); if (f && !f.blockId) await setFocus({ ...f, ...o }); }
+/** Minutes to record for a timer. A focus session of an earlier version that ran on past its length counts as its length. */
 export function focusMinutes(f: Focus, now = Date.now()): number {
   const min = Math.max(1, Math.round((now - f.startedAt) / 60000));
-  return f.len ? Math.min(min, f.len) : min;
+  return f.len && !f.open ? Math.min(min, f.len) : min;
 }
 /** Starts the same timer again, unless another one was started since. */
-const resumeFocus = async (f: Focus) => { if (!(await getFocus())) { await kvSet('focus', f); announceChange(); } };
-/** Ends the timer. Changes to the timer are announced, so its "time is up" notification is planned again or taken away. */
-export async function stopFocus(markDone: boolean): Promise<Undo> {
+const resumeFocus = async (f: Focus) => { if (!(await getFocus())) await setFocus(f); };
+/** Ends the timer. `markDone` finishes the block it runs on, with the minutes it took or the ones given. */
+export async function stopFocus(markDone: boolean, minutes?: number): Promise<Undo> {
   const f = await getFocus();
   if (!f) return async () => {};
-  const b = markDone ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
-  if (b && !b.deleted) return setBlockDone(b, true);
-  await kvSet('focus', null);
-  announceChange();
+  const b = markDone && f.blockId ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
+  if (b && !b.deleted) return setBlockDone(b, true, minutes);
+  await setFocus(null);
   return () => resumeFocus(f);
 }
-/** Finishes or reopens a block. Finishing the block a focus timer runs on also stops the timer and records how long it took. */
-export async function setBlockDone(b: Block, done: boolean): Promise<Undo> {
+/** Finishes or reopens a block. Finishing the block a timer runs on also stops the timer and records how long it took. */
+export async function setBlockDone(b: Block, done: boolean, minutes?: number): Promise<Undo> {
   const f = await getFocus(), mine = f?.blockId === b.id ? f : null;
-  await patch<Block>(b.id, done ? { done, ...(mine ? { actualDur: focusMinutes(mine) } : {}) } : { done, actualDur: undefined });
-  if (done && mine) { await kvSet('focus', null); announceChange(); }
+  await patch<Block>(b.id, done ? { done, ...(mine ? { actualDur: minutes ?? focusMinutes(mine) } : {}) } : { done, actualDur: undefined });
+  if (done && mine) await setFocus(null);
   return async () => {
     await patch<Block>(b.id, { done: b.done, actualDur: b.actualDur });
     if (done && mine) await resumeFocus(mine);
   };
 }
-/** Deletes a record, and the focus timer if it ran on it. The record comes back exactly as it was. */
+/** Deletes a record, and the timer if it ran on it. The record comes back exactly as it was. */
 export async function removeRec(r: Rec): Promise<Undo> {
   const cur = (await db.rec.get(r.id)) ?? r, f = await getFocus();
   await remove(r.id);

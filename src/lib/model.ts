@@ -12,9 +12,16 @@ export type RecType =
 export interface Block extends Base { type: 'block'; date: ISODate; start: number; dur: number; title: string; log: string;
   cat: string; done: boolean; actualDur?: number; remindLead?: number | null; cue?: string;
   /** v2.7: the calendar event this block was made from (its uid), so the event does not show beside it. */
-  ev?: string }
+  ev?: string;
+  /** v2.9: something that happened without being planned. It is always done, its description is `log`, and it never counts as a block:
+   *  readers that want the plan take plannedBlocks (src/lib/db.ts), those that want these take loggedOf. */
+  logged?: true }
+/** v2.9: one step of a to-do. */
+export interface Step { id: string; t: string; d: boolean }
 export interface Todo extends Base { type: 'todo'; date: ISODate; text: string; done: boolean; time?: number | null;
-  remindAt?: number | null; main?: boolean; when?: string; carriedFrom?: string;
+  remindAt?: number | null; main?: boolean; when?: string; carriedFrom?: string; steps?: Step[];
+  /** v2.9: it has no day yet. `date` is then ANY_DAY, far enough ahead that nothing of a day, a week or a reminder ever meets it. */
+  undated?: true;
   /** Only on a tombstone: the copy was taken back with Undo, not deleted by the user, so the original may be offered again. */
   undone?: boolean }
 export interface Journal extends Base { type: 'journal'; date: ISODate; intention: string; text: string; win: string;
@@ -41,6 +48,7 @@ export interface Topic extends Base { type: 'topic'; title: string; notes: strin
 
 export type Rec = Block | Todo | Journal | Habit | HabitLog | Meal | MealCat | Countdown | WeekReview | Sleep | Template | Recurring | Topic;
 
+export const ANY_DAY: ISODate = '9999-12-31';
 export const CATS = ['Work', 'Study', 'Health', 'Life', 'Rest'] as const;
 
 export function uid(prefix = ''): string {

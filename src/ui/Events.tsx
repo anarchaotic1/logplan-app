@@ -33,19 +33,6 @@ export const useHasBirthdays = () => useCal((s) => s.prefs.on && s.prefs.bdays &
 const Sign = ({ e, size }: { e: CalEvent; size: number }) => (e.bday ? <Candle size={size + 2} /> : <Icon name="calendar" size={size} />);
 export const openEvent = (e: CalEvent) => useApp.getState().open('event', { uid: e.uid, date: e.date });
 
-export const EventRow = memo(function EventRow({ e, past, live }: { e: CalEvent; past: boolean; live: boolean }) {
-  return (
-    <div className={`ev${past ? ' past' : ''}`} data-k={`ev:${e.uid}`}>
-      <button type="button" className="ev-row" onClick={() => openEvent(e)}>
-        <span className="ev-ic" aria-hidden="true"><Sign e={e} size={22} /></span>
-        <span className="do-time">{fmtMin(e.start)}</span>
-        <span className="do-title"><span><span className="sr">Calendar event </span><span style={{ fontWeight: 500 }}>{e.title}</span></span>
-          <span className="muted small do-meta"><span>{fmtDur(e.dur)}{e.calName && <> · <span className="ev-c">{e.calName}</span></>}</span>
-            {live ? <span className="tag ev-tag">Now</span> : e.was != null && !past ? <span className="tag ev-tag">Was {fmtMin(e.was)}</span> : null}</span></span>
-      </button>
-    </div>
-  );
-});
 export const AllDay = ({ events }: { events: CalEvent[] }) => (
   <ul className="chips ev-days" aria-label="All day">{events.map((e) => <li key={e.uid}><button type="button" className="ev-day" onClick={() => openEvent(e)}><Sign e={e} size={15} /><span><span className="sr">{e.bday ? 'Birthday' : 'All day'}: </span>{e.title}</span></button></li>)}</ul>
 );
@@ -55,7 +42,7 @@ export const Clash = memo(function Clash({ b, blocks, events, now, startHour }: 
   if (!e || b.done) return null;
   const to = clearSpot(b, e, blocks, events, now, startHour);
   const move = () => { haptic(); void patch<Block>(b.id, { start: to! }); sayUndo(`${b.title || b.log} moved to ${fmtMin(to!)}.`, async () => patch<Block>(b.id, { start: b.start })); };
-  return <div className="ev-clash" data-k={`${b.id}:clash`}><span>Overlaps {e.title}</span>{to != null && <button type="button" onClick={move}>Move to {fmtMin(to)}<span className="sr">: {b.title || b.log}</span></button>}</div>;
+  return <div className="ev-clash" data-k={`${b.id}:clash`}><span><b>{b.title || b.log}</b> overlaps {e.title}</span>{to != null && <button type="button" onClick={move}>Move to {fmtMin(to)}<span className="sr">: {b.title || b.log}</span></button>}</div>;
 });
 /** Takes the place of the Now card while an event is on, or when one comes before the next block. */
 export function EventNow({ e, min, startHour }: { e: CalEvent; min: number; startHour: number }) {
@@ -83,13 +70,6 @@ export function Soon({ events, min, startHour }: { events: CalEvent[]; min: numb
   const e = eventSoon(events, min, startHour);
   return e ? <button type="button" className="ev-then" onClick={() => openEvent(e)}><Icon name="calendar" size={16} /><span>{e.title} at {fmtMin(e.start)}</span></button> : null;
 }
-/** An event in the hour view. */
-export const HourEvent = ({ e, style }: { e: CalEvent; style: React.CSSProperties }) => (
-  <button type="button" className="tl-block tl-ev" style={{ ...style, minHeight: 48 }} onClick={() => openEvent(e)}>
-    <span className="ev-ic" aria-hidden="true"><Icon name="calendar" size={16} /></span>
-    <span className="col grow" style={{ gap: 0 }}><span className="clip" style={{ fontWeight: 500 }}><span className="sr">Calendar event </span>{e.title}</span>{e.dur >= 45 && <span className="muted small clip">{fmtMin(e.start)} · {fmtDur(e.dur)}</span>}</span>
-  </button>
-);
 export const EventLine = ({ e }: { e: CalEvent }) => <div className="row between ev-line" style={{ gap: 10 }}><span className="row" style={{ gap: 8, minWidth: 0 }}><Sign e={e} size={16} /><span className="clip"><span className="sr">{e.bday ? 'Birthday: ' : 'Calendar event '}</span>{e.title}</span></span><span className="mono muted small">{e.allDay ? 'all day' : fmtMin(e.start)}</span></div>;
 
 /** The offer in Calendar, until it is used or closed. Only where there are calendars to show: in the Android app. */

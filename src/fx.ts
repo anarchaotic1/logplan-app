@@ -64,7 +64,7 @@ const beats = (b: Bag, list: [number, Feel][]) => list.forEach(([t, f]) => (t ? 
 const still = (el: Element) => { el.classList.remove('flash'); void (el as HTMLElement).offsetWidth; el.classList.add('flash'); };
 
 /** The row of an item, if it is on the page. */
-const rowOf = (id: string) => document.querySelector<HTMLElement>(`.swipe[data-k="${CSS.escape(id)}"]`);
+const rowOf = (id: string) => document.querySelector<HTMLElement>(`:is(.swipe,.tl-block)[data-k="${CSS.escape(id)}"]`);
 export const FINISH_MS = 1300;
 /** A block or a to-do was finished: `el` is the check that was tapped, or null when something else (the Now card) did it. */
 export function finish(id: string, el: Element | null | undefined, feel = true) {
@@ -83,7 +83,7 @@ export function finish(id: string, el: Element | null | undefined, feel = true) 
   b.a(go(box, [{ transform: 'none' }, { transform: 'scale(.88)', offset: 0.12 }, { transform: 'scale(.95)', offset: 0.52 }, { transform: 'scale(1.2)', offset: 0.66 }, { transform: 'scale(.97)', offset: 0.84 }, { transform: 'none' }], 960, { easing: 'ease-out' }))!.onfinish = () => { delete box.dataset.hold; l.remove(); };
   // 2. the tick is drawn, and the spark leaves from its end
   ink(box.querySelector('.mk'), 280, 500, b);
-  const fg = check.closest<HTMLElement>('.swipe-fg'), tx = fg?.querySelector<HTMLElement>('.tx');
+  const fg = check.closest<HTMLElement>('.swipe-fg,.tl-hd'), tx = fg?.querySelector<HTMLElement>('.tx');
   if (!fg || !tx || !row) return;
   row.dataset.fx = ''; b.f(() => { delete row.dataset.fx; }); b.t(() => { delete row.dataset.fx; }, 1800);
   // 3. it shoots out level with the words, straight through them. The words cool down right behind it.

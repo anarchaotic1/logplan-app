@@ -13,6 +13,7 @@ import { Confirm, Icon, PolicyLinks, Seg, Switch } from './common';
 import { PlanningList } from './Planning';
 import { useCalNote } from './Events';
 import { useWidgets } from '../widgetctl';
+import { useSoundNote } from './Sounds';
 import { fmtBytes, photoStats } from '../lib/photos';
 import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
 
@@ -120,6 +121,13 @@ function Outside() {
   </section>;
 }
 
+function SoundRow() {
+  const note = useSoundNote();
+  return <div className="card tight" style={{ paddingLeft: 12 }}><button type="button" className="row between" style={{ width: '100%', minHeight: 60, padding: '6px 0' }} onClick={() => useApp.getState().go('sounds')}>
+    <span className="col grow" style={{ gap: 0 }}><span>Reminder sound</span><span className="small muted">{note}</span></span><Icon name="right" size={18} />
+  </button></div>;
+}
+
 export function SettingsSheet() {
   const s = useApp((x) => x.settings), set = useApp((x) => x.setSetting), say = useApp((x) => x.say);
   const [mig, setMig] = useState<MigrationReport | null>(null);
@@ -198,7 +206,7 @@ export function SettingsSheet() {
       <Switch label="Large text" checked={s.largeText} onChange={(v) => set('largeText', v)} />
       <button type="button" className="btn block" onClick={() => useApp.getState().go('arrange')}><Icon name="arrange" size={18} />Arrange sections of the day</button>
     </section>
-    <section className="col" aria-label="Sunset and focus" style={{ gap: 8 }}><h3 className="label">Sunset and focus</h3>
+    <section className="col" aria-label="Sunset" style={{ gap: 8 }}><h3 className="label">Sunset</h3>
       <div className="field"><span>Sunset is worked out for</span><Seg label="Place for the sunset" value={s.place.mode} onChange={(v) => {
         if (v === 'default') set('place', { ...s.place, mode: 'default' });
         else if (v === 'manual') set('place', { ...s.place, mode: 'manual' });
@@ -211,7 +219,6 @@ export function SettingsSheet() {
         <label className="field grow"><span>Longitude</span><input className="input" type="number" inputMode="decimal" step="0.01" min={-180} max={180} readOnly={s.place.mode === 'device'} value={Number.isFinite(s.place.lon) ? s.place.lon : ''} onChange={(e) => set('place', { ...s.place, lon: Math.max(-180, Math.min(180, parseFloat(e.target.value))) })} /></label>
       </div>}
       <p className="small muted">Sunset is computed on this device, without the network, and is approximate. The place is rounded to about a kilometre and stays in this device's settings.</p>
-      <div className="field"><span>Focus length, minutes</span><Seg label="Focus length in minutes" value={String(s.focusLen)} onChange={(v) => set('focusLen', +v)} options={[15, 25, 45, 60].map((n) => ({ v: String(n), l: String(n) }))} /></div>
     </section>
     <section className="col" aria-label="Sync"><h3 className="label">Google Drive sync</h3><SyncSection /></section>
     <section className="col" aria-label="Privacy" style={{ gap: 8 }}><h3 className="label">Privacy</h3>
@@ -223,6 +230,7 @@ export function SettingsSheet() {
     <section className="col" aria-label="Notifications"><h3 className="label">Notifications</h3>
       <label className="field"><span>Remind this many minutes before a block</span><select className="input" value={s.remindLead} onChange={(e) => set('remindLead', +e.target.value)}>{[0, 5, 10, 15, 30].map((h) => <option key={h} value={h}>{h}</option>)}</select></label>
       <p className="small muted" role="status">{isNative ? `Permission: ${perm} · ${pend} scheduled` : 'Reminders ring in the installed Android app. This browser version stores them but does not ring.'}</p>
+      {isNative && <SoundRow />}
       {isNative && perm !== 'granted' && <button type="button" className="btn" onClick={async () => setPerm(await notifPermission(true))}>Allow notifications</button>}
       {isNative && exact === 'denied' && <><p className="small muted">Reminders may arrive a few minutes late because Android's "Alarms & reminders" setting is off for Log/Plan.</p>
         <button type="button" className="btn" onClick={async () => setExact(await exactAlarms(true))}>Allow on-time reminders</button></>}

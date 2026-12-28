@@ -80,11 +80,13 @@ export function catColor(cat: string | undefined, cats: string[]): string | unde
 }
 
 /** The parts of a day, in the order they come in until the user moves one. The order is a setting, so every day has the same one. */
-export const DAY_PARTS = ['strip', 'now', 'journal', 'blocks', 'todos', 'sleep'] as const;
+export const DAY_PARTS = ['now', 'blocks', 'days', 'journal', 'todos', 'sleep'] as const;
+/** Up to 2.8 the strip was a part of its own above the blocks. An order that nobody changed becomes the new one; in any other the hours stand where the blocks were. */
+const OLD_ORDER = 'strip,now,journal,blocks,todos,sleep';
 export type DayPart = (typeof DAY_PARTS)[number];
 /** A stored order made safe to use: unknown and repeated names go, and a part it does not know yet comes after the ones before it by default. */
 export function dayOrder(saved: unknown): DayPart[] {
-  const out = [...new Set(Array.isArray(saved) ? saved : [])].filter((p): p is DayPart => DAY_PARTS.includes(p as DayPart));
+  const out = [...new Set(Array.isArray(saved) && saved.join() !== OLD_ORDER ? saved : [])].filter((p): p is DayPart => DAY_PARTS.includes(p as DayPart));
   DAY_PARTS.forEach((p, i) => { if (!out.includes(p)) out.splice(i ? out.indexOf(DAY_PARTS[i - 1]) + 1 : 0, 0, p); });
   return out;
 }

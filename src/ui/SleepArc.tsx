@@ -1,14 +1,14 @@
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { addDays, fmtDur, fmtMin, parseHM, type ISODate } from '../lib/dates';
+import { fmtDur, fmtMin, parseHM, type ISODate } from '../lib/dates';
 import { byTypeDate } from '../lib/db';
 import type { Sleep } from '../lib/model';
 import { sleepDur, sleepMin, sleepPos } from '../lib/day';
 import { saveSleep } from '../data';
+import { useLive } from '../hooks';
 import { useApp } from '../store';
 import { haptic } from '../lib/native';
 import { removeWithUndo } from './act';
 import { Icon } from './common';
-import { useNights } from './SleepRecord';
 
 const W = 300, H = 158, CX = 150, CY = 146, R = 118, LEN = Math.PI * R;
 const pt = (p: number) => { const a = Math.PI * (1 - p); return { x: CX + R * Math.cos(a), y: CY - R * Math.sin(a) }; };
@@ -16,15 +16,14 @@ const GAP = 30 / (18 * 60); // bedtime and wake time stay at least 30 minutes ap
 
 /** Sleep for the night that ended on `date`: an arc from evening (moon) to midday (sun).
  *  A saved night is locked: nothing on the card changes it until the lock is tapped. Unlocked, it has two draggable handles that are
- *  also keyboard sliders, two time fields that do the same job, and Clear. It locks again with Done, when the day or tab is left,
+ *  also keyboard sliders, two time fields that do the same job, and Clear. It locks again with Done, when the night or tab is left,
  *  and when the app goes to the background. */
-export const SleepCard = memo(function SleepCard({ date, today, isToday, rec, onRecord }: { date: ISODate; today: ISODate; isToday: boolean; rec: Sleep | null; onRecord: (el: Element) => void }) {
+export const SleepCard = memo(function SleepCard({ date, name, rec, unlocked, setUnlocked }: { date: ISODate; /** What the night is called: "last night", "Sat 26 Dec". */ name: string; rec: Sleep | null; unlocked: boolean; setUnlocked: (on: boolean) => void }) {
   const announce = useApp((s) => s.announce);
-  const [unlocked, setUnlocked] = useState(false);
   useEffect(() => {
     const relock = () => { if (document.hidden) { setDrag(null); setUnlocked(false); } };
     document.addEventListener('visibilitychange', relock); return () => document.removeEventListener('visibilitychange', relock);
-  }, []);
+  }, [setUnlocked]);
   const [drag, setDrag] = useState<{ which: 'bed' | 'wake'; bed: number; wake: number } | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const bed = drag ? drag.bed : rec?.bed ?? 23 * 60, wake = drag ? drag.wake : rec?.wake ?? 7 * 60;
@@ -71,10 +70,10 @@ export const SleepCard = memo(function SleepCard({ date, today, isToday, rec, on
       {face(which, P)}
     </g>
   );
-  if (!rec && !drag) return <EmptySleep date={date} isToday={isToday} today={today} onRecord={onRecord} onLog={(b, w) => { setUnlocked(true); void save(b, w); }} />;
+  if (!rec && !drag) return <section className="card col" aria-label="Sleep" style={{ gap: 6 }}><LogNight date={date} last={name === 'last night'} onLogged={() => setUnlocked(true)} /></section>;
   return (
     <section className="card col" aria-label="Sleep" style={{ gap: 6 }}>
-      <div className="head"><h2 className="label">Sleep · {isToday ? 'last night' : 'the night before'}</h2>
+      <div className="head"><h2 className="label">Sleep · {name}</h2>
         <span className="row" style={{ gap: 0 }}>
           {unlocked && rec && <button type="button" className="btn quiet small muted" onClick={() => { setUnlocked(false); void removeWithUndo(rec, 'Sleep entry'); }}>Clear</button>}
           <button type="button" className={`btn quiet small${unlocked ? ' accent' : ''}`} aria-label={unlocked ? 'Done, lock sleep' : 'Unlock sleep'} onClick={() => { haptic(); announce(unlocked ? 'Sleep locked' : 'Sleep unlocked'); setUnlocked(!unlocked); }}><Icon name={unlocked ? 'check' : 'lock'} size={16} />{unlocked ? 'Done' : 'Unlock'}</button>
@@ -99,33 +98,25 @@ export const SleepCard = memo(function SleepCard({ date, today, isToday, rec, on
           <label className="field grow"><span>Woke up</span><input className="input" type="time" value={fmtMin(wake)} onChange={(e) => e.target.value && void save(bed, parseHM(e.target.value))} /></label>
         </div>
         : <div className="sleep-times"><span><span className="label">Bedtime</span><b>{fmtMin(bed)}</b></span><span><span className="label">Woke up</span><b>{fmtMin(wake)}</b></span></div>}
-      <RecordButton today={today} onRecord={onRecord} />
     </section>
   );
 });
-/** The way into the sleep record, with the last seven nights as small bars. */
-function RecordButton({ today, onRecord }: { today: ISODate; onRecord: (el: Element) => void }) {
-  const nights = useNights(today), by = new Map(nights?.map((n) => [n.date, n.dur]));
-  if (!nights?.length) return null;
+/** A night that is not logged yet, with the button that logs it. It starts from the most recent night before it, so a regular sleeper only nudges the ends. */
+function LogNight({ date, last, onLogged }: { date: ISODate; last: boolean; onLogged: () => void }) {
+  const before = useLive(async () => (await byTypeDate<Sleep>('sleep', '0000-00-00', date)).sort((a, b) => (a.date < b.date ? 1 : -1))[0] ?? null, [date], null);
+  const log = async () => { haptic(); const bed = before?.bed ?? 23 * 60, wake = before?.wake ?? 7 * 60; await saveSleep(date, bed, wake); useApp.getState().announce(`Sleep saved: ${fmtDur(sleepDur({ bed, wake }))}, ${fmtMin(bed)} to ${fmtMin(wake)}`); onLogged(); };
   return (
-    <button type="button" className="btn quiet small z-open" onClick={(e) => { haptic(); onRecord(e.currentTarget); }}>
-      <span className="z-spark" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => { const m = by.get(addDays(today, i - 6)); return <i key={i} className={m ? undefined : 'no'} style={m ? { height: Math.max(4, Math.min(22, (m / 600) * 22)) } : undefined} />; })}</span>
-      <span>Your sleep record</span><Icon name="right" size={18} />
-    </button>
+    <div className="row">
+      <span className="accent" style={{ display: 'inline-flex' }}><Icon name="sleep" size={22} /></span>
+      <span className="col grow" style={{ gap: 0 }}><span>Sleep</span><span className="muted small">{last ? "Last night isn't logged yet" : "This night isn't logged"}</span></span>
+      <button type="button" className="btn" onClick={() => void log()}>Log sleep</button>
+    </div>
   );
 }
-function EmptySleep({ date, today, isToday, onLog, onRecord }: { date: ISODate; today: ISODate; isToday: boolean; onLog: (bed: number, wake: number) => void; onRecord: (el: Element) => void }) {
-  // Start from the most recent night that was logged, so a regular sleeper only nudges the handles.
-  const [last, setLast] = useState<Sleep | null>(null);
-  useEffect(() => { void byTypeDate<Sleep>('sleep', '0000-00-00', date).then((r) => setLast(r.sort((a, b) => (a.date < b.date ? 1 : -1))[0] || null)); }, [date]);
-  return (
-    <section className="card col" aria-label="Sleep" style={{ gap: 6 }}>
-      <div className="row">
-      <span className="accent"><Icon name="moon" size={22} /></span>
-      <span className="col grow" style={{ gap: 0 }}><span>Sleep</span><span className="muted small">{isToday ? 'Last night is not logged yet.' : 'Not logged for this night.'}</span></span>
-      <button type="button" className="btn" onClick={() => { haptic(); onLog(last?.bed ?? 23 * 60, last?.wake ?? 7 * 60); }}>Log sleep</button>
-      </div>
-      <RecordButton today={today} onRecord={onRecord} />
-    </section>
-  );
-}
+/** What is left of sleep on a day: one line. Today it asks for last night until that is logged, a day in the past says how its night was. */
+export const SleepLine = memo(function SleepLine({ date, isToday, rec }: { date: ISODate; isToday: boolean; rec: Sleep | null }) {
+  const open = (edit?: boolean) => { haptic(); useApp.setState({ night: { date, edit }, tab: 'sleep' }); };
+  if (!rec) return <section className="card" aria-label="Sleep" style={{ padding: '6px 6px 6px 14px' }}><LogNight date={date} last={isToday} onLogged={() => open(true)} /></section>;
+  if (isToday) return null;
+  return <button type="button" className="card z-line" onClick={() => open()}><Icon name="sleep" size={20} /><span className="grow">Slept {fmtDur(sleepDur(rec))}</span><span className="muted small mono">{fmtMin(rec.bed)} to {fmtMin(rec.wake)}</span><Icon name="right" size={16} /></button>;
+});

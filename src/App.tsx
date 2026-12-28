@@ -1,13 +1,13 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { addDays, fmtMin } from './lib/dates';
-import { byType, byTypeDate, db, kvGet, kvSet, onDirty } from './lib/db';
+import { byType, byTypeDate, db, kvGet, kvSet, onDirty, plannedBlocks } from './lib/db';
 import type { Block, Habit, HabitLog, Todo } from './lib/model';
 import { ENTER, FADE, LEAVE, initPress } from './motion';
 import { loadBlocks, primeTabs } from './queries';
 import { adherence } from './lib/day';
 import { planNotifications } from './lib/notif';
-import { applyNotifications, onBack, onKeyboard, onNotificationTap, onPause, onResume, unlock } from './lib/native';
+import { onBack, onKeyboard, onNotificationTap, onPause, onResume, unlock } from './lib/native';
 import { checkUpdate } from './update';
 import { referencedPhotos } from './lib/sync';
 import { useLive, useMedia, useNow, useReduce } from './hooks';
@@ -22,15 +22,18 @@ import { DayView, dateLabel } from './ui/Day';
 import { Calendar } from './ui/Calendar';
 import { Meals, MealView, PhotoViewer } from './ui/Meals';
 import { Habits } from './ui/Habits';
+import { SleepTab } from './ui/SleepRecord';
 import { Sheets } from './ui/Sheets';
 import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
 import { SkyView } from './ui/SkyView';
-import { FocusOverlay } from './ui/Focus';
+import { FocusOverlay, TimerBar, TimerNote } from './ui/Focus';
+import { LogView } from './ui/Log';
+import { ring, useSounds } from './soundctl';
 import { openFromNotification, openFromWidget, toggleBlock, toggleTodo } from './ui/act';
 import { useWidgets } from './widgetctl';
 
-const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
+const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits', sleep: 'Sleep' };
 
 function Cursor() {
   // Both are moved by `transform` and nothing else. A press only changes how the ring is painted (a halo): it used to grow with `scale`,
@@ -67,7 +70,7 @@ function Glance() {
       <div className="card tight sep">{next.length ? next.map((b) => <div key={b.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={b.done} label={`Complete: ${b.title}`} onToggle={(el) => toggleBlock(b, el)} /><span className="do-time">{fmtMin(b.start)}</span><span className="grow small" style={{ overflowWrap: 'anywhere' }}>{b.title}</span></div>) : <p className="empty">Nothing planned next.</p>}</div>
       <h2 className="label">To-dos · {todos.filter((t) => t.done).length}/{todos.length}</h2>
       <div className="card tight sep">{open.map((t) => <div key={t.id} className="row" style={{ gap: 4, minHeight: 52 }}><Check on={t.done} label={`Complete: ${t.text}`} onToggle={(el) => toggleTodo(t, el)} /><span className="grow small">{t.text}</span></div>)}{open.length === 0 && <p className="empty">All clear.</p>}</div>
-      <p className="small muted" style={{ marginTop: 'auto', lineHeight: 2 }}><kbd>N</kbd> capture · <kbd>1</kbd>–<kbd>4</kbd> sections · <kbd>T</kbd> today · <kbd>←</kbd><kbd>→</kbd> day · <kbd>/</kbd> search · <kbd>X</kbd> complete the focused row</p>
+      <p className="small muted" style={{ marginTop: 'auto', lineHeight: 2 }}><kbd>N</kbd> capture · <kbd>1</kbd>–<kbd>5</kbd> sections · <kbd>T</kbd> today · <kbd>←</kbd><kbd>→</kbd> day · <kbd>/</kbd> search · <kbd>X</kbd> complete the focused row</p>
     </aside>
   );
 }
@@ -97,7 +100,7 @@ function ToastZone() {
 const LiveText = () => <div className="sr" role="status" aria-live="polite">{useApp((s) => s.live)}</div>;
 /** Kept mounted while a sheet is open, so focus can return to it when the sheet closes. */
 function Fab() {
-  const out = useApp((s) => !!s.sheet);
+  const out = useApp((s) => !!s.sheet || s.tab === 'sleep'); // nothing to capture among the nights
   return <button type="button" className={`fab${out ? ' out' : ''}`} aria-label="Quick capture" onClick={() => useApp.getState().open('capture')}><Icon name="plus" size={24} /></button>;
 }
 /** The section buttons with one highlight that slides between them. Positions are measured when sizes change, never on a tap. */
@@ -126,7 +129,7 @@ function Tabs({ side }: { side?: boolean }) {
   );
 }
 const TodayTab = () => <DayView date={useApp((s) => s.date)} onDate={useApp((s) => s.setDate)} mode="today" />;
-const PAGES: Record<Tab, () => ReactNode> = { today: TodayTab, calendar: Calendar, meals: Meals, habits: Habits };
+const PAGES: Record<Tab, () => ReactNode> = { today: TodayTab, calendar: Calendar, meals: Meals, habits: Habits, sleep: SleepTab };
 /** The section on screen. It is swapped at once; the new one fades and rises a little while it can already be used. */
 const Page = memo(function Page() {
   const tab = useApp((s) => s.tab), P = PAGES[tab];
@@ -136,11 +139,11 @@ const Page = memo(function Page() {
   const scrolled = useRef(false), onScroll = () => { const on = ref.current!.scrollTop > (tab === 'today' ? 90 : 6); if (on !== scrolled.current) { scrolled.current = on; ref.current!.parentElement!.classList.toggle('scrolled', on); } };
   return <main className="main" ref={ref} id="main" onScroll={onScroll}><div key={tab} className="in-tab"><P /></div></main>;
 });
-/** Whether something covers the whole page (a focus session, a meal, a photo, the night sky). A sheet only pauses what loops. */
+/** Whether something covers the whole page (the eclipse of a timer, a meal, a photo, the night sky). A sheet only pauses what loops. */
 function useCovered() {
   const focus = useLive(getFocus, [], null, 'focus');
-  const over = useApp((s) => !!s.viewer || !!s.mealOpen || !!s.skyOpen), focusHidden = useApp((s) => s.focusHidden);
-  return over || (!!focus && !focusHidden);
+  const over = useApp((s) => !!s.viewer || !!s.mealOpen || !!s.logOpen || !!s.skyOpen), focusHidden = useApp((s) => s.focusHidden);
+  return over || (!!focus?.len && !focusHidden);
 }
 /** Endless movements stand still under anything that covers them and while the app is in the background. */
 function LoopPause() {
@@ -161,6 +164,7 @@ function Shell({ locked, wide }: { locked: boolean; wide: boolean }) {
       <Page />
       {wide && <GlancePane />}
       {!wide && <nav className="nav" aria-label="Sections"><Tabs /></nav>}
+      <TimerBar />
       <Fab />
     </div>
   );
@@ -212,7 +216,8 @@ export function App() {
   // A tapped widget opens what it is for, once the lock is open.
   const target = useWidgets((s) => s.target);
   useEffect(() => { if (!target || !ready || locked || (lock && !open.current)) return; useWidgets.setState({ target: null }); openFromWidget(target, today); }, [target, ready, lock, locked, today]);
-  // Keep scheduled notifications in step with the data (debounced; looks ahead only).
+  // Keep scheduled notifications in step with the data and with the chosen sound (debounced; looks ahead only).
+  const sound = useApp((s) => s.settings.sound), ownSound = useSounds((s) => s.own?.row);
   useEffect(() => {
     if (!ready) return;
     let t: ReturnType<typeof setTimeout>;
@@ -221,15 +226,15 @@ export function App() {
       const habits = await byType<Habit>('habit');
       const doneToday: Record<string, number> = {};
       (await byTypeDate<HabitLog>('habitLog', today)).forEach((l) => (doneToday[l.habitId] = l.value));
-      const f = await getFocus(), fb = f ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
+      const f = await getFocus(), fb = f?.blockId ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
       const coming = await comingCopies(today, horizon); // repeating items ring too on days that were not opened yet
-      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: [...(await byTypeDate<Block>('block', today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
+      await ring(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log || f.title }, habits, doneToday, blocks: [...(await plannedBlocks(today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
     };
     const soon = () => { clearTimeout(t); t = setTimeout(() => void run(), 1500); };
     soon();
     const off = onDirty(soon);
     return () => { clearTimeout(t); off(); };
-  }, [ready, today, startHour]);
+  }, [ready, today, startHour, sound, ownSound]);
   // Photos removed by the user in an earlier session: drop the bytes now (sync, when connected, also clears the remote copy).
   useEffect(() => {
     if (!ready) return;
@@ -248,6 +253,7 @@ export function App() {
     if (eclipseUp()) { useApp.setState({ focusHidden: true }); return true; }
     if (s.skyOpen) { useApp.setState({ skyOpen: null }); return true; }
     if (s.mealOpen) { useApp.setState({ mealOpen: null }); return true; }
+    if (s.logOpen) { useApp.setState({ logOpen: null }); return true; }
     if (s.sheet) { s.back(); return true; }
     if (innerBack()) return true;
     if (s.tab === 'calendar' && s.calDay) { s.setCalDay(null); return true; }
@@ -268,12 +274,12 @@ export function App() {
       const el = e.target as HTMLElement;
       if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input,textarea,select,[contenteditable],[role=slider]')) return;
       const s = useApp.getState();
-      if (s.sheet || s.viewer || s.mealOpen || s.skyOpen || eclipseUp()) return;
+      if (s.sheet || s.viewer || s.mealOpen || s.logOpen || s.skyOpen || eclipseUp()) return;
       const k = e.key.toLowerCase();
       const stepDay = (n: number) => { if (s.tab === 'calendar' && s.calDay) s.setCalDay(addDays(s.calDay, n)); else if (s.tab !== 'calendar') s.setDate(addDays(s.date, n)); };
       if (k === 'n') { e.preventDefault(); s.open('capture'); }
       else if (k === '1' || k === 't') goToday(today);
-      else if (k >= '2' && k <= '4') s.setTab(TABS[+k - 1]);
+      else if (k >= '2' && k <= '5') s.setTab(TABS[+k - 1]);
       else if (k === '/') { e.preventDefault(); s.setCalDay(null); s.setTab('calendar'); useApp.setState({ calFind: true }); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus()); }
       else if (k === 'arrowleft') stepDay(-1);
       else if (k === 'arrowright') stepDay(1);
@@ -289,6 +295,7 @@ export function App() {
       <div style={{ display: 'contents' }} inert={locked || undefined}>
         <Sheets />
         <MealView />
+        <LogView />
         <SkyView />
         <FocusOverlay />
         <PhotoViewer />
@@ -297,6 +304,7 @@ export function App() {
       <LiveText />
       <LookKeeper />
       <LoopPause />
+      <TimerNote />
       {locked && <div className="lock" role="dialog" aria-modal="true" aria-label="Log/Plan is locked">
         <span className="accent"><Icon name="lock" size={40} /></span><h1>Locked</h1>
         <button type="button" className="btn primary" onClick={() => void askLock.current()}>Unlock</button>

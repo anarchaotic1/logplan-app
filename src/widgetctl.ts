@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { addDays, logicalDay, parseISO } from './lib/dates';
-import { byType, byTypeDate, kvGet, onDirty } from './lib/db';
+import { byType, byTypeDate, kvGet, onDirty, plannedBlocks } from './lib/db';
 import type { Block, Habit, HabitLog } from './lib/model';
 import type { LogMap } from './lib/habits';
 import { COPY_AHEAD, COPY_BACK, COPY_HABIT_DAYS, widgetCopy } from './lib/widget';
@@ -41,7 +41,7 @@ async function build(): Promise<string> {
   const locked = s.lock && !s.lockWidgets, logs: Record<string, LogMap> = {};
   let blocks: Block[] = [], habits: Habit[] = [];
   if (!locked) {
-    blocks = [...(await byTypeDate<Block>('block', from, to)), ...(await comingCopies(today, to)).filter((x): x is Block => x.type === 'block')];
+    blocks = [...(await plannedBlocks(from, to)), ...(await comingCopies(today, to)).filter((x): x is Block => x.type === 'block')];
     habits = (await byType<Habit>('habit')).filter((h) => !h.archived).sort((a, b) => a.order - b.order);
     for (const l of await byTypeDate<HabitLog>('habitLog', addDays(today, -COPY_HABIT_DAYS), today)) (logs[l.habitId] ||= {})[l.date] = l.value;
   }

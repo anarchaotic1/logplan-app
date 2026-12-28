@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { main, noDialog, project, reduced, settle, shot, start, tab } from './helpers';
+import { allHours, main, noDialog, project, reduced, settle, shot, start, tab } from './helpers';
 
 const look = (page: Page) => page.evaluate(() => document.documentElement.dataset.look);
 const settings = (page: Page) => page.evaluate(async () => {
@@ -72,7 +72,7 @@ test('light: from the switch, the sun, the settings and the sun outside, kept af
   await walk(page, 'light');
   await page.reload(); await expect(m.getByRole('switch', { name: 'Light mode' })).toBeChecked(); expect(await look(page)).toBe('light');
   // What is always night stays dark.
-  await m.getByRole('button', { name: /^Start a focus timer for / }).click();
+  await m.getByRole('button', { name: /^Start a timer for / }).click(); await m.getByRole('button', { name: 'Show the eclipse' }).click();
   expect(await page.locator('.eclipse').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(234, 240, 255)');
   expect(errors).toEqual([]);
 });
@@ -227,7 +227,6 @@ test('the row of days: rings from the blocks of the week, one tap to any day, an
   await m.getByRole('button', { name: 'Back to today' }).click(); // offered once today is off the row
   await expect(m.getByRole('button', { name: 'Back to today' })).toHaveCount(0);
   await m.getByRole('button', { name: 'Log sleep' }).click();
-  await m.getByRole('button', { name: 'Your sleep record' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sleep');
   await expect(m.getByRole('img', { name: /^Bedtime to wake time/ })).toBeVisible();
   await expect(m.getByRole('region', { name: 'Average and chart' })).toContainText('8h 00m');
@@ -236,8 +235,7 @@ test('the row of days: rings from the blocks of the week, one tap to any day, an
   await expect(m.getByRole('region', { name: 'Average and chart' })).toContainText('15m under your target');
   expect((await settings(page)).sleepTarget).toBe(495);
   await m.getByRole('button', { name: '30 nights' }).click();
-  await m.getByRole('button', { name: 'Back to the day overview' }).click();
-  await expect(m.getByRole('button', { name: 'Your sleep record' })).toBeVisible();
+  await tab(page, 'Today'); await allHours(page);
   if (!reduced() && project() === 'phone') { // finishing something leaves nothing behind, also when it is taken back halfway
     const run = m.getByRole('checkbox', { name: /Complete(d)?: Gym/ }).first();
     for (let i = 0; i < 4; i++) { await run.click(); await page.waitForTimeout(240); }
