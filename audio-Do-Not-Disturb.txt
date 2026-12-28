@@ -1,0 +1,984 @@
+AudioService Dumpsys
+Current time: Wed Dec 30 13:00:05 GMT+05:30 2026
+
+# IPC
+## Native audioserver lifecycle events
+  12-28 13:53:13:321 AudioService()
+  12-28 13:53:13:328 Controller start task complete
+
+## AudioHandler
+Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.AudioService$AudioHandler) {2224222} @ 125278
+    Looper (AudioService, tid 146) {c2f79f3}
+      (MessageQueue is using DeliQueue implementation)
+      (Total messages: 0, polling=true, quitting=false)
+
+
+# Stream activity
+## PlaybackActivityMonitor
+  playback listeners:
+ PlayMonitorClient:S uid:1000 pid:661
+ PlayMonitorClient:S uid:1000 pid:661
+ PlayMonitorClient:S uid:1000 pid:661
+ PlayMonitorClient:S uid:1002 pid:1089
+
+
+
+  players:
+  AudioPlaybackConfiguration piid:55 deviceIds:[] type:android.media.SoundPool u/pid:1000/661 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+(not logged)  AudioPlaybackConfiguration piid:63 deviceIds:[] type:android.media.SoundPool u/pid:1000/661 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:71 deviceIds:[] type:android.media.SoundPool u/pid:10197/952 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+
+  ducked players piids:
+
+  faded out players piids:
+
+  muted player piids due to call/ring:
+
+  banned uids:
+
+
+  muted players (piids) awaiting device connection:
+
+
+  current piid to portId map:
+
+
+### Playback activity
+  12-28 13:53:13:626 new player piid:55 uid/pid:1000/661 package:com.android.dynsystem type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:0
+  12-28 13:53:13:794 new player piid:63 uid/pid:1000/661 package:com.android.dynsystem type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:0
+  12-28 13:53:16:428 new player piid:71 uid/pid:10197/952 package:com.android.systemui type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:0
+  12-30 11:30:02:046 new player piid:79 uid/pid:10197/952 package:com.android.systemui type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:65
+  12-30 11:30:02:056 player piid:79 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+  12-30 11:30:03:127 player piid:79 event:started
+  12-30 11:30:03:643 port updated portId:[15] mapped to player piid:79
+  12-30 11:30:03:685 player piid:79 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+  12-30 11:30:03:685 player piid:79 event:muted updated source:none 
+  12-30 11:30:03:703 player piid:79 event:device updated deviceIds:[2]
+  12-30 11:30:05:840 player piid:79 event:stopped
+  12-30 11:30:05:840 releasing player piid:79, uid:10197
+  12-30 11:30:07:948 new player piid:87 uid/pid:10197/952 package:com.android.systemui type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:73
+  12-30 11:30:07:952 player piid:87 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+  12-30 11:30:08:688 player piid:87 event:started
+  12-30 11:30:08:763 port updated portId:[16] mapped to player piid:87
+  12-30 11:30:08:763 player piid:87 event:device updated deviceIds:[2]
+  12-30 11:30:08:763 player piid:87 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=48000}
+  12-30 11:30:10:586 player piid:87 event:stopped
+  12-30 11:30:10:589 releasing player piid:87, uid:10197
+  12-30 12:00:00:268 new player piid:95 uid/pid:10197/952 package:com.android.systemui type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:81
+  12-30 12:00:00:268 player piid:95 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+  12-30 12:00:00:819 player piid:95 event:started
+  12-30 12:00:00:910 port updated portId:[17] mapped to player piid:95
+  12-30 12:00:00:911 player piid:95 event:muted updated source:none 
+  12-30 12:00:00:919 player piid:95 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=32000}
+  12-30 12:00:00:922 player piid:95 event:device updated deviceIds:[2]
+  12-30 12:00:06:973 player piid:95 event:stopped
+  12-30 12:00:06:977 releasing player piid:95, uid:10197
+
+
+  allowed capture policies:
+  uid: 10149 policy: 2
+  uid: 10237 policy: 2
+## RecordActivityMonitor
+
+
+### Recording Activity
+
+  mHardeningOverride=0
+## Hardening enforcement
+
+## MediaFocusControl
+  has focus policy:false
+
+Audio Focus stack entries (last is top of stack):
+
+
+No external focus policy
+
+
+
+ Notify on duck:  true
+
+
+focus commands as seen by MediaFocusControl
+  12-30 11:30:02:526 requestAudioFocus() from uid/pid 10197/952 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@e8af0f4 callingPack=com.android.systemui req=3 flags=0x0 sdk=37
+  12-30 11:30:05:818 abandonAudioFocus() from uid/pid 10197/952 clientId=android.media.AudioManager@e8af0f4 callingPack=com.android.systemui
+  12-30 11:30:08:138 requestAudioFocus() from uid/pid 10197/952 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@20ac9db callingPack=com.android.systemui req=3 flags=0x0 sdk=37
+  12-30 11:30:10:588 abandonAudioFocus() from uid/pid 10197/952 clientId=android.media.AudioManager@20ac9db callingPack=com.android.systemui
+  12-30 12:00:00:294 requestAudioFocus() from uid/pid 10197/952 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@27b615c callingPack=com.android.systemui req=3 flags=0x0 sdk=37
+  12-30 12:00:06:975 abandonAudioFocus() from uid/pid 10197/952 clientId=android.media.AudioManager@27b615c callingPack=com.android.systemui
+Multi Audio Focus enabled :false
+------------------------------
+AudioFocus isolation - Uid to active focus request:
+<Flag disabled>
+
+
+No additional audio focus environments.
+
+# Routing
+## AudioDeviceBroker
+  Message handler (watch for unhandled messages):
+    Handler (com.android.server.audio.AudioDeviceBroker$BrokerHandler) {2465e6e} @ 125278
+      Looper (AudioDeviceBroker, tid 143) {59d70ec}
+        (MessageQueue is using DeliQueue implementation)
+        (Total messages: 0, polling=true, quitting=false)
+
+    BECOMING_NOISY_INTENT_DEVICES_SET=
+ 0x400 0x800 0x8000000 0x100 0x200 0x80 0x4000000 0x4000 0x2000 0x20000000 0x20000001 0x20000 0x20000002 0x4 0x20000004 0x8
+    Preferred devices for strategy:
+
+    Non-default devices for strategy:
+
+    Connected devices:
+
+    APM Connected device:
+
+    Preferred devices for capture preset:
+
+    Applied devices roles for strategies (from API):
+
+    Applied devices roles for strategies (internal):
+
+    Applied devices roles for presets (from API):
+
+    Applied devices roles for presets (internal:
+
+devices:
+
+  RouteSelectionStack:
+    Mode owner token: null
+    Clients (top of stack first):
+
+  AudioModeSessions:
+    None
+
+  AudioModeSession events:
+
+  Computed Preferred communication device: null
+
+  Applied Preferred communication device: null
+  Active communication device: AudioDeviceAttributes: role:output type:speaker addr: name:sdk_gphone64_x86_64 profiles:[] descriptors:[]
+  mCommunicationStrategyId: 1
+  mAccessibilityStrategyId: 7
+
+  mAudioModeOwner: AudioDeviceBroker$AudioModeInfo[mMode=0, mPid=0, mUid=0, mToken=null]
+
+  mScoManagedByAudio: false
+
+  Bluetooth SCO on, requested: false, applied: false
+
+  Bluetooth A2DP suspended, requested ext: false, requested int: false, applied false
+
+  Bluetooth LE Audio suspended, requested ext: false, requested int: false, applied false
+
+  mBluetoothHeadset: android.bluetooth.BluetoothHeadset@8b05a60
+  mBluetoothHeadsetDevice: null
+  mScoAudioState: SCO_STATE_INACTIVE
+
+  mHearingAid: android.bluetooth.BluetoothHearingAid@d4c46db
+
+  mLeAudio: null
+  mA2dp: android.bluetooth.BluetoothA2dp@f7b1fd5
+  mLeAudioPeripheral: null
+  mVolumeControl: null
+  mSupportsBleHearingAids: false
+  mAvrcpAbsVolSupported: false
+
+## Audio mode: 
+- Requested mode = MODE_NORMAL
+- Actual mode = MODE_NORMAL
+- Mode change count = 0
+- Mode owner: 
+   None
+- Mode owner stack: 
+   Empty
+
+## Routing events
+### Phone state changes
+
+### Device connections
+  12-28 13:53:13:731 setModeOwnerToken: null -> []
+  12-28 13:53:13:735 updateCommunicationRoute, preferredCommunicationDevice: null eventSource: resetBluetoothSco
+  12-28 13:53:14:220 getAvailableCommunicationDevices: no EARPIECE!
+  12-28 13:53:16:004 BT profile service: connecting A2DP profile
+  12-28 13:53:16:007 BT profile A2DP connected to proxy android.bluetooth.BluetoothA2dp@f7b1fd5
+  12-28 13:53:16:027 BT profile service: connecting HEARING_AID profile
+  12-28 13:53:16:029 BT profile service: connecting HEADSET profile
+  12-28 13:53:16:035 BT profile HEARING_AID connected to proxy android.bluetooth.BluetoothHearingAid@d4c46db
+  12-28 13:53:16:039 BT profile HEADSET connected to proxy android.bluetooth.BluetoothHeadset@8b05a60
+
+### Force Uses
+  12-28 13:53:13:334 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-28 13:53:13:334 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+  12-28 13:53:13:358 setForceUse(FOR_SYSTEM, FORCE_NONE) due to AudioService ctor
+  12-28 13:53:13:383 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to updateStreamMuteFromRingerMode() from u/pid:1000/661
+  12-28 13:53:13:794 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to updateStreamMuteFromRingerMode() from u/pid:1000/661
+  12-28 13:53:14:275 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+  12-28 13:53:14:278 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-28 13:53:14:371 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to updateStreamMuteFromRingerMode() from u/pid:1000/661
+  12-28 13:53:23:558 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 11:30:09:803 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 11:30:11:043 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 11:59:40:251 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 12:00:19:449 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to updateStreamMuteFromRingerMode() from u/pid:1000/661
+  12-30 12:00:19:480 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 12:00:19:486 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to updateStreamMuteFromRingerMode() from u/pid:1000/661
+  12-30 12:00:19:488 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 12:00:19:489 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 12:59:40:306 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+  12-30 12:59:40:307 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+
+
+# Volume state
+
+Stream volumes (device: index)
+- STREAM_VOICE_CALL:
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 15
+   streamVolume:3
+   Current: 2 (speaker): 3, 40000000 (default): 3
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_VOICE_CALL
+
+
+- STREAM_SYSTEM (aliased to: STREAM_RING):
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_SYSTEM
+
+
+- STREAM_RING:
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_RING
+
+
+- STREAM_MUSIC:
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_MUSIC
+
+
+- STREAM_ALARM:
+   Muted: true
+   Muted Internally: false
+   Min: 1
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ALARM
+
+
+- STREAM_NOTIFICATION:
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_NOTIFICATION
+
+
+- STREAM_SYSTEM_ENFORCED (aliased to: STREAM_RING):
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ENFORCED_AUDIBLE
+
+
+- STREAM_DTMF (aliased to: STREAM_RING):
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:0
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_DTMF
+
+
+- STREAM_TTS (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_TTS
+
+
+- STREAM_ACCESSIBILITY (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 15
+   streamVolume:6
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ACCESSIBILITY
+
+
+- STREAM_ASSISTANT:
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ASSISTANT
+
+
+
+- mute affected streams = 0x86f
+
+- user mutable streams = 0x82e
+
+Volume Groups (device: index)
+- VOLUME GROUP AUDIO_STREAM_ACCESSIBILITY:
+   Muted: false
+   Min: 1
+   Max: 15
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ACCESSIBILITY 
+- VOLUME GROUP AUDIO_STREAM_ALARM:
+   Muted: false
+   Min: 1
+   Max: 7
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ALARM 
+- VOLUME GROUP AUDIO_STREAM_ASSISTANT:
+   Muted: true
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_ASSISTANT 
+- VOLUME GROUP AUDIO_STREAM_DTMF:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker
+   Streams: STREAM_DTMF 
+- VOLUME GROUP AUDIO_STREAM_ENFORCED_AUDIBLE:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM_ENFORCED 
+- VOLUME GROUP AUDIO_STREAM_MUSIC:
+   Muted: true
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_MUSIC 
+- VOLUME GROUP AUDIO_STREAM_NOTIFICATION:
+   Muted: true
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_NOTIFICATION 
+- VOLUME GROUP AUDIO_STREAM_RING:
+   Muted: true
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_RING 
+- VOLUME GROUP AUDIO_STREAM_SYSTEM:
+   Muted: true
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM 
+- VOLUME GROUP AUDIO_STREAM_TTS:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_TTS 
+- VOLUME GROUP AUDIO_STREAM_VOICE_CALL:
+   Muted: false
+   Min: 1
+   Max: 15
+   Current: 40000000 (default): 3
+   Devices: speaker
+   Streams: STREAM_VOICE_CALL 
+- VOLUME GROUP AUDIO_STREAM_CALL_ASSISTANT:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: telephony_tx
+   Streams: UNKNOWN_STREAM_14 
+
+Ringer mode: 
+- mode (internal) = SILENT
+- mode (external) = SILENT
+- zen mode:ZEN_MODE_NO_INTERRUPTIONS
+- ringer mode affected streams = 0x9be (STREAM_SYSTEM,STREAM_RING,STREAM_MUSIC,STREAM_ALARM,STREAM_NOTIFICATION,STREAM_SYSTEM_ENFORCED,STREAM_DTMF,STREAM_ASSISTANT)
+- ringer mode muted streams = 0x9be (STREAM_SYSTEM,STREAM_RING,STREAM_MUSIC,STREAM_ALARM,STREAM_NOTIFICATION,STREAM_SYSTEM_ENFORCED,STREAM_DTMF,STREAM_ASSISTANT)
+- delegate = ZenModeHelper
+
+## Volume events
+### Volume changes
+  12-28 13:53:13:339 updateIndexFactors() stream:0 index min/max:1/15 indexStepFactor:3.5
+  12-28 13:53:13:339 updateIndexFactors() stream:1 index min/max:0/7 indexStepFactor:1.0
+  12-28 13:53:13:340 updateIndexFactors() stream:2 index min/max:0/7 indexStepFactor:1.0
+  12-28 13:53:13:340 updateIndexFactors() stream:3 index min/max:0/15 indexStepFactor:1.0
+  12-28 13:53:13:341 updateIndexFactors() stream:4 index min/max:1/7 indexStepFactor:1.0
+  12-28 13:53:13:341 updateIndexFactors() stream:5 index min/max:0/7 indexStepFactor:1.0
+  12-28 13:53:13:342 updateIndexFactors() stream:7 index min/max:0/7 indexStepFactor:1.0
+  12-28 13:53:13:342 updateIndexFactors() stream:8 index min/max:0/15 indexStepFactor:1.0
+  12-28 13:53:13:342 updateIndexFactors() stream:9 index min/max:0/15 indexStepFactor:1.0
+  12-28 13:53:13:342 updateIndexFactors() stream:10 index min/max:1/15 indexStepFactor:1.0
+  12-28 13:53:13:343 updateIndexFactors() stream:11 index min/max:0/15 indexStepFactor:1.0
+  12-28 13:53:13:521 setRingerMode internal to 2, caller=AudioSvc.setRingerModeDelegate, delegateModified=2
+  12-30 12:00:19:458 setRingerMode internal to 0, caller=ZenModeHelper, delegateModified=0
+
+### Mute commands
+  12-28 13:53:13:357 RingerZenMutedStreams 0x0 from onInitStreamsAndVolumes
+  12-28 13:53:13:357 RingerZenMutedStreams 0x0 from updateStreamMuteFromRingerMode
+  12-28 13:53:13:740 RingerZenMutedStreams 0x0 from updateStreamMuteFromRingerMode
+  12-28 13:53:14:371 RingerZenMutedStreams 0x0 from updateStreamMuteFromRingerMode
+  12-30 12:00:19:427 STREAM_ASSISTANT muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:435 STREAM_NOTIFICATION muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:437 STREAM_ALARM muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:439 STREAM_MUSIC muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:440 STREAM_RING muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:441 STREAM_SYSTEM muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:441 RingerZenMutedStreams 0x83e from updateStreamMuteFromRingerMode
+  12-30 12:00:19:450 STREAM_DTMF muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:451 STREAM_SYSTEM_ENFORCED muting by updateStreamMuteFromRingerMode
+  12-30 12:00:19:458 RingerZenMutedStreams 0x9be from updateStreamMuteFromRingerMode
+
+## Absolute Vol
+  absolute volume devices=
+  adjust-only absolute volume devices=
+Absolute volume devices with their volume driving streams:
+Device type: 0x10, driving stream 0
+Device type: 0x8000000, driving stream 3
+Device type: 0x20, driving stream 0
+Device type: 0x20000000, driving stream 3
+Device type: 0x20000001, driving stream 3
+Device type: 0x20000002, driving stream 3
+Device type: 0x20000004, driving stream 3
+  pre-scale for bluetooth absolute volume = disabled
+
+  AbsoluteVolumeRampHelperState:
+    mPositiveSlewRate: 20
+    mNegativeSlewRate: 1000
+    mRampFrequencyMs: 150
+    mLastSentAbsVolIndex: -1
+    mLastSentAbsVolStreamType: -1
+    mLastAbsVolumeDevice: null
+    Ramp Active: false
+## SoundDoseHelper
+  mEnableCsd=false
+  mSafeMediaVolumeState=SAFE_MEDIA_VOLUME_DISABLED
+  mSafeMediaVolumeIndex=100
+  mSafeMediaVolumeIndex[4]=100
+  mSafeMediaVolumeIndex[8]=100
+  mSafeMediaVolumeIndex[128]=-1
+  mSafeMediaVolumeIndex[256]=-1
+  mSafeMediaVolumeIndex[67108864]=30
+  mSafeMediaVolumeIndex[536870912]=-1
+  mSafeMediaVolumeIndex[536870914]=-1
+  mSafeMediaVolumeDbfs=-37.0
+  mMusicActiveMs=0
+  mMcc=310
+  mPendingVolumeCommand=null
+
+CSD updates
+
+## Loudness alignment
+
+Registered clients:
+
+
+Loudness updates
+
+
+# Misc state
+  mUseVolumeGroupAliases=false
+  mVolumeController=VolumeController(android.os.BinderProxy@fcfe90f,mVisible=false)
+  sIndependentA11yVolume=false
+  mCameraSoundForced=false
+  mHasVibrator=true
+  mVolumePolicy=VolumePolicy[volumeDownToEnterSilent=false,volumeUpToExitSilent=false,doNotDisturbWhenSilent=false,vibrateToSilentDebounce=400]
+  mAvrcpAbsVolSupported=false
+  mBtScoOnByApp=false
+  mIsSingleVolume=false
+  mUseFixedVolume=false
+  mNotifAliasRing=false
+  mFixedVolumeDevices=0x800,0x200000
+  mFullVolumeDevices=0x40000,0x40001,0x80000
+  mMainType=0x0
+  mBluetoothName=null
+  mExtVolumeController=null
+  mHdmiAudioSystemClient=null
+  mHdmiPlaybackClient=null
+  mHdmiTvClient=null
+  mHdmiSystemAudioSupported=false
+  mHdmiCecVolumeControlEnabled=false
+  mIsCallScreeningModeSupported=false
+  mic mute FromSwitch=false FromRestrictions=false FromApi=false from system=false
+  mMasterMute=false
+  supportsBluetoothVariableLatency=false
+  isBluetoothVariableLatencyEnabled=true
+
+## Tracked uids
+  No accessibility service Uids.
+  Assistant service UIDs:
+  - 10149
+
+# Audio Policies
+Audio policies:
+android.media.audiopolicy.AudioPolicyConfig:
+0 AudioMix, reg:32:ap:0
+ Uid Device Affinities:
+ UserId Device Affinities:
+ Proxy:
+   is focus policy= false
+   media projection= null
+
+## Dynamic policy events
+  12-28 13:53:13:548 registerAudioPolicy for android.media.audiopolicy.AudioPolicy$1@cfbcd4f u/pid:1000/661 with config:reg:32:ap:0 for virtual deviceId: 0 isFocusPolicy:false isTestFocusPolicy:false
+
+
+# SoundEffects
+  Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.SoundEffectsHelper$SfxHandler) {522fd9c} @ 125281
+    Looper (AS.SfxWorker, tid 145) {bd3b3a5}
+      (MessageQueue is using DeliQueue implementation)
+      (Total messages: 0, polling=true, quitting=false)
+  Default attenuation (dB): -6
+Sound Effects Loading
+  12-28 13:53:13:794 effects loading started
+  12-28 13:53:13:853 effect Effect_Tick.ogg loaded
+  12-28 13:53:13:886 effect KeypressStandard.ogg loaded
+  12-28 13:53:13:915 effect KeypressDelete.ogg loaded
+  12-28 13:53:13:920 effect KeypressSpacebar.ogg loaded
+  12-28 13:53:13:995 effect KeypressInvalid.ogg loaded
+  12-28 13:53:14:015 effect KeypressReturn.ogg loaded
+  12-28 13:53:14:015 effects loading completed
+
+
+# Spatial audio
+mHasSpatializerEffect:false (effect present)
+isSpatializerEnabled:false (routing dependent)
+SpatializerHelper:
+	mState:1
+	mSpatLevel:0
+	mCapableSpatLevel:0
+	spatialized speaker masks: none
+	mIsHeadTrackingSupported:false
+	supported head tracking modes:
+	mDesiredHeadTrackingMode:HEAD_TRACKING_MODE_RELATIVE_WORLD
+	mActualHeadTrackingMode:HEAD_TRACKING_MODE_UNSUPPORTED
+	headtracker available:false
+	supports binaural:false / transaural:false
+	mSpatOutput:0
+	has FEATURE_AUDIO_SPATIAL_HEADTRACKING_LOW_LATENCY:false
+	mBinauralEnabledDefault:true
+	mTransauralEnabledDefault:true
+	mDeviceToGroupId:{}
+	mGroupToConnectedDevices:{}
+
+## Spatial audio events
+  12-28 13:53:13:358 init effectExpected=false
+  12-28 13:53:13:358 init(): setting state to STATE_NOT_SUPPORTED due to effect not expected
+  12-28 13:53:13:358 setFeatureEnabled(false) was featureEnabled:false
+
+
+# Flags
+	android.media.audio.assistant_volume_control:true
+	android.media.audio.autoPublicVolumeApiHardening:true
+	android.media.audio.featureSpatialAudioHeadtrackingLowLatency:true
+	android.media.audio.focusFreezeTestApi:true
+	com.android.media.audio.disablePrescaleAbsoluteVolume:true
+	android.media.audio.ringtoneUserUriCheck:true
+	android.media.audio.roForegroundAudioControl:true
+	android.media.audio.scoManagedByAudio:true
+	com.android.media.audio.absVolumeStreamAlwaysMax - reverted
+	com.android.media.audio.audioServiceRoutingCacheSharedMemory:false
+	com.android.media.audio.audioStreamBtScoCleanup:true
+	com.android.media.audio.equalScoHaVcIndexRange:true
+	com.android.media.audio.persistModeAssistantVolumeCache - reverted
+	com.android.media.audio.muteNotAliasedPc:true
+	com.android.media.audio.stickyMuteOnPc:false
+	com.android.media.audio.ringMyCar:true
+	com.android.media.audio.streamAssistantNotAliasedToMusic:true
+	android.media.audio.manageAssistantAudioPermissionSpecial:true
+	android.media.audio.Flags.concurrentAudioRecordBypassPermission:true
+	com.android.media.audio.optimizeBtDeviceSwitch:true
+	android.media.audio.unifyAbsoluteVolumeManagement:true
+	android.media.audiopolicy.Flags.multi_zone_audio:true
+	android.media.audio.Flags.bleHearingAidDevice:true
+	android.media.audio.Flags.blePeripheralDevices:true
+	com.android.media.audio.Flags.bleHearingAidDeviceImpl:false
+	com.android.media.audio.Flags.dropExtVolumeOnModeSwitch:true
+	com.android.media.audio.Flags.absoluteVolumeRampOnStreamSwitch:true
+
+# Native state caching
+Supported System Usages
+	USAGE_CALL_ASSISTANT
+- AUDIO PRODUCT STRATEGIES:
+  
+    Name: STRATEGY_MEDIA Id: 0 ZoneId: 0
+    Legacy Stream Type: 3 Volume Group Id: 6
+    -AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+    -AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+    -AudioAttributes: usage=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+    -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+    Legacy Stream Type: 1 Volume Group Id: 11
+    -AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_PHONE Id: 1 ZoneId: 0
+    Legacy Stream Type: 0 Volume Group Id: 13
+    -AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_SONIFICATION Id: 2 ZoneId: 0
+    Legacy Stream Type: 2 Volume Group Id: 10
+    -AudioAttributes: usage=USAGE_NOTIFICATION_RINGTONE content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+    Legacy Stream Type: 4 Volume Group Id: 2
+    -AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_SONIFICATION_RESPECTFUL Id: 3 ZoneId: 0
+    Legacy Stream Type: 5 Volume Group Id: 7
+    -AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+    -AudioAttributes: usage=USAGE_NOTIFICATION_EVENT content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_DTMF Id: 4 ZoneId: 0
+    Legacy Stream Type: 8 Volume Group Id: 4
+    -AudioAttributes: usage=USAGE_VOICE_COMMUNICATION_SIGNALLING content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_ENFORCED_AUDIBLE Id: 5 ZoneId: 0
+    Legacy Stream Type: 7 Volume Group Id: 5
+    -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x801(FLAG_AUDIBILITY_ENFORCED+FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_TRANSMITTED_THROUGH_SPEAKER Id: 6 ZoneId: 0
+    Legacy Stream Type: 9 Volume Group Id: 12
+    -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x808(FLAG_BEACON+FLAG_MUTE_HAPTIC)  tags= bundle=null
+    -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_ULTRASOUND flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+    -AudioAttributes: usage=USAGE_SPEAKER_CLEANUP content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_ACCESSIBILITY Id: 7 ZoneId: 0
+    Legacy Stream Type: 10 Volume Group Id: 1
+    -AudioAttributes: usage=USAGE_ASSISTANCE_ACCESSIBILITY content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_REROUTING Id: 8 ZoneId: 0 (Internal)
+    Legacy Stream Type: 12 Volume Group Id: 9
+    -AudioAttributes: usage=unknown usage 15 content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags=reserved_internal_strategy bundle=null    
+  
+    Name: STRATEGY_CALL_ASSISTANT Id: 9 ZoneId: 0
+    Legacy Stream Type: 14 Volume Group Id: 14
+    -AudioAttributes: usage=USAGE_CALL_ASSISTANT content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+  
+    Name: STRATEGY_PATCH Id: 10 ZoneId: 0 (Internal)
+    Legacy Stream Type: 13 Volume Group Id: 8
+    -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags=reserved_internal_strategy bundle=null    
+  
+    Name: STRATEGY_ASSISTANT Id: 11 ZoneId: 0
+    Legacy Stream Type: 11 Volume Group Id: 3
+    -AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null    
+
+- AUDIO VOLUME GROUPS:
+  
+    Name: AUDIO_STREAM_ACCESSIBILITY Id: 1
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_ASSISTANCE_ACCESSIBILITY content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 10 }
+  
+    Name: AUDIO_STREAM_ALARM Id: 2
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 4 }
+  
+    Name: AUDIO_STREAM_ASSISTANT Id: 3
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 11 }
+  
+    Name: AUDIO_STREAM_DTMF Id: 4
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_VOICE_COMMUNICATION_SIGNALLING content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 8 }
+  
+    Name: AUDIO_STREAM_ENFORCED_AUDIBLE Id: 5
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x801(FLAG_AUDIBILITY_ENFORCED+FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 7 }
+  
+    Name: AUDIO_STREAM_MUSIC Id: 6
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+            -AudioAttributes: usage=USAGE_GAME content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+            -AudioAttributes: usage=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+            -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 3 }
+  
+    Name: AUDIO_STREAM_NOTIFICATION Id: 7
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+            -AudioAttributes: usage=USAGE_NOTIFICATION_EVENT content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 5 }
+  
+    Name: AUDIO_STREAM_RING Id: 10
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_NOTIFICATION_RINGTONE content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 2 }
+  
+    Name: AUDIO_STREAM_SYSTEM Id: 11
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 1 }
+  
+    Name: AUDIO_STREAM_TTS Id: 12
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x808(FLAG_BEACON+FLAG_MUTE_HAPTIC)  tags= bundle=null
+            -AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_ULTRASOUND flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+            -AudioAttributes: usage=USAGE_SPEAKER_CLEANUP content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 9 }
+  
+    Name: AUDIO_STREAM_VOICE_CALL Id: 13
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 0 }
+  
+    Name: AUDIO_STREAM_CALL_ASSISTANT Id: 14
+        Supported Audio Attributes:
+            -AudioAttributes: usage=USAGE_CALL_ASSISTANT content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null
+        Supported Legacy Stream Types: { 14 }
+
+
+
+
+mUserIdToZoneMap:
+
+AudioSystemAdapter:
+ last cache clear time: 12-30 12:59:40:307
+ mDevicesForAttrCache:
+	AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x801(FLAG_AUDIBILITY_ENFORCED+FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANCE_ACCESSIBILITY content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_ACCESSIBILITY(10)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION_RINGTONE content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_RING(2)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_VOICE_CALL(0)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION_SIGNALLING content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_DTMF(8)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x808(FLAG_BEACON+FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null forVolume: true stream: STREAM_ASSISTANT(11)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+
+12-30 12:59:45.098   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105374, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10116, f3=[97, 110, 100, 114, 111, 105, 100, 46, 100, 97, 116, 97, 98, 97, 115, 101, 46, 73, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f4=[111, 110, 67, 104, 97, 110, 103, 101, 69, 116, 99], f5=65, f6=47679, f7=2, f8=0, f9=1411382805, f10=4, f11=65, f12=1131, f13=0, f14=0, f16=0, f17=0, f18=9804, f19=0, f20=65}]}, evaluation decision: false
+12-30 12:59:45.098   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105375, uid=10158, payload=Bundle[{atom_id=1090, f1=10158, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=1, f6=142, f7=0, f8=0, f9=20164, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=252, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:45.099   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105375, uid=10158, payload=Bundle[{atom_id=1090, f1=10158, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=2, f6=222, f7=0, f8=0, f9=24644, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=4, f18=432, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:45.102   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105375, uid=10189, payload=Bundle[{atom_id=1090, f1=10189, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=3, f6=403, f7=0, f8=0, f9=60045, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=568, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:45.103   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105379, uid=10227, payload=Bundle[{atom_id=1090, f1=10227, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=11, f6=1960, f7=0, f8=0, f9=486382, f10=2, f11=270, f12=36612, f13=0, f14=0, f16=0, f17=1, f18=1812, f19=0, f20=11}]}, evaluation decision: false
+12-30 12:59:45.104   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105380, uid=10160, payload=Bundle[{atom_id=1090, f1=10160, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 110, 101, 116, 46, 73, 67, 111, 110, 110, 101, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 78, 101, 116, 119, 111, 114, 107, 73, 110, 102, 111, 70, 111, 114, 85, 105, 100], f5=2, f6=90, f7=0, f8=0, f9=5508, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=4, f18=208, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:45.108   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105384, uid=10158, payload=Bundle[{atom_id=1090, f1=10158, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 85, 115, 101, 114, 85, 110, 108, 111, 99, 107, 105, 110, 103, 79, 114, 85, 110, 108, 111, 99, 107, 101, 100], f5=2, f6=19, f7=0, f8=0, f9=193, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=4, f18=136, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:45.108   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105384, uid=2000, payload=Bundle[{atom_id=1090, f1=2000, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 115, 116, 111, 114, 97, 103, 101, 46, 73, 83, 116, 111, 114, 97, 103, 101, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 67, 101, 83, 116, 111, 114, 97, 103, 101, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=11, f7=0, f8=0, f9=121, f10=1, f11=10, f12=100, f13=0, f14=0, f16=1, f17=4, f18=92, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:45.111   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105387, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 115, 116, 111, 114, 97, 103, 101, 46, 73, 83, 116, 111, 114, 97, 103, 101, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 67, 101, 83, 116, 111, 114, 97, 103, 101, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=13, f7=0, f8=0, f9=169, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=1, f18=92, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:45.111   661  1932 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105387, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10116, f3=[97, 110, 100, 114, 111, 105, 100, 46, 110, 101, 116, 46, 73, 78, 101, 116, 119, 111, 114, 107, 80, 111, 108, 105, 99, 121, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 77, 101, 116, 101, 114, 101, 100, 73, 102, 97, 99, 101, 115, 67, 104, 97, 110, 103, 101, 100], f5=5, f6=54, f7=0, f8=0, f9=718, f10=1, f11=9, f12=81, f13=0, f14=0, f16=0, f17=1, f18=540, f19=0, f20=5}]}, evaluation decision: false
+12-30 12:59:45.335  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:45.344   661  1904 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105621, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10227, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 99, 104, 101, 100, 117, 108, 101, 82, 101, 103, 105, 115, 116, 101, 114, 101, 100, 82, 101, 99, 101, 105, 118, 101, 114], f5=1, f6=63, f7=0, f8=0, f9=3969, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=908, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:45.344   661  1904 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=105621, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10158, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 99, 104, 101, 100, 117, 108, 101, 82, 101, 103, 105, 115, 116, 101, 114, 101, 100, 82, 101, 99, 101, 105, 118, 101, 114], f5=1, f6=96, f7=0, f8=0, f9=9216, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=340, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:45.803   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=106079, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10158, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 101, 116, 80, 114, 111, 99, 101, 115, 115, 83, 116, 97, 116, 101], f5=3, f6=26, f7=0, f8=0, f9=234, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=4, f18=252, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:45.803   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=106079, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=19, f6=62850, f7=0, f8=0, f9=1714541098, f10=2, f11=764, f12=295546, f13=0, f14=0, f16=0, f17=0, f18=12112, f19=0, f20=19}]}, evaluation decision: false
+12-30 12:59:45.803   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=106079, uid=10158, payload=Bundle[{atom_id=1090, f1=10158, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=3, f6=131242, f7=0, f8=0, f9=17182768194, f10=1, f11=42, f12=1764, f13=0, f14=0, f16=0, f17=3, f18=312, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:45.803   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=106080, uid=10176, payload=Bundle[{atom_id=1090, f1=10176, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=2, f6=24440, f7=0, f8=0, f9=575910952, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=208, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:45.803   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=106080, uid=10109, payload=Bundle[{atom_id=1090, f1=10109, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=2, f6=169, f7=0, f8=0, f9=14365, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=316, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:45.804   661   974 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=106080, uid=10160, payload=Bundle[{atom_id=1090, f1=10160, f2=1000, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 105, 110, 116, 101, 114, 110, 97, 108, 46, 97, 112, 112, 46, 73, 66, 97, 116, 116, 101, 114, 121, 83, 116, 97, 116, 115], f4=[105, 115, 67, 104, 97, 114, 103, 105, 110, 103], f5=1, f6=42, f7=0, f8=0, f9=1764, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=96, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:45.859  1179  1390 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-30 12:59:45.860  1179  1390 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/notification_volume) in: 2
+12-30 12:59:45.874  1179  2693 D SliceBuilder: Creating slice for: com.android.settings.notification.MediaVolumePreferenceController
+12-30 12:59:45.882  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:46.062  1179  1187 D SliceBuilder: Creating slice for: com.android.settings.notification.CallVolumePreferenceController
+12-30 12:59:46.082  1179  1187 D SliceBuilder: Creating slice for: com.android.settings.notification.SeparateRingVolumePreferenceController
+12-30 12:59:46.090  1179  1391 D SliceBuilder: Creating slice for: com.android.settings.notification.NotificationVolumePreferenceController
+12-30 12:59:46.098  1179  2693 D SliceBuilder: Creating slice for: com.android.settings.notification.AlarmVolumePreferenceController
+12-30 12:59:46.130  1179  1187 D VolumeSliceHelper: Unregistering uri broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-30 12:59:46.132  1179  2693 D SliceBuilder: Creating slice for: com.android.settings.notification.AssistantVolumePreferenceController
+12-30 12:59:46.461  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:46.948   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=107224, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10158, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 106, 111, 98, 46, 73, 74, 111, 98, 83, 101, 114, 118, 105, 99, 101], f4=[115, 116, 97, 114, 116, 74, 111, 98], f5=6, f6=278, f7=0, f8=0, f9=13968, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=1, f18=960, f19=0, f20=6}]}, evaluation decision: false
+12-30 12:59:46.948   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=107225, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10158, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 101, 116, 80, 114, 111, 99, 101, 115, 115, 83, 116, 97, 116, 101], f5=5, f6=34, f7=0, f8=0, f9=298, f10=1, f11=9, f12=81, f13=0, f14=0, f16=0, f17=0, f18=420, f19=0, f20=5}]}, evaluation decision: false
+12-30 12:59:46.948   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=107225, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10158, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 101, 116, 80, 114, 111, 99, 101, 115, 115, 83, 116, 97, 116, 101], f5=5, f6=10448, f7=0, f8=0, f9=108597462, f10=1, f11=5, f12=25, f13=0, f14=0, f16=0, f17=3, f18=420, f19=0, f20=5}]}, evaluation decision: false
+12-30 12:59:46.949   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=107225, uid=10116, payload=Bundle[{atom_id=1090, f1=10116, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=13, f6=119892, f7=0, f8=0, f9=4748210856, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=5012, f19=0, f20=13}]}, evaluation decision: false
+12-30 12:59:46.949   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=107225, uid=10116, payload=Bundle[{atom_id=1090, f1=10116, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=11, f6=18883, f7=0, f8=0, f9=187439445, f10=1, f11=157, f12=24649, f13=0, f14=0, f16=1, f17=1, f18=1860, f19=0, f20=11}]}, evaluation decision: false
+12-30 12:59:46.949   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=107225, uid=10227, payload=Bundle[{atom_id=1090, f1=10227, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=9, f6=31246, f7=0, f8=0, f9=866521404, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=1476, f19=0, f20=9}]}, evaluation decision: false
+12-30 12:59:46.949   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=107226, uid=10189, payload=Bundle[{atom_id=1090, f1=10189, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 84, 104, 101, 114, 109, 97, 108, 83, 101, 114, 118, 105, 99, 101], f4=[103, 101, 116, 67, 117, 114, 114, 101, 110, 116, 84, 104, 101, 114, 109, 97, 108, 83, 116, 97, 116, 117, 115], f5=1, f6=83, f7=0, f8=0, f9=6889, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=72, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:46.963  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:47.483  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:47.857   661  1920 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=108134, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=3, f6=24919, f7=0, f8=0, f9=565513293, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=312, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:47.858   661  1920 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=108134, uid=10189, payload=Bundle[{atom_id=1090, f1=10189, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=2, f6=161265, f7=0, f8=0, f9=18769183997, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=208, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:47.876   661  1920 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=108153, uid=10164, payload=Bundle[{atom_id=1090, f1=10164, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 97, 100, 109, 105, 110, 46, 73, 68, 101, 118, 105, 99, 101, 80, 111, 108, 105, 99, 121, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 80, 114, 111, 102, 105, 108, 101, 79, 119, 110, 101, 114, 65, 115, 85, 115, 101, 114], f5=1, f6=118, f7=0, f8=0, f9=13924, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=100, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:47.877   661  1920 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=108153, uid=10168, payload=Bundle[{atom_id=1090, f1=10168, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=1, f6=126, f7=0, f8=0, f9=15876, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=176, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:47.877   661  1920 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=108153, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 104, 97, 114, 100, 119, 97, 114, 101, 46, 117, 115, 98, 46, 73, 85, 115, 98, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 68, 101, 118, 105, 99, 101, 76, 105, 115, 116], f5=1, f6=9, f7=0, f8=0, f9=81, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=84, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:47.878   661  1920 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=108153, uid=10168, payload=Bundle[{atom_id=1090, f1=10168, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 85, 115, 101, 114, 85, 110, 108, 111, 99, 107, 105, 110, 103, 79, 114, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=14, f7=0, f8=0, f9=196, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=68, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:48.091  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:48.803   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=109079, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=6, f6=244235, f7=0, f8=0, f9=37774593603, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=4, f18=624, f19=0, f20=6}]}, evaluation decision: false
+12-30 12:59:48.803   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=109080, uid=10168, payload=Bundle[{atom_id=1090, f1=10168, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=2, f6=295, f7=0, f8=0, f9=45497, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=392, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:48.803   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=109080, uid=10150, payload=Bundle[{atom_id=1090, f1=10150, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 85, 115, 101, 114, 85, 110, 108, 111, 99, 107, 105, 110, 103, 79, 114, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=9, f7=0, f8=0, f9=81, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=4, f18=68, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:48.804   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=109080, uid=10154, payload=Bundle[{atom_id=1090, f1=10154, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 85, 115, 101, 114, 85, 110, 108, 111, 99, 107, 105, 110, 103, 79, 114, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=12, f7=0, f8=0, f9=144, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=68, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:48.850  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:49.369  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:49.790  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:50.212  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:50.465   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=110741, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10116, f3=[97, 110, 100, 114, 111, 105, 100, 46, 100, 97, 116, 97, 98, 97, 115, 101, 46, 73, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f4=[111, 110, 67, 104, 97, 110, 103, 101, 69, 116, 99], f5=25, f6=434, f7=0, f8=0, f9=10046, f10=5, f11=95, f12=2089, f13=0, f14=0, f16=0, f17=1, f18=3768, f19=0, f20=25}]}, evaluation decision: false
+12-30 12:59:50.465   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=110742, uid=10176, payload=Bundle[{atom_id=1090, f1=10176, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=2, f6=238, f7=0, f8=0, f9=28772, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=608, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:50.466   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=110742, uid=10189, payload=Bundle[{atom_id=1090, f1=10189, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 98, 97, 99, 107, 117, 112, 46, 73, 66, 97, 99, 107, 117, 112, 77, 97, 110, 97, 103, 101, 114], f4=[100, 97, 116, 97, 67, 104, 97, 110, 103, 101, 100], f5=1, f6=89, f7=0, f8=0, f9=7921, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=152, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:50.466   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=110742, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 105, 110, 116, 101, 114, 110, 97, 108, 46, 119, 105, 100, 103, 101, 116, 46, 73, 76, 111, 99, 107, 83, 101, 116, 116, 105, 110, 103, 115], f4=[103, 101, 116, 75, 101, 121], f5=1, f6=1415, f7=0, f8=0, f9=2002225, f10=1, f11=299, f12=89401, f13=0, f14=0, f16=0, f17=3, f18=276, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:50.636  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:51.057  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:51.479  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:51.878   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112155, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=1066, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 83, 116, 97, 116, 115, 100], f4=[115, 101, 116, 65, 99, 116, 105, 118, 101, 67, 111, 110, 102, 105, 103, 115, 67, 104, 97, 110, 103, 101, 100, 79, 112, 101, 114, 97, 116, 105, 111, 110], f5=1, f6=82, f7=0, f8=0, f9=6724, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=88, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:51.879   661  1916 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112155, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10154, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 101, 116, 80, 114, 111, 99, 101, 115, 115, 83, 116, 97, 116, 101], f5=3, f6=13348, f7=0, f8=0, f9=177476024, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=1, f18=252, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:51.879   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112155, uid=10150, payload=Bundle[{atom_id=1090, f1=10150, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=3, f6=56925, f7=0, f8=0, f9=1120514123, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=312, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:51.880   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112156, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 98, 97, 99, 107, 117, 112, 46, 73, 66, 97, 99, 107, 117, 112, 77, 97, 110, 97, 103, 101, 114], f4=[100, 97, 116, 97, 67, 104, 97, 110, 103, 101, 100], f5=3, f6=266, f7=0, f8=0, f9=24166, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=408, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:51.880   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112156, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 105, 110, 116, 101, 114, 110, 97, 108, 46, 97, 112, 112, 46, 73, 65, 112, 112, 79, 112, 115, 83, 101, 114, 118, 105, 99, 101], f4=[99, 104, 101, 99, 107, 79, 112, 101, 114, 97, 116, 105, 111, 110, 82, 97, 119, 70, 111, 114, 68, 101, 118, 105, 99, 101], f5=4, f6=205, f7=0, f8=0, f9=11529, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=656, f19=0, f20=4}]}, evaluation decision: false
+12-30 12:59:51.880   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112157, uid=10155, payload=Bundle[{atom_id=1090, f1=10155, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=2, f6=564, f7=0, f8=0, f9=180266, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=4, f18=208, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:51.881   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112157, uid=10163, payload=Bundle[{atom_id=1090, f1=10163, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=2, f6=232, f7=0, f8=0, f9=29362, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=372, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:51.881   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112157, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 112, 109, 46, 73, 80, 97, 99, 107, 97, 103, 101, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 83, 121, 115, 116, 101, 109, 65, 118, 97, 105, 108, 97, 98, 108, 101, 70, 101, 97, 116, 117, 114, 101, 115], f5=1, f6=62, f7=0, f8=0, f9=3844, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=88, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:51.881   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112158, uid=10163, payload=Bundle[{atom_id=1090, f1=10163, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 85, 115, 101, 114, 85, 110, 108, 111, 99, 107, 105, 110, 103, 79, 114, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=14, f7=0, f8=0, f9=196, f10=1, f11=13, f12=169, f13=0, f14=0, f16=1, f17=4, f18=68, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:51.881   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=112158, uid=10150, payload=Bundle[{atom_id=1090, f1=10150, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 112, 114, 111, 102, 105, 108, 105, 110, 103, 46, 97, 110, 111, 109, 97, 108, 121, 46, 73, 65, 110, 111, 109, 97, 108, 121, 68, 101, 116, 101, 99, 116, 111, 114, 83, 101, 114, 118, 105, 99, 101], f4=[115, 101, 116, 82, 117, 108, 101, 115], f5=1, f6=66543, f7=0, f8=0, f9=4427970849, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=29564, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:51.901  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:52.324  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:52.747  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:53.172  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:53.594  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:53.637  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 12:59:53.637  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 12:59:53.638  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 12:59:53.638  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 12:59:53.638  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 12:59:53.638  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 12:59:53.674   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113950, uid=1001, payload=Bundle[{atom_id=1090, f1=1001, f2=1000, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 105, 110, 116, 101, 114, 110, 97, 108, 46, 97, 112, 112, 46, 73, 65, 112, 112, 79, 112, 115, 83, 101, 114, 118, 105, 99, 101], f4=[99, 104, 101, 99, 107, 79, 112, 101, 114, 97, 116, 105, 111, 110, 82, 97, 119, 70, 111, 114, 68, 101, 118, 105, 99, 101], f5=1, f6=62, f7=0, f8=0, f9=3844, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=220, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:53.674   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113951, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10154, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 101, 116, 80, 114, 111, 99, 101, 115, 115, 83, 116, 97, 116, 101], f5=8, f6=46, f7=0, f8=0, f9=352, f10=1, f11=9, f12=81, f13=0, f14=0, f16=0, f17=0, f18=672, f19=0, f20=8}]}, evaluation decision: false
+12-30 12:59:53.674   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113951, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1073, f3=[97, 110, 100, 114, 111, 105, 100, 46, 110, 101, 116, 46, 73, 84, 101, 116, 104, 101, 114, 105, 110, 103, 67, 111, 110, 110, 101, 99, 116, 111, 114], f4=[105, 115, 84, 101, 116, 104, 101, 114, 105, 110, 103, 83, 117, 112, 112, 111, 114, 116, 101, 100], f5=5, f6=7006, f7=0, f8=0, f9=11990836, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=1220, f19=0, f20=5}]}, evaluation decision: false
+12-30 12:59:53.675   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113951, uid=10154, payload=Bundle[{atom_id=1090, f1=10154, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=9, f6=51043, f7=0, f8=0, f9=1264017905, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=5356, f19=0, f20=9}]}, evaluation decision: false
+12-30 12:59:53.675   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113951, uid=10163, payload=Bundle[{atom_id=1090, f1=10163, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=2, f6=5458, f7=0, f8=0, f9=28414882, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=1728, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:53.675   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113951, uid=10165, payload=Bundle[{atom_id=1090, f1=10165, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=2, f6=1466, f7=0, f8=0, f9=1492276, f10=1, f11=245, f12=60025, f13=0, f14=0, f16=1, f17=3, f18=208, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:53.676   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113952, uid=10168, payload=Bundle[{atom_id=1090, f1=10168, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=9, f6=63997, f7=0, f8=0, f9=1198505161, f10=1, f11=232, f12=53824, f13=0, f14=0, f16=0, f17=4, f18=936, f19=0, f20=9}]}, evaluation decision: false
+12-30 12:59:53.676   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113952, uid=10189, payload=Bundle[{atom_id=1090, f1=10189, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=9, f6=26889, f7=0, f8=0, f9=415131451, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=936, f19=0, f20=9}]}, evaluation decision: false
+12-30 12:59:53.676   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113953, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 77, 97, 110, 97, 103, 101, 114], f4=[100, 101, 108, 101, 116, 101, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 67, 104, 97, 110, 110, 101, 108, 71, 114, 111, 117, 112], f5=3, f6=104, f7=0, f8=0, f9=4554, f10=1, f11=27, f12=729, f13=0, f14=0, f16=0, f17=3, f18=612, f19=0, f20=3}]}, evaluation decision: false
+12-30 12:59:53.676   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=113953, uid=10116, payload=Bundle[{atom_id=1090, f1=10116, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=12, f6=3581, f7=0, f8=0, f9=3151741, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=2020, f19=0, f20=12}]}, evaluation decision: false
+12-30 12:59:54.031  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:54.454  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:54.876  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:54.939   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115215, uid=10163, payload=Bundle[{atom_id=1090, f1=10163, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=1, f6=84, f7=0, f8=0, f9=7056, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=244, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:54.940   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115216, uid=10180, payload=Bundle[{atom_id=1090, f1=10180, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=1, f6=98, f7=0, f8=0, f9=9604, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=192, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:54.940   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115216, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=6, f6=454, f7=0, f8=0, f9=45112, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=4, f18=1032, f19=0, f20=6}]}, evaluation decision: false
+12-30 12:59:54.940   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115216, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 112, 109, 46, 118, 101, 114, 105, 102, 121, 46, 100, 111, 109, 97, 105, 110, 46, 73, 68, 111, 109, 97, 105, 110, 86, 101, 114, 105, 102, 105, 99, 97, 116, 105, 111, 110, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 68, 111, 109, 97, 105, 110, 86, 101, 114, 105, 102, 105, 99, 97, 116, 105, 111, 110, 73, 110, 102, 111], f5=13, f6=2616, f7=1, f8=0, f9=1438458, f10=1, f11=152, f12=23104, f13=0, f14=0, f16=0, f17=3, f18=2588, f19=0, f20=13}]}, evaluation decision: false
+12-30 12:59:54.941   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115218, uid=10180, payload=Bundle[{atom_id=1090, f1=10180, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 85, 115, 101, 114, 85, 110, 108, 111, 99, 107, 105, 110, 103, 79, 114, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=22, f7=0, f8=0, f9=484, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=4, f18=68, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:54.941   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115218, uid=10110, payload=Bundle[{atom_id=1090, f1=10110, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 115, 116, 111, 114, 97, 103, 101, 46, 73, 83, 116, 111, 114, 97, 103, 101, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 86, 111, 108, 117, 109, 101, 115], f5=2, f6=50, f7=0, f8=0, f9=1252, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=184, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:54.942   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115218, uid=10110, payload=Bundle[{atom_id=1090, f1=10110, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 115, 116, 111, 114, 97, 103, 101, 46, 73, 83, 116, 111, 114, 97, 103, 101, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 86, 111, 108, 117, 109, 101, 115], f5=1, f6=75, f7=0, f8=0, f9=5625, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=4, f18=92, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:54.942   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115218, uid=10110, payload=Bundle[{atom_id=1090, f1=10110, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 115, 116, 111, 114, 97, 103, 101, 46, 73, 83, 116, 111, 114, 97, 103, 101, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 67, 101, 83, 116, 111, 114, 97, 103, 101, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=26, f7=0, f8=0, f9=676, f10=1, f11=26, f12=676, f13=0, f14=0, f16=1, f17=4, f18=92, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:54.942   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115218, uid=1017, payload=Bundle[{atom_id=1090, f1=1017, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 99, 117, 114, 105, 116, 121, 46, 114, 107, 112, 46, 73, 82, 101, 103, 105, 115, 116, 114, 97, 116, 105, 111, 110], f4=[35, 49, 53, 57, 56, 57, 54, 56, 57, 48, 50], f5=4, f6=27, f7=0, f8=0, f9=189, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=0, f19=0, f20=4}]}, evaluation decision: false
+12-30 12:59:54.942   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=115219, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 104, 97, 114, 100, 119, 97, 114, 101, 46, 104, 101, 97, 108, 116, 104, 46, 73, 72, 101, 97, 108, 116, 104], f4=[103, 101, 116, 67, 104, 97, 114, 103, 101, 67, 111, 117, 110, 116, 101, 114, 85, 97, 104], f5=2, f6=278, f7=0, f8=0, f9=40100, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=160, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:55.299  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:55.721  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:55.854   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116131, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10154, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 99, 104, 101, 100, 117, 108, 101, 83, 101, 108, 102, 66, 114, 111, 97, 100, 99, 97, 115, 116], f5=8, f6=567, f7=0, f8=0, f9=87763, f10=1, f11=29, f12=841, f13=0, f14=0, f16=0, f17=3, f18=22036, f19=0, f20=8}]}, evaluation decision: false
+12-30 12:59:55.855   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116131, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10154, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 101, 116, 80, 114, 111, 99, 101, 115, 115, 83, 116, 97, 116, 101], f5=1, f6=10, f7=0, f8=0, f9=100, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=84, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:55.855   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116131, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10154, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 106, 111, 98, 46, 73, 74, 111, 98, 83, 101, 114, 118, 105, 99, 101], f4=[115, 116, 97, 114, 116, 74, 111, 98], f5=1, f6=49, f7=0, f8=0, f9=2401, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=1, f18=168, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:55.855   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116131, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=10154, f3=[99, 111, 109, 46, 103, 111, 111, 103, 108, 101, 46, 97, 110, 100, 114, 111, 105, 100, 46, 103, 109, 115, 46, 112, 104, 101, 110, 111, 116, 121, 112, 101, 46, 105, 110, 116, 101, 114, 110, 97, 108, 46, 73, 71, 101, 116, 83, 116, 111, 114, 97, 103, 101, 73, 110, 102, 111, 67, 97, 108, 108, 98, 97, 99, 107, 115], f4=[35, 50], f5=1, f6=539, f7=0, f8=0, f9=290521, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=460, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:55.855   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116132, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=1, f6=4573, f7=0, f8=0, f9=20912329, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=3, f18=104, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:55.855   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116132, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 105, 110, 116, 101, 114, 110, 97, 108, 46, 97, 112, 112, 46, 73, 66, 97, 116, 116, 101, 114, 121, 83, 116, 97, 116, 115], f4=[105, 115, 67, 104, 97, 114, 103, 105, 110, 103], f5=2, f6=53, f7=0, f8=0, f9=1489, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=192, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:55.856   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116132, uid=10116, payload=Bundle[{atom_id=1090, f1=10116, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=2, f6=26431, f7=0, f8=0, f9=487660493, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=3, f18=784, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:55.856   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116132, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 112, 109, 46, 73, 80, 97, 99, 107, 97, 103, 101, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 83, 121, 115, 116, 101, 109, 65, 118, 97, 105, 108, 97, 98, 108, 101, 70, 101, 97, 116, 117, 114, 101, 115], f5=1, f6=96, f7=0, f8=0, f9=9216, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=0, f18=88, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:55.856   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116132, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10227, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 99, 104, 101, 100, 117, 108, 101, 82, 101, 103, 105, 115, 116, 101, 114, 101, 100, 82, 101, 99, 101, 105, 118, 101, 114], f5=5, f6=1051, f7=0, f8=0, f9=528473, f10=1, f11=18, f12=324, f13=0, f14=0, f16=0, f17=1, f18=8512, f19=0, f20=5}]}, evaluation decision: false
+12-30 12:59:55.856   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116133, uid=10176, payload=Bundle[{atom_id=1090, f1=10176, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=2, f6=2858, f7=0, f8=0, f9=5962004, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=4, f18=208, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:56.142  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:56.562  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:56.675   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116952, uid=10150, payload=Bundle[{atom_id=1090, f1=10150, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=1, f6=2254, f7=0, f8=0, f9=5080516, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=4, f18=216, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:56.675   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116952, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 110, 101, 116, 46, 73, 67, 111, 110, 110, 101, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 78, 101, 116, 119, 111, 114, 107, 73, 110, 102, 111, 70, 111, 114, 85, 105, 100], f5=1, f6=142, f7=0, f8=0, f9=20164, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=0, f18=104, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:56.676   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116952, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 84, 104, 101, 114, 109, 97, 108, 83, 101, 114, 118, 105, 99, 101], f4=[103, 101, 116, 67, 117, 114, 114, 101, 110, 116, 84, 104, 101, 114, 109, 97, 108, 83, 116, 97, 116, 117, 115], f5=1, f6=2518, f7=0, f8=0, f9=6340324, f10=0, f11=0, f12=0, f13=0, f14=0, f16=1, f17=0, f18=72, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:56.676   661  1923 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=116952, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 82, 101, 115, 116, 114, 105, 99, 116, 105, 111, 110, 115, 70, 111, 114, 85, 115, 101, 114], f5=2, f6=3766, f7=0, f8=0, f9=12742900, f10=1, f11=173, f12=29929, f13=0, f14=0, f16=1, f17=0, f18=304, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:56.996  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:57.417  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:57.840  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:58.009   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=118285, uid=10227, payload=Bundle[{atom_id=1090, f1=10227, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=2, f6=93380, f7=0, f8=0, f9=4758378650, f10=1, f11=164, f12=26896, f13=0, f14=0, f16=0, f17=1, f18=660, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:58.009   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=118286, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 104, 97, 114, 100, 119, 97, 114, 101, 46, 117, 115, 98, 46, 73, 85, 115, 98, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 68, 101, 118, 105, 99, 101, 76, 105, 115, 116], f5=1, f6=32, f7=0, f8=0, f9=1024, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=84, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:58.009   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=118286, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 80, 111, 119, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 76, 105, 103, 104, 116, 68, 101, 118, 105, 99, 101, 73, 100, 108, 101, 77, 111, 100, 101], f5=76, f6=775, f7=4, f8=0, f9=21229, f10=7, f11=55, f12=477, f13=0, f14=0, f16=0, f17=0, f18=5168, f19=0, f20=76}]}, evaluation decision: false
+12-30 12:59:58.009   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=118286, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 110, 101, 116, 46, 73, 67, 111, 110, 110, 101, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 78, 101, 116, 119, 111, 114, 107, 73, 110, 102, 111, 70, 111, 114, 85, 105, 100], f5=12, f6=396, f7=0, f8=0, f9=16384, f10=1, f11=10, f12=100, f13=0, f14=0, f16=0, f17=0, f18=1248, f19=0, f20=12}]}, evaluation decision: false
+12-30 12:59:58.263  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:58.684  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:59.106  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:59.528  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 12:59:59.680   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=119956, uid=10173, payload=Bundle[{atom_id=1090, f1=10173, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 85, 115, 101, 114, 77, 97, 110, 97, 103, 101, 114], f4=[105, 115, 85, 115, 101, 114, 85, 110, 108, 111, 99, 107, 105, 110, 103, 79, 114, 85, 110, 108, 111, 99, 107, 101, 100], f5=1, f6=29, f7=0, f8=0, f9=841, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=68, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:59.680   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=119957, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 98, 97, 99, 107, 117, 112, 46, 73, 66, 97, 99, 107, 117, 112, 77, 97, 110, 97, 103, 101, 114], f4=[100, 97, 116, 97, 67, 104, 97, 110, 103, 101, 100], f5=2, f6=136, f7=0, f8=0, f9=9410, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=272, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:59.681   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=119957, uid=10163, payload=Bundle[{atom_id=1090, f1=10163, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 99, 111, 110, 116, 101, 110, 116, 46, 73, 67, 111, 110, 116, 101, 110, 116, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 103, 105, 115, 116, 101, 114, 67, 111, 110, 116, 101, 110, 116, 79, 98, 115, 101, 114, 118, 101, 114], f5=2, f6=140, f7=0, f8=0, f9=9802, f10=1, f11=68, f12=4624, f13=0, f14=0, f16=0, f17=4, f18=392, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:59.681   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=119957, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10227, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 97, 112, 112, 115, 101, 97, 114, 99, 104, 46, 97, 105, 100, 108, 46, 73, 65, 112, 112, 83, 101, 97, 114, 99, 104, 82, 101, 115, 117, 108, 116, 67, 97, 108, 108, 98, 97, 99, 107], f4=[111, 110, 82, 101, 115, 117, 108, 116], f5=1, f6=2790, f7=0, f8=0, f9=7784100, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=1, f18=148, f19=0, f20=1}]}, evaluation decision: false
+12-30 12:59:59.681   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=119958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10227, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 106, 111, 98, 46, 73, 74, 111, 98, 83, 101, 114, 118, 105, 99, 101], f4=[115, 116, 97, 114, 116, 74, 111, 98], f5=2, f6=102, f7=0, f8=0, f9=5202, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=1, f18=968, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:59.682   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=119958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10225, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 84, 104, 114, 101, 97, 100], f4=[115, 101, 116, 80, 114, 111, 99, 101, 115, 115, 83, 116, 97, 116, 101], f5=2, f6=36, f7=0, f8=0, f9=776, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=1, f18=168, f19=0, f20=2}]}, evaluation decision: false
+12-30 12:59:59.949  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 13:00:00.004  2583  2583 V Capacitor/LocalNotificationsPlugin: Notifying listeners for event localNotificationReceived
+12-30 13:00:00.004  2583  2583 D Capacitor/LocalNotificationsPlugin: No listeners found for event localNotificationReceived
+12-30 13:00:00.261   661   661 D NotifAttentionHelper: buzzBeepBlinkLocked NotificationRecord(0x05c88a47: pkg=com.hari.logplan user=UserHandle{0} id=664618465 tag=null importance=3 key=0|com.hari.logplan|664618465|null|10237: Notification(channel=sound-own-25 shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE|AUTO_CANCEL color=0xff5ce1e6 groupKey=reminder-664618465 vis=PRIVATE template=null))
+12-30 13:00:00.270   661   661 V NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-30 13:00:00.272  1595  2328 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-30 13:00:00.272  1595  2328 I AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-30 13:00:00.372  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
+12-30 13:00:00.874   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=121150, uid=10154, payload=Bundle[{atom_id=1090, f1=10154, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=2, f6=620, f7=0, f8=0, f9=200912, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=1440, f19=0, f20=2}]}, evaluation decision: false
+12-30 13:00:00.874   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=121150, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 97, 100, 109, 105, 110, 46, 73, 68, 101, 118, 105, 99, 101, 80, 111, 108, 105, 99, 121, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 80, 114, 111, 102, 105, 108, 101, 79, 119, 110, 101, 114, 65, 115, 85, 115, 101, 114], f5=5, f6=29, f7=0, f8=0, f9=183, f10=1, f11=5, f12=25, f13=0, f14=0, f16=0, f17=0, f18=500, f19=0, f20=5}]}, evaluation decision: false
+12-30 13:00:00.874   661  1339 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=121151, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 104, 97, 114, 100, 119, 97, 114, 101, 46, 104, 101, 97, 108, 116, 104, 46, 73, 72, 101, 97, 108, 116, 104], f4=[103, 101, 116, 67, 104, 97, 114, 103, 101, 67, 111, 117, 110, 116, 101, 114, 85, 97, 104], f5=3, f6=374, f7=0, f8=0, f9=58758, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=240, f19=0, f20=3}]}, evaluation decision: false
+12-30 13:00:00.875   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=121151, uid=1047, payload=Bundle[{atom_id=1090, f1=1047, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[114, 101, 109, 111, 118, 101, 85, 105, 100, 70, 114, 111, 109, 79, 98, 115, 101, 114, 118, 101, 114], f5=1, f6=69, f7=0, f8=0, f9=4761, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=140, f19=0, f20=1}]}, evaluation decision: false
+12-30 13:00:00.875   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=121151, uid=10227, payload=Bundle[{atom_id=1090, f1=10227, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=1, f6=393, f7=0, f8=0, f9=154449, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=420, f19=0, f20=1}]}, evaluation decision: false
+12-30 13:00:00.875   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=121152, uid=10158, payload=Bundle[{atom_id=1090, f1=10158, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[117, 110, 98, 105, 110, 100, 83, 101, 114, 118, 105, 99, 101], f5=10, f6=6825, f7=0, f8=0, f9=13392453, f10=1, f11=312, f12=97344, f13=0, f14=0, f16=0, f17=4, f18=1040, f19=0, f20=10}]}, evaluation decision: false
+12-30 13:00:00.876   661  1914 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=121152, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 77, 97, 110, 97, 103, 101, 114], f4=[100, 101, 108, 101, 116, 101, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 67, 104, 97, 110, 110, 101, 108, 71, 114, 111, 117, 112], f5=2, f6=33, f7=0, f8=0, f9=765, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=316, f19=0, f20=2}]}, evaluation decision: false
+12-30 13:00:02.999   661   676 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=123275, uid=10149, payload=Bundle[{atom_id=1090, f1=10149, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 97, 112, 112, 46, 73, 65, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[98, 114, 111, 97, 100, 99, 97, 115, 116, 73, 110, 116, 101, 110, 116, 87, 105, 116, 104, 70, 101, 97, 116, 117, 114, 101], f5=3, f6=1526, f7=0, f8=0, f9=1122380, f10=1, f11=691, f12=477481, f13=0, f14=0, f16=0, f17=0, f18=1160, f19=0, f20=3}]}, evaluation decision: false
+12-30 13:00:02.999   661   676 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=123275, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 110, 101, 116, 46, 73, 67, 111, 110, 110, 101, 99, 116, 105, 118, 105, 116, 121, 77, 97, 110, 97, 103, 101, 114], f4=[103, 101, 116, 78, 101, 116, 119, 111, 114, 107, 73, 110, 102, 111, 70, 111, 114, 85, 105, 100], f5=2, f6=76, f7=0, f8=0, f9=3226, f10=1, f11=24, f12=576, f13=0, f14=0, f16=0, f17=0, f18=208, f19=0, f20=2}]}, evaluation decision: false
+12-30 13:00:03.279  1595  2328 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-30 13:00:03.279  1595  2328 I AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-30 13:00:03.640  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 13:00:03.651  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 13:00:03.651  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 13:00:03.651  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 13:00:03.652  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 13:00:03.652  1062  1243 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-30 13:00:04.813   661   676 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=125089, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=1066, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 83, 116, 97, 116, 115, 100], f4=[114, 101, 109, 111, 118, 101, 83, 117, 98, 115, 99, 114, 105, 112, 116, 105, 111, 110], f5=17, f6=215, f7=1, f8=0, f9=4451, f10=2, f11=17, f12=149, f13=0, f14=0, f16=0, f17=0, f18=1428, f19=0, f20=17}]}, evaluation decision: false
+12-30 13:00:04.813   661   676 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=125090, uid=10230, payload=Bundle[{atom_id=1090, f1=10230, f2=1000, f3=[97, 110, 100, 114, 111, 105, 100, 46, 111, 115, 46, 73, 83, 116, 97, 116, 115, 77, 97, 110, 97, 103, 101, 114, 83, 101, 114, 118, 105, 99, 101], f4=[114, 101, 109, 111, 118, 101, 67, 111, 110, 102, 105, 103, 117, 114, 97, 116, 105, 111, 110], f5=1, f6=514, f7=0, f8=0, f9=264196, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=140, f19=0, f20=1}]}, evaluation decision: false
+12-30 13:00:04.927  2704  2704 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification --noredact'
