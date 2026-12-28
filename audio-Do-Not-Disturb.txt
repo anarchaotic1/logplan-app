@@ -1,0 +1,709 @@
+Events log: audio services lifecycle
+12-28 15:21:51:038 AudioService()
+12-28 15:21:51:062 Controller start task complete
+
+Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.AudioService$AudioHandler) {8855223} @ 135610
+    Looper (AudioService, tid 134) {b590815}
+      (MessageQueue is using Concurrent implementation)
+      State: android.os.MessageQueue$StateNode@afee9e
+      PriorityQueue Messages: 
+      AsyncPriorityQueue Messages: 
+      (Total messages: 1, polling=true, quitting=false)
+
+Fun with Flags:
+	com.android.media.audio.as_device_connection_failure:false
+	android.media.audio.autoPublicVolumeApiHardening:true
+	android.media.audio.automaticBtDeviceType - EOL
+	android.media.audio.featureSpatialAudioHeadtrackingLowLatency:true
+	android.media.audio.focusFreezeTestApi:true
+	com.android.media.audio.audioserverPermissions:true
+	com.android.media.audio.disablePrescaleAbsoluteVolume:true
+	com.android.media.audio.setStreamVolumeOrder - EOL
+	android.media.audio.ringtoneUserUriCheck:false
+	android.media.audio.roForegroundAudioControl:true
+	android.media.audio.scoManagedByAudio:false
+	com.android.media.audio.absVolumeIndexFix - EOL
+	com.android.media.audio.vgsVssSyncMuteOrder - EOL
+	com.android.media.audio.replaceStreamBtSco:true
+	com.android.media.audio.equalScoLeaVcIndexRange:true
+	com.android.media.audio.ringMyCar:false
+	android.media.audio.Flags.concurrentAudioRecordBypassPermission:false
+	android.media.audio.Flags.cacheGetStreamMinMaxVolume:false
+	android.media.audio.Flags.cacheGetStreamVolume:false
+	com.android.media.audio.optimizeBtDeviceSwitch:false
+Events log: Hardening enforcement
+
+MediaFocusControl dump time: 1:00:04 PM
+
+Audio Focus stack entries (last is top of stack):
+
+
+No external focus policy
+
+
+
+ Notify on duck:  true
+
+ In ring or call: false
+
+
+
+Events log: focus commands as seen by MediaFocusControl
+12-30 11:30:01:950 requestAudioFocus() from uid/pid 10185/970 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@709b158 callingPack=com.android.systemui req=3 flags=0x0 sdk=36
+12-30 11:30:04:979 abandonAudioFocus() from uid/pid 10185/970 clientId=android.media.AudioManager@709b158 callingPack=com.android.systemui
+12-30 11:30:08:921 requestAudioFocus() from uid/pid 10185/970 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@876df26 callingPack=com.android.systemui req=3 flags=0x0 sdk=36
+12-30 11:30:11:645 abandonAudioFocus() from uid/pid 10185/970 clientId=android.media.AudioManager@876df26 callingPack=com.android.systemui
+12-30 12:00:00:230 requestAudioFocus() from uid/pid 10185/970 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@acc7d12 callingPack=com.android.systemui req=3 flags=0x0 sdk=36
+12-30 12:00:06:979 abandonAudioFocus() from uid/pid 10185/970 clientId=android.media.AudioManager@acc7d12 callingPack=com.android.systemui
+Multi Audio Focus enabled :false
+
+Stream volumes (device: index)
+- STREAM_VOICE_CALL:
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 15
+   streamVolume:3
+   Current: 2 (speaker): 3, 40000000 (default): 3
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_VOICE_CALL
+
+- STREAM_SYSTEM (aliased to: STREAM_RING):
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_SYSTEM
+
+- STREAM_RING:
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_RING
+
+- STREAM_MUSIC:
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_MUSIC
+
+- STREAM_ALARM:
+   Muted: true
+   Muted Internally: false
+   Min: 1
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ALARM
+
+- STREAM_NOTIFICATION:
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_NOTIFICATION
+
+- STREAM_SYSTEM_ENFORCED (aliased to: STREAM_RING):
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ENFORCED_AUDIBLE
+
+- STREAM_DTMF (aliased to: STREAM_RING):
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:0
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_DTMF
+
+- STREAM_TTS (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_TTS
+
+- STREAM_ACCESSIBILITY (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 15
+   streamVolume:6
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ACCESSIBILITY
+
+- STREAM_ASSISTANT (aliased to: STREAM_MUSIC):
+   Muted: true
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:0
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ASSISTANT
+
+
+- mute affected streams = 0x6f
+
+- user mutable streams = 0x2e
+
+Volume Groups (device: index)
+- VOLUME GROUP AUDIO_STREAM_ACCESSIBILITY:
+   Muted: false
+   Min: 1
+   Max: 15
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ACCESSIBILITY 
+- VOLUME GROUP AUDIO_STREAM_ALARM:
+   Muted: false
+   Min: 1
+   Max: 7
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ALARM 
+- VOLUME GROUP AUDIO_STREAM_ASSISTANT:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_ASSISTANT 
+- VOLUME GROUP AUDIO_STREAM_VOICE_CALL:
+   Muted: false
+   Min: 1
+   Max: 15
+   Current: 40000000 (default): 3
+   Devices: speaker
+   Streams: STREAM_VOICE_CALL 
+- VOLUME GROUP AUDIO_STREAM_DTMF:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker
+   Streams: STREAM_DTMF 
+- VOLUME GROUP AUDIO_STREAM_ENFORCED_AUDIBLE:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM_ENFORCED 
+- VOLUME GROUP AUDIO_STREAM_MUSIC:
+   Muted: true
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_MUSIC 
+- VOLUME GROUP AUDIO_STREAM_NOTIFICATION:
+   Muted: true
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_NOTIFICATION 
+- VOLUME GROUP AUDIO_STREAM_PATCH:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_13 
+- VOLUME GROUP AUDIO_STREAM_REROUTING:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_12 
+- VOLUME GROUP AUDIO_STREAM_RING:
+   Muted: true
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_RING 
+- VOLUME GROUP AUDIO_STREAM_SYSTEM:
+   Muted: true
+   Min: 0
+   Max: 7
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM 
+- VOLUME GROUP AUDIO_STREAM_TTS:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_TTS 
+- VOLUME GROUP AUDIO_STREAM_VOICE_CALL:
+   Muted: false
+   Min: 1
+   Max: 15
+   Current: 40000000 (default): 3
+   Devices: speaker
+   Streams: STREAM_VOICE_CALL 
+- VOLUME GROUP AUDIO_STREAM_CALL_ASSISTANT:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_14 
+
+Ringer mode: 
+- mode (internal) = SILENT
+- mode (external) = SILENT
+- zen mode:ZEN_MODE_NO_INTERRUPTIONS
+- ringer mode affected streams = 0x9be (STREAM_SYSTEM,STREAM_RING,STREAM_MUSIC,STREAM_ALARM,STREAM_NOTIFICATION,STREAM_SYSTEM_ENFORCED,STREAM_DTMF,STREAM_ASSISTANT)
+- ringer mode muted streams = 0x9be (STREAM_SYSTEM,STREAM_RING,STREAM_MUSIC,STREAM_ALARM,STREAM_NOTIFICATION,STREAM_SYSTEM_ENFORCED,STREAM_DTMF,STREAM_ASSISTANT)
+- delegate = ZenModeHelper
+
+Audio mode: 
+- Requested mode = MODE_NORMAL
+- Actual mode = MODE_NORMAL
+- Mode owner: 
+   None
+- Mode owner stack: 
+   Empty
+
+Audio routes:
+  mMainType=0x0
+  mBluetoothName=null
+
+Other state:
+  mUseVolumeGroupAliases=false
+  mVolumeController=VolumeController(android.os.BinderProxy@d8c014c,mVisible=false)
+  mEnableCsd=false
+  mSafeMediaVolumeState=SAFE_MEDIA_VOLUME_DISABLED
+  mSafeMediaVolumeIndex=100
+  mSafeMediaVolumeIndex[4]=100
+  mSafeMediaVolumeIndex[8]=100
+  mSafeMediaVolumeIndex[128]=-1
+  mSafeMediaVolumeIndex[256]=-1
+  mSafeMediaVolumeIndex[67108864]=30
+  mSafeMediaVolumeIndex[536870912]=-1
+  mSafeMediaVolumeIndex[536870914]=-1
+  mSafeMediaVolumeDbfs=-37.0
+  mMusicActiveMs=0
+  mMcc=310
+  mPendingVolumeCommand=null
+
+Events log: CSD updates
+
+  sIndependentA11yVolume=false
+  mCameraSoundForced=false
+  mHasVibrator=true
+  mVolumePolicy=VolumePolicy[volumeDownToEnterSilent=false,volumeUpToExitSilent=false,doNotDisturbWhenSilent=false,vibrateToSilentDebounce=400]
+  mAvrcpAbsVolSupported=false
+  mBtScoOnByApp=false
+  mIsSingleVolume=false
+  mUseFixedVolume=false
+  mNotifAliasRing=false
+  mFixedVolumeDevices=0x800,0x200000
+  mFullVolumeDevices=0x40000,0x40001
+  absolute volume devices=
+  adjust-only absolute volume devices=
+  pre-scale for bluetooth absolute volume = disabled
+  mExtVolumeController=null
+  mHdmiAudioSystemClient=null
+  mHdmiPlaybackClient=null
+  mHdmiTvClient=null
+  mHdmiSystemAudioSupported=false
+  mHdmiCecVolumeControlEnabled=false
+  mIsCallScreeningModeSupported=false
+  mic mute FromSwitch=false FromRestrictions=false FromApi=false from system=false
+  mMasterMute=false
+  No accessibility service Uids.
+  Assistant service UIDs:
+  - 10147
+  supportsBluetoothVariableLatency=false
+  isBluetoothVariableLatencyEnabled=true
+
+Audio policies:
+android.media.audiopolicy.AudioPolicyConfig:
+0 AudioMix, reg:32:ap:0
+ Uid Device Affinities:
+ UserId Device Affinities:
+ Proxy:
+   is focus policy= false
+   media projection= null
+
+Events log: dynamic policy events (logged when command received by AudioService)
+12-28 15:21:51:576 registerAudioPolicy for android.media.audiopolicy.AudioPolicy$1@4fbede5 u/pid:1000/687 with config:reg:32:ap:0
+
+PlaybackActivityMonitor dump time: 1:00:04 PM
+
+  playback listeners:
+ PlayMonitorClient:S uid:1000 pid:687
+ PlayMonitorClient:S uid:1000 pid:687
+ PlayMonitorClient:S uid:1000 pid:687
+ PlayMonitorClient:S uid:1002 pid:1107
+ PlayMonitorClient:S uid:10147 pid:1646
+
+
+
+  players:
+(not logged)  AudioPlaybackConfiguration piid:79 deviceIds:[] type:android.media.SoundPool u/pid:1000/687 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:87 deviceIds:[] type:android.media.SoundPool u/pid:10185/970 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+
+  ducked players piids:
+
+  faded out players piids:
+
+  muted player piids due to call/ring:
+
+  banned uids:
+
+
+  muted players (piids) awaiting device connection:
+
+
+  current piid to portId map:
+
+
+Events log: playback activity as reported through PlayerBase
+12-28 15:21:51:976 new player piid:79 uid/pid:1000/687 package:com.android.localtransport type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-28 15:22:04:436 new player piid:87 uid/pid:10185/970 package:com.android.systemui type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-30 11:30:01:643 new player piid:95 uid/pid:10185/970 package:com.android.systemui type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:89
+12-30 11:30:01:643 player piid:95 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-30 11:30:02:471 player piid:95 event:started
+12-30 11:30:02:575 port updated portId:[15] mapped to player piid:95
+12-30 11:30:02:606 player piid:95 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-30 11:30:02:814 player piid:95 event:device updated deviceIds:[2]
+12-30 11:30:04:970 player piid:95 event:stopped
+12-30 11:30:04:984 releasing player piid:95, uid:10185
+12-30 11:30:08:747 new player piid:103 uid/pid:10185/970 package:com.android.systemui type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:97
+12-30 11:30:08:747 player piid:103 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-30 11:30:09:447 player piid:103 event:started
+12-30 11:30:09:550 port updated portId:[16] mapped to player piid:103
+12-30 11:30:09:553 player piid:103 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=48000}
+12-30 11:30:09:876 player piid:103 event:device updated deviceIds:[2]
+12-30 11:30:11:646 player piid:103 event:stopped
+12-30 11:30:11:646 releasing player piid:103, uid:10185
+12-30 12:00:00:209 new player piid:111 uid/pid:10185/970 package:com.android.systemui type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:105
+12-30 12:00:00:209 player piid:111 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-30 12:00:00:731 player piid:111 event:started
+12-30 12:00:00:896 port updated portId:[17] mapped to player piid:111
+12-30 12:00:00:899 player piid:111 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=32000}
+12-30 12:00:00:912 player piid:111 event:device updated deviceIds:[2]
+12-30 12:00:06:978 player piid:111 event:stopped
+12-30 12:00:06:988 releasing player piid:111, uid:10185
+
+  allowed capture policies:
+
+RecordActivityMonitor dump time: 1:00:04 PM
+
+
+Events log: recording activity received by AudioService
+
+AudioDeviceBroker:
+  Message handler (watch for unhandled messages):
+    Handler (com.android.server.audio.AudioDeviceBroker$BrokerHandler) {9c9e595} @ 135613
+      Looper (AudioDeviceBroker, tid 131) {b39a409}
+        (MessageQueue is using Concurrent implementation)
+        State: android.os.MessageQueue$StateNode@afee9e
+        PriorityQueue Messages: 
+        AsyncPriorityQueue Messages: 
+        (Total messages: 1, polling=true, quitting=false)
+
+  BECOMING_NOISY_INTENT_DEVICES_SET=
+ 0x400 0x800 0x8000000 0x20000000 0x80 0x100 0x200 0x2000 0x4000 0x4000000 0x20000001 0x20000 0x20000002 0x4 0x8
+  Preferred devices for strategy:
+
+  Non-default devices for strategy:
+
+  Connected devices:
+
+  APM Connected device (A2DP sink only):
+
+  Preferred devices for capture preset:
+
+  Applied devices roles for strategies (from API):
+
+  Applied devices roles for strategies (internal):
+
+  Applied devices roles for presets (from API):
+
+  Applied devices roles for presets (internal:
+
+devices:
+
+
+  Communication route clients:
+
+  Computed Preferred communication device: null
+
+  Applied Preferred communication device: null
+  Active communication device: AudioDeviceAttributes: role:output type:speaker addr: name:sdk_gphone64_x86_64 profiles:[] descriptors:[]
+  mCommunicationStrategyId: 0
+  mAccessibilityStrategyId: 3
+
+  mAudioModeOwner: AudioModeInfo: mMode=MODE_NORMAL, mPid=0, mUid=0
+
+  mScoManagedByAudio: false
+
+  Bluetooth SCO on, requested: false, applied: false
+
+  Bluetooth A2DP suspended, requested ext: false, requested int: false, applied false
+
+  Bluetooth LE Audio suspended, requested ext: false, requested int: false, applied false
+
+  mBluetoothHeadset: android.bluetooth.BluetoothHeadset@3f9d6a
+  mBluetoothHeadsetDevice: null
+  mScoAudioState: SCO_STATE_INACTIVE
+  mScoAudioMode: SCO_MODE_VIRTUAL_CALL
+
+  mHearingAid: android.bluetooth.BluetoothHearingAid@85a4bd1
+
+  mLeAudio: null
+  mA2dp: android.bluetooth.BluetoothA2dp@708825b
+  mAvrcpAbsVolSupported: false
+
+SoundEffects:
+  Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.SoundEffectsHelper$SfxHandler) {52856aa} @ 135613
+    Looper (AS.SfxWorker, tid 133) {e10e29b}
+      (MessageQueue is using Concurrent implementation)
+      State: android.os.MessageQueue$StateNode@afee9e
+      PriorityQueue Messages: 
+      AsyncPriorityQueue Messages: 
+      (Total messages: 1, polling=true, quitting=false)
+  Default attenuation (dB): -6
+Events log: Sound Effects Loading
+12-28 15:21:51:975 effects loading started
+12-28 15:21:52:062 effect Effect_Tick.ogg loaded
+12-28 15:21:52:067 effect KeypressStandard.ogg loaded
+12-28 15:21:52:140 effect KeypressSpacebar.ogg loaded
+12-28 15:21:52:145 effect KeypressDelete.ogg loaded
+12-28 15:21:52:204 effect KeypressInvalid.ogg loaded
+12-28 15:21:52:242 effect KeypressReturn.ogg loaded
+12-28 15:21:52:242 effects loading completed
+
+
+
+Event logs:
+Events log: phone state (logged after successful call to AudioSystem.setPhoneState(int, int))
+
+
+Events log: wired/A2DP/hearing aid device connection
+12-28 15:21:51:969 updateCommunicationRoute, preferredCommunicationDevice: null eventSource: resetBluetoothSco
+12-28 15:21:53:822 BT profile service: connecting A2DP profile
+12-28 15:21:53:822 BT profile service: connecting HEADSET profile
+12-28 15:21:53:822 BT profile A2DP connected to proxy android.bluetooth.BluetoothA2dp@708825b
+12-28 15:21:53:824 BT profile service: connecting HEARING_AID profile
+12-28 15:21:53:826 BT profile HEADSET connected to proxy android.bluetooth.BluetoothHeadset@3f9d6a
+12-28 15:21:53:827 BT profile HEARING_AID connected to proxy android.bluetooth.BluetoothHearingAid@85a4bd1
+12-28 15:22:03:293 removePreferredDevicesForStrategy strat:5
+
+
+Events log: force use (logged before setForceUse() is executed)
+12-28 15:21:51:071 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+12-28 15:21:51:074 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 15:21:51:163 setForceUse(FOR_SYSTEM, FORCE_NONE) due to AudioService ctor
+12-28 15:21:51:187 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/687
+12-28 15:21:51:970 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/687
+12-28 15:21:52:944 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 15:21:52:947 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+12-28 15:21:52:980 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/687
+12-30 11:30:01:180 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-30 11:30:01:327 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-30 12:00:21:710 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/687
+12-30 12:00:21:761 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/687
+12-30 12:00:21:761 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-30 12:00:21:762 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-30 12:00:21:762 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-30 12:59:40:234 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-30 12:59:40:236 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+
+
+Events log: volume changes (logged when command received by AudioService)
+12-28 15:21:51:083 updateIndexFactors() stream:0 index min/max:1/15 indexStepFactor:3.5
+12-28 15:21:51:084 updateIndexFactors() stream:1 index min/max:0/7 indexStepFactor:1.0
+12-28 15:21:51:084 updateIndexFactors() stream:2 index min/max:0/7 indexStepFactor:1.0
+12-28 15:21:51:091 updateIndexFactors() stream:3 index min/max:0/15 indexStepFactor:1.0
+12-28 15:21:51:092 updateIndexFactors() stream:4 index min/max:1/7 indexStepFactor:1.0
+12-28 15:21:51:093 updateIndexFactors() stream:5 index min/max:0/7 indexStepFactor:1.0
+12-28 15:21:51:095 updateIndexFactors() stream:7 index min/max:0/7 indexStepFactor:1.0
+12-28 15:21:51:095 updateIndexFactors() stream:8 index min/max:0/15 indexStepFactor:1.0
+12-28 15:21:51:095 updateIndexFactors() stream:9 index min/max:0/15 indexStepFactor:1.0
+12-28 15:21:51:095 updateIndexFactors() stream:10 index min/max:1/15 indexStepFactor:1.0
+12-28 15:21:51:096 updateIndexFactors() stream:11 index min/max:0/15 indexStepFactor:1.0
+
+
+Events log: mute commands
+12-28 15:21:51:162 RingerZenMutedStreams 0x0 from onInitStreamsAndVolumes
+12-28 15:21:51:162 RingerZenMutedStreams 0x0 from muteRingerModeStreams
+12-28 15:21:51:970 RingerZenMutedStreams 0x0 from muteRingerModeStreams
+12-28 15:21:52:979 RingerZenMutedStreams 0x0 from muteRingerModeStreams
+12-30 12:00:21:675 STREAM_NOTIFICATION muting by muteRingerModeStreams
+12-30 12:00:21:676 STREAM_ALARM muting by muteRingerModeStreams
+12-30 12:00:21:676 STREAM_MUSIC muting by muteRingerModeStreams
+12-30 12:00:21:676 STREAM_RING muting by muteRingerModeStreams
+12-30 12:00:21:676 STREAM_SYSTEM muting by muteRingerModeStreams
+12-30 12:00:21:676 RingerZenMutedStreams 0x3e from muteRingerModeStreams
+12-30 12:00:21:676 STREAM_ASSISTANT muting by muteRingerModeStreams
+12-30 12:00:21:676 STREAM_DTMF muting by muteRingerModeStreams
+12-30 12:00:21:676 STREAM_SYSTEM_ENFORCED muting by muteRingerModeStreams
+12-30 12:00:21:676 RingerZenMutedStreams 0x9be from muteRingerModeStreams
+
+
+Supported System Usages:
+	USAGE_CALL_ASSISTANT
+
+
+
+Spatial audio:
+mHasSpatializerEffect:false (effect present)
+isSpatializerEnabled:false (routing dependent)
+SpatializerHelper:
+	mState:1
+	mSpatLevel:0
+	mCapableSpatLevel:0
+	spatialized speaker masks: none
+	mIsHeadTrackingSupported:false
+	supported head tracking modes:
+	mDesiredHeadTrackingMode:HEAD_TRACKING_MODE_RELATIVE_WORLD
+	mActualHeadTrackingMode:HEAD_TRACKING_MODE_UNSUPPORTED
+	headtracker available:false
+	supports binaural:false / transaural:false
+	mSpatOutput:0
+	has FEATURE_AUDIO_SPATIAL_HEADTRACKING_LOW_LATENCY:false
+Events log: spatial audio
+12-28 15:21:51:163 init effectExpected=false
+12-28 15:21:51:163 init(): setting state to STATE_NOT_SUPPORTED due to effect not expected
+12-28 15:21:51:163 setFeatureEnabled(false) was featureEnabled:false
+
+
+
+Loudness alignment:
+
+Registered clients:
+
+
+Events log: Loudness updates
+
+
+Absolute volume devices with their volume driving streams:
+Device type: 0x20000000, driving stream 3
+Device type: 0x8000000, driving stream 3
+Device type: 0x20000001, driving stream 3
+Device type: 0x20000002, driving stream 3
+
+AudioSystemAdapter:
+ last cache clear time: 12-30 12:59:40:236
+ mDevicesForAttrCache:
+	AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x801 tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANCE_ACCESSIBILITY content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ACCESSIBILITY(10)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION_RINGTONE content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_RING(2)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ASSISTANT(11)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_VOICE_CALL(0)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION_SIGNALLING content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_DTMF(8)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x808 tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+
+12-30 12:59:45.463  4325  4325 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:45.593  1144  1144 I NotificationListener: Handling notification state refresh for com.hari.logplan#0
+12-30 12:59:45.594  1144  1144 I NotificationListener: Handling notification state refresh for com.hari.logplan#0
+12-30 12:59:45.594  1144  1144 I NotificationListener: Handling notification state refresh for com.hari.logplan#0
+12-30 12:59:45.594  1144  1144 I NotificationListener: Handling notification state refresh for com.hari.logplan#0
+12-30 12:59:45.594  1144  1144 I NotificationListener: Handling notification state refresh for android#0
+12-30 12:59:45.830  1200  3402 D VolumeSliceHelper: Registering uri for broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-30 12:59:45.831  1200  3402 D SettingsSliceProvider: Built slice (content://com.android.settings.slices/action/notification_volume) in: 1
+12-30 12:59:45.859  1200  1210 D SliceBuilder: Creating slice for: com.android.settings.notification.NotificationVolumePreferenceController
+12-30 12:59:45.947  4332  4332 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:45.981  1200  1210 D SliceBuilder: Creating slice for: com.android.settings.notification.AlarmVolumePreferenceController
+12-30 12:59:45.986  1200  3350 D VolumeSliceHelper: Unregistering uri broadcast relay: content://com.android.settings.slices/action/notification_volume
+12-30 12:59:46.430  4337  4337 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:46.480  1555  1555 W NotificationCenter: NotificationCenter$NotificationQueue.notifyPendingNotificationsOnExecutor():877 Heavy notify work detected on UI thread: [kig->ilu, kig->khg, kig->lux, kig->ilu, kig->ilu, kig->imt, kig->ilu, kig->fcb, kig->fro, kig->gkl, kig->ilu, kig->ilu, kig->ilu, kig->ijm, kig->ilu, kig->ilu, kig->ilu, kig->khc, kig->ilu, kig->fef, kig->ilu, kig->jnx, kig->ilu] takes 46ms
+12-30 12:59:46.776  1555  1555 W NotificationCenter: NotificationCenter$NotificationQueue.notifyPendingNotificationsOnExecutor():877 Heavy notify work detected on UI thread: [kig->ilu, kig->khg, kig->lux, kig->ilu, kig->ilu, kig->imt, kig->ilu, kig->fcb, kig->fro, kig->gkl, kig->ilu, kig->ilu, kig->ilu, kig->ijm, kig->ilu, kig->ilu, kig->ilu, kig->khc, kig->ilu, kig->fef, kig->ilu, kig->jnx, kig->ilu] takes 42ms
+12-30 12:59:46.966  4342  4342 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:47.465  4345  4345 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:47.978  4359  4359 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:48.427  4363  4363 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:48.854  4376  4376 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:49.288  4379  4379 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:49.755  4382  4382 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:50.236  4385  4385 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:50.670  4388  4388 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:51.094  4391  4391 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:51.545  4394  4394 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:52.005  4397  4397 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:52.473  4400  4400 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:52.898  4403  4403 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:53.323  4406  4406 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:53.773  4409  4409 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:54.246  4412  4412 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:54.708  4415  4415 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:55.130  4418  4418 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:55.555  4421  4421 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:55.809  1200  1210 D SliceBuilder: Creating slice for: com.android.settings.notification.MediaVolumePreferenceController
+12-30 12:59:55.824  1200  1210 D SliceBuilder: Creating slice for: com.android.settings.notification.CallVolumePreferenceController
+12-30 12:59:55.842  1200  1210 D SliceBuilder: Creating slice for: com.android.settings.notification.SeparateRingVolumePreferenceController
+12-30 12:59:56.016  4426  4426 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:56.557  4429  4429 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:57.031  4438  4438 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:57.455  4441  4441 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:57.879  4444  4444 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:58.357  4447  4447 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:58.839  4450  4450 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:59.284  4453  4453 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 12:59:59.709  4456  4456 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 13:00:00.003  2483  2483 V Capacitor/LocalNotificationsPlugin: Notifying listeners for event localNotificationReceived
+12-30 13:00:00.003  2483  2483 D Capacitor/LocalNotificationsPlugin: No listeners found for event localNotificationReceived
+12-30 13:00:00.133  4461  4461 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+12-30 13:00:00.223   687   687 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-30 13:00:00.224  1144  1144 I NotificationListener: received notification posted event - com.hari.logplan#UserHandle{0},category=-1
+12-30 13:00:00.224  1619  2054 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-30 13:00:00.224  1619  2054 I AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-30 13:00:03.213  1144  1144 I NotificationListener: received notification posted event - com.hari.logplan#UserHandle{0},category=-1
+12-30 13:00:03.214  1619  2054 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-30 13:00:03.214  1619  2054 I AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-30 13:00:03.429  1619  2054 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-30 13:00:03.429  1619  2054 I AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-30 13:00:03.433  1144  1144 I NotificationListener: received notification removed event - com.hari.logplan#UserHandle{0},category=-1
+12-30 13:00:04.411  4473  4473 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
