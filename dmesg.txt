@@ -1,0 +1,18 @@
+[   32.565297] pci_bus 5a55:00: busn_res: [bus 00-ff] end is updated to 00
+[   32.565307] pci 5a55:00:02.0: BAR 0 [mem 0xfc0000000-0xfc00fffff 64bit pref]: assigned
+[   32.804675] mlx5_core 5a55:00:02.0: enabling device (0000 -> 0002)
+[   32.808038] mlx5_core 5a55:00:02.0: firmware version: 14.30.5032
+[   32.944427] mlx5_core 5a55:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   33.023123] hv_netvsc 0022488c-ccc1-0022-488c-ccc10022488c eth0: VF registering: eth1
+[   33.023172] mlx5_core 5a55:00:02.0 eth1: joined to eth0
+[   33.023964] mlx5_core 5a55:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   33.040706] mlx5_core 5a55:00:02.0 enP23125s1: renamed from eth1
+[   33.070830] MACsec IEEE 802.1AE
+[   33.183532] mlx5_core 5a55:00:02.0 enP23125s1: Link up
+[   33.207428] hv_netvsc 0022488c-ccc1-0022-488c-ccc10022488c eth0: Data path switched to VF: enP23125s1
+[   33.207654] mlx5_core 5a55:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[   49.079347] hv_balloon: Max. dynamic memory size: 16384 MB
+[  188.826709] kvm: kvm [2745]: vcpu0, guest rIP: 0xffffffffa6009cbd Unhandled WRMSR(0xc0010007) = 0xffff
+               total        used        free      shared  buff/cache   available
+Mem:           15983        5527        2351          46        8495       10455
+Swap:           3071           0        3071
