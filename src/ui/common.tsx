@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useDragControls, useIsPresent, useMotionValue,
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react';
 import { haptic, isNative } from '../lib/native';
 import { useReduce } from '../hooks';
-import { DRAG_BACK, ENTER, FADE, LEAVE, SCREEN, waapi, type Origin } from '../motion';
+import { DRAG_BACK, ENTER, FADE, LEAVE, waapi, type Origin } from '../motion';
 
 const P: Record<string, ReactNode> = {
   today: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>,
@@ -63,11 +63,23 @@ function Pieces({ of }: { of: boolean[] }) {
   const n = of.length, C = 2 * Math.PI * 13, gap = n > 1 ? Math.min(5, C / n / 2) : 0, l = C / n - gap;
   return <svg className="td-r" viewBox="0 0 28 28" aria-hidden="true">{of.map((d, i) => <circle key={i} cx="14" cy="14" r="13" className={d ? 'on' : undefined} strokeDasharray={`${l.toFixed(2)} ${(C - l).toFixed(2)}`} transform={`rotate(${(-90 + (i * 360) / n + (gap / C) * 180).toFixed(1)} 14 14)`} />)}</svg>;
 }
-/** Opens and closes in place. What stands below moves along with it, so nothing jumps. */
+/** Opens and closes in place. What stands below moves along with it, so nothing jumps, and a second tap turns it around from where it is. */
 export function Fold({ open, children }: { open: boolean; children: ReactNode }) {
-  const reduce = useReduce(), shut = reduce ? { opacity: 0 } : { height: 0, opacity: 0 }, clip = (el: HTMLElement | null, on: boolean) => { if (el) el.style.overflow = on ? 'clip' : ''; }, ref = useRef<HTMLDivElement>(null);
-  return <AnimatePresence initial={false}>{open && <motion.div ref={ref} key="in" className="fold" initial={shut} animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }} exit={{ ...shut, transition: { height: SCREEN, opacity: LEAVE } }} transition={{ height: SCREEN, opacity: FADE }}
-    onAnimationStart={() => clip(ref.current, true)} onAnimationComplete={() => clip(ref.current, false)}>{children}</motion.div>}</AnimatePresence>;
+  const [kept, setKept] = useState(open), ref = useRef<HTMLDivElement>(null), was = useRef(open), reduce = useReduce();
+  if (open && !kept) setKept(true);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (was.current === open || !el) return;
+    was.current = open;
+    const run = el.getAnimations().find((a) => a.id === 'fold'), h = run ? el.offsetHeight : open ? 0 : el.scrollHeight, o = run ? +getComputedStyle(el).opacity : open ? 0 : 1;
+    run?.cancel();
+    if (reduce) { if (!open) setKept(false); return; }
+    el.style.overflow = 'clip';
+    const a = el.animate([{ height: `${h}px`, opacity: o }, { height: `${open ? el.scrollHeight : 0}px`, opacity: open ? 1 : 0 }], { ...waapi('screen'), fill: open ? 'none' : 'forwards' });
+    a.id = 'fold';
+    a.onfinish = () => { if (open) el.style.overflow = ''; else setKept(false); };
+  }, [open, reduce]);
+  return kept || open ? <div ref={ref} inert={!open || undefined}>{children}</div> : null;
 }
 /** One screen inside a tab. `how` says where it came from: 'grow' out of what was tapped, 'back' to what was there before, 'fade' in place,
  *  or nothing (the tab around it is already moving). Only a fade and a small scale, so tall pages cost nothing extra.
