@@ -1,0 +1,18 @@
+[    7.841384] EXT4-fs (nvme0n1p1): resizing filesystem from 19370235 to 39031035 blocks
+[    8.826516] EXT4-fs (nvme0n1p1): resized filesystem to 39031035
+[    8.879387] ephemeral0: Can't lookup blockdev
+[    8.930017] systemd-fstab-generator[848]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.493907] ephemeral0: Can't lookup blockdev
+[    9.846027] block nvme0n1: No UUID available providing old NGUID
+[   10.369004] NET: Registered PF_QIPCRTR protocol family
+[   10.398687] loop0: detected capacity change from 0 to 8
+[   11.330863] systemd-fstab-generator[1609]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.355664] Initializing XFRM netlink socket
+[   11.371068] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   11.569956] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k SS
+[   11.863173] systemd-fstab-generator[1886]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   49.733396] hv_balloon: Max. dynamic memory size: 16384 MB
+[  108.468741] kvm: kvm [2436]: vcpu0, guest rIP: 0xffffffff9e609cbd Unhandled WRMSR(0xc2) = 0xffff
+               total        used        free      shared  buff/cache   available
+Mem:           15982        5645        1958          47        8770       10336
+Swap:           3071           0        3071
