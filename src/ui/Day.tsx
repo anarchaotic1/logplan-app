@@ -2,7 +2,7 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { motion } from 'motion/react';
 import { addDays, dayMin, daysBetween, DOW, dow, fmtDur, fmtMin, isoDate, isoWeek, MONTHS, mondayOf, parseISO, weekDays, type ISODate } from '../lib/dates';
 import { db, kvGet, kvSet } from '../lib/db';
-import type { Block, Habit, HabitLog, Meal, Todo } from '../lib/model';
+import type { Block, Habit, HabitLog, Meal } from '../lib/model';
 import { useDebounced, useDirection, useEvent, useLive, useLiveAt, useNow, useReduce } from '../hooks';
 import { goToday, setInnerBack, useApp } from '../store';
 import { getFocus, saveJournal, shiftBlock } from '../data';
@@ -15,13 +15,14 @@ import { isDone } from '../lib/habits';
 import { starAt } from '../fx';
 import { haptic, isNative } from '../lib/native';
 import { backupStale, hideRestoreOffer, restoreReturned, useBackup } from '../backupctl';
-import { beginTimer, carryNow, dismissCarryNow, moveUnfinishedNow, sayUndo, tickHabit, toggleBlock, toggleTodo } from './act';
+import { beginTimer, carryNow, dismissCarryNow, moveUnfinishedNow, sayUndo, tickHabit, toggleBlock } from './act';
 import { DOWNLOAD_URL, useUpdate } from '../update';
 import { signInAndSync, useSync } from '../syncctl';
-import { AutoText, Check, Icon, PolicyLinks, Screen, SwipeRow, useArrivals, useGlide, type How } from './common';
+import { AutoText, Icon, PolicyLinks, Screen, type How } from './common';
 import { MiniRing } from './Ring';
-import { SleepCard } from './SleepArc';
-import { SleepRecord } from './SleepRecord';
+import { SleepLine } from './SleepArc';
+import { TodoList } from './Todos';
+import { WeekCard, WeekPage } from './Week';
 import { Horizon } from './Horizon';
 import { AllDay, EventNow, Soon, useEvents } from './Events';
 import { TimerCard } from './Focus';
@@ -60,10 +61,10 @@ export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate:
   const day = useLiveAt(dayName(mode, isToday), date, loadDay(date, isToday, mode), date >= today ? () => ensureDay(date) : undefined);
   useEffect(() => { if (day.fresh) primeAround(day.at, today, mode); }, [day.at, day.fresh, today, mode]);
   // The hour view grows out of what was tapped; going back returns to the same place on the page.
-  const [view, setView] = useState<{ on: 'home' | 'timeline' | 'sleep'; how: How }>({ on: 'home', how: '' });
+  const [view, setView] = useState<{ on: 'home' | 'timeline' | 'week'; how: How }>({ on: 'home', how: '' });
   const from = useRef<{ origin: Origin | null; top: number }>({ origin: null, top: 0 });
-  const into = (on: 'timeline' | 'sleep') => (el?: Element | null) => { from.current = { origin: originOf(el), top: document.getElementById('main')?.scrollTop ?? 0 }; setView({ on, how: 'grow' }); };
-  const hours = useEvent(into('timeline')), record = useEvent(into('sleep'));
+  const into = (on: 'timeline' | 'week') => (el?: Element | null) => { from.current = { origin: originOf(el), top: document.getElementById('main')?.scrollTop ?? 0 }; setView({ on, how: 'grow' }); };
+  const hours = useEvent(into('timeline')), [week, setWeek] = useState(''), look = useEvent((monday: ISODate, el: Element) => { setWeek(monday); into('week')(el); });
   const home = useEvent(() => setView({ on: 'home', how: 'back' }));
   useEffect(() => { if (view.on === 'home') return; setInnerBack(home); return () => setInnerBack(null); }, [view.on, home]);
   // Steps count from the day that was asked for, so quick taps add up even while a day is still being read.
@@ -73,11 +74,11 @@ export function DayView({ date, onDate, mode, onBack }: { date: ISODate; onDate:
   const timer = useMemo<Running | undefined>(() => { if (!focus || focus.blockId) return undefined; const t = timerSpan(focus, startHour); return t.date === day.at ? { s: t.s, title: focus.title ?? '', at: focus.startedAt } : undefined; }, [focus, startHour, day.at]);
   useEffect(() => { useApp.setState({ deep: view.on !== 'home' }); return () => useApp.setState({ deep: false }); }, [view.on]);
   if (view.on === 'timeline' && day.value) return <Screen key="timeline" how={view.how} origin={from.current.origin}><HoursPage blocks={day.value.blocks} logs={day.value.logs} events={events} timer={timer} date={day.at} fresh={day.fresh} onBack={home} /></Screen>;
-  if (view.on === 'sleep') return <Screen key="sleep" how={view.how} origin={from.current.origin} top={0}><SleepRecord today={today} onBack={home} /></Screen>;
-  return <Screen key="home" how={view.how} origin={from.current.origin} top={from.current.top}><Home date={day.at} data={day.value} timer={timer} events={events} fresh={day.fresh} today={today} min={min} mode={mode} step={step} onDate={onDate} onBack={onBack} onHours={hours} onRecord={record} enter={!view.how} /></Screen>;
+  if (view.on === 'week') return <Screen key="week" how={view.how} origin={from.current.origin} top={0}><WeekPage monday={week} onBack={home} /></Screen>;
+  return <Screen key="home" how={view.how} origin={from.current.origin} top={from.current.top}><Home date={day.at} data={day.value} timer={timer} events={events} fresh={day.fresh} today={today} min={min} mode={mode} step={step} onDate={onDate} onBack={onBack} onHours={hours} onWeek={look} enter={!view.how} /></Screen>;
 }
 
-function Home({ date, data, timer, events, fresh, today, min, mode, step, onDate, onBack, onHours, onRecord, enter }: { date: ISODate; data: DayData | undefined; timer?: Running; events: CalEvent[]; fresh: boolean; today: ISODate; min: number; mode: DayMode; step: (n: number) => void; onDate: (d: ISODate) => void; onBack?: () => void; onHours: (el?: Element | null) => void; onRecord: (el?: Element | null) => void; enter: boolean }) {
+function Home({ date, data, timer, events, fresh, today, min, mode, step, onDate, onBack, onHours, onWeek, enter }: { date: ISODate; data: DayData | undefined; timer?: Running; events: CalEvent[]; fresh: boolean; today: ISODate; min: number; mode: DayMode; step: (n: number) => void; onDate: (d: ISODate) => void; onBack?: () => void; onHours: (el?: Element | null) => void; onWeek: (monday: ISODate, el: Element) => void; enter: boolean }) {
   const startHour = useApp((s) => s.settings.startHour), list = useMemo(() => (data?.blocks ?? []).filter((b) => b.title.trim() || b.log.trim()), [data?.blocks]);
   const isToday = date === today;
   // Seven quick taps on the date open the night sky.
@@ -105,12 +106,12 @@ function Home({ date, data, timer, events, fresh, today, min, mode, step, onDate
       {far && mode === 'today' && <button type="button" className="chip on plain" style={{ alignSelf: 'flex-start' }} onClick={() => goToday(today)}>Back to today</button>}
       {hello && data && welcoming === 'yes' && <Welcome date={date} blocks={data.blocks} events={events} />}
       {hello && data && list.length > 0 && <HourCard date={date} today={today} list={list} logs={data.logs} events={events} todos={data.todos} fresh={fresh} min={min} startHour={startHour} onHours={onHours} />}
-      {data && !hello && <DayBody date={date} data={data} timer={timer} events={events} fresh={fresh} today={today} min={min} mode={mode} onHours={onHours} onRecord={onRecord} />}
+      {data && !hello && <DayBody date={date} data={data} timer={timer} events={events} fresh={fresh} today={today} min={min} mode={mode} onHours={onHours} onWeek={onWeek} />}
     </div>
   </>;
 }
 
-function DayBody({ date, data, timer, events, fresh, today, min, mode, onHours, onRecord }: { date: ISODate; data: DayData; timer?: Running; events: CalEvent[]; fresh: boolean; today: ISODate; min: number; mode: DayMode; onHours: (el?: Element | null) => void; onRecord: (el?: Element | null) => void }) {
+function DayBody({ date, data, timer, events, fresh, today, min, mode, onHours, onWeek }: { date: ISODate; data: DayData; timer?: Running; events: CalEvent[]; fresh: boolean; today: ISODate; min: number; mode: DayMode; onHours: (el?: Element | null) => void; onWeek: (monday: ISODate, el: Element) => void }) {
   const name = useApp((s) => s.settings.name).trim(), sp = useSpace();
   const startHour = useApp((s) => s.settings.startHour);
   const isToday = date === today;
@@ -153,10 +154,10 @@ function DayBody({ date, data, timer, events, fresh, today, min, mode, onHours, 
     journal: slid('journal', <JournalCard date={date} stored={data.journal} />),
     blocks: slid('blocks', <HourCard date={date} today={today} list={list} logs={logs} events={events} timer={timer} todos={todos} fresh={fresh} min={min} startHour={startHour} onHours={onHours} />),
     todos: slid('todos', <>
-      <TodoList date={date} todos={todos} fresh={fresh} />
+      <TodoList date={date} todos={todos} any={isToday ? data.any : undefined} fresh={fresh} />
       {open > 0 && <button type="button" className="btn quiet" style={{ alignSelf: 'center' }} onClick={() => void moveUnfinishedNow(date, addDays(date, 1), 'tomorrow', true)}>Move {open === 1 ? 'the unfinished one' : `all ${open} unfinished`} to tomorrow</button>}
     </>),
-    sleep: date <= today && slid('sleep', <SleepCard date={date} today={today} isToday={isToday} rec={data.sleep} onRecord={onRecord} />),
+    sleep: (isToday ? !data.sleep : date < today) && slid('sleep', <SleepLine date={date} isToday={isToday} rec={data.sleep} />),
   };
   return <>
       {mode === 'today' && <BackupNotice />}
@@ -172,6 +173,8 @@ function DayBody({ date, data, timer, events, fresh, today, min, mode, onHours, 
         </div>
       )}
 
+      {mode === 'today' && isToday && <WeekCard onOpen={onWeek} />}
+
       {order.map((p) => <Fragment key={p}>{parts[p]}</Fragment>)}
 
       {mode === 'calendar' && slid('rest', <>
@@ -185,37 +188,6 @@ function DayBody({ date, data, timer, events, fresh, today, min, mode, onHours, 
       </footer>}
   </>;
 }
-
-const TodoList = memo(function TodoList({ date, todos, fresh }: { date: ISODate; todos: Todo[]; fresh: boolean }) {
-  const held = useHeld((s) => s.rows), low = (t: Todo) => Number(t.done && !held.has(t.id)); // a finished one sinks once its finish has played
-  const rest = [...todos].sort((a, b) => low(a) - low(b) || Number(!!b.main) - Number(!!a.main) || (a.time ?? 1e9) - (b.time ?? 1e9));
-  const isNew = useArrivals(rest.map((t) => t.id), date, fresh);
-  const ref = useGlide(rest.map((t) => t.id).join(), date);
-  return (
-    <section className="card tight" aria-label="To-dos">
-      <div className="head" style={{ paddingLeft: 12 }}><h2 className="label">To-dos{todos.length ? ` · ${todos.filter((t) => t.done).length}/${todos.length}` : ''}</h2></div>
-      <div className="sep" ref={ref}>
-        {rest.map((t) => <TodoRow key={t.id} t={t} arrive={isNew(t.id)} />)}
-        <button type="button" data-k="add" className="row muted" style={{ width: '100%', minHeight: 52, paddingLeft: 12 }} onClick={() => useApp.getState().open('capture', { mode: 'todo', date })}>
-          <span className="accent" style={{ display: 'inline-flex' }}><Icon name="plus" size={18} /></span>Add to-do
-        </button>
-      </div>
-    </section>
-  );
-});
-const TodoRow = memo(function TodoRow({ t, arrive }: { t: Todo; arrive: boolean }) {
-  return (
-    <SwipeRow k={t.id} arrive={arrive} onCommit={(el) => toggleTodo(t, el)}>
-      <Check on={t.done} label={`${t.done ? 'Completed' : 'Complete'}: ${t.text}`} onToggle={(el) => toggleTodo(t, el)} />
-      <button type="button" className="do-title" onClick={() => useApp.getState().open('todo', { id: t.id })}>
-        <span><span className="sr">Edit to-do </span><span className={`tx${t.done ? ' struck' : ''}`}>{t.text}</span></span>
-        {(t.when || t.carriedFrom) && <span className="muted small">{[t.when, t.carriedFrom ? 'carried over' : ''].filter(Boolean).join(' · ')}</span>}
-      </button>
-      {t.time != null && <span className="mono muted small">{fmtMin(t.time)}</span>}
-      {t.remindAt != null && <span className="accent" role="img" aria-label={`Reminder at ${fmtMin(t.remindAt)}`} style={{ display: 'inline-flex' }}><Icon name="bell" size={16} /></span>}
-    </SwipeRow>
-  );
-});
 
 /** Habits and meals of one day. Only a day opened from the Calendar shows them: Today leaves them to their own tabs, and this is
  *  the one place where habits from before this week can still be corrected. */

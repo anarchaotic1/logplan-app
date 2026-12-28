@@ -22,6 +22,7 @@ import { DayView, dateLabel } from './ui/Day';
 import { Calendar } from './ui/Calendar';
 import { Meals, MealView, PhotoViewer } from './ui/Meals';
 import { Habits } from './ui/Habits';
+import { SleepTab } from './ui/SleepRecord';
 import { Sheets } from './ui/Sheets';
 import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
@@ -31,7 +32,7 @@ import { LogView } from './ui/Log';
 import { openFromNotification, openFromWidget, toggleBlock, toggleTodo } from './ui/act';
 import { useWidgets } from './widgetctl';
 
-const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits' };
+const LABEL: Record<Tab, string> = { today: 'Today', calendar: 'Calendar', meals: 'Meals', habits: 'Habits', sleep: 'Sleep' };
 
 function Cursor() {
   // Both are moved by `transform` and nothing else. A press only changes how the ring is painted (a halo): it used to grow with `scale`,
@@ -98,7 +99,7 @@ function ToastZone() {
 const LiveText = () => <div className="sr" role="status" aria-live="polite">{useApp((s) => s.live)}</div>;
 /** Kept mounted while a sheet is open, so focus can return to it when the sheet closes. */
 function Fab() {
-  const out = useApp((s) => !!s.sheet);
+  const out = useApp((s) => !!s.sheet || s.tab === 'sleep'); // nothing to capture among the nights
   return <button type="button" className={`fab${out ? ' out' : ''}`} aria-label="Quick capture" onClick={() => useApp.getState().open('capture')}><Icon name="plus" size={24} /></button>;
 }
 /** The section buttons with one highlight that slides between them. Positions are measured when sizes change, never on a tap. */
@@ -127,7 +128,7 @@ function Tabs({ side }: { side?: boolean }) {
   );
 }
 const TodayTab = () => <DayView date={useApp((s) => s.date)} onDate={useApp((s) => s.setDate)} mode="today" />;
-const PAGES: Record<Tab, () => ReactNode> = { today: TodayTab, calendar: Calendar, meals: Meals, habits: Habits };
+const PAGES: Record<Tab, () => ReactNode> = { today: TodayTab, calendar: Calendar, meals: Meals, habits: Habits, sleep: SleepTab };
 /** The section on screen. It is swapped at once; the new one fades and rises a little while it can already be used. */
 const Page = memo(function Page() {
   const tab = useApp((s) => s.tab), P = PAGES[tab];
@@ -276,7 +277,7 @@ export function App() {
       const stepDay = (n: number) => { if (s.tab === 'calendar' && s.calDay) s.setCalDay(addDays(s.calDay, n)); else if (s.tab !== 'calendar') s.setDate(addDays(s.date, n)); };
       if (k === 'n') { e.preventDefault(); s.open('capture'); }
       else if (k === '1' || k === 't') goToday(today);
-      else if (k >= '2' && k <= '4') s.setTab(TABS[+k - 1]);
+      else if (k >= '2' && k <= '5') s.setTab(TABS[+k - 1]);
       else if (k === '/') { e.preventDefault(); s.setCalDay(null); s.setTab('calendar'); useApp.setState({ calFind: true }); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type=search]')?.focus()); }
       else if (k === 'arrowleft') stepDay(-1);
       else if (k === 'arrowright') stepDay(1);

@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { addDays, dayMin, DOW, dow, fmtDur, fmtMin, nowMin, parseHM, snap15, type ISODate } from '../lib/dates';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { addDays, dayMin, DOW, dow, fmtDur, fmtMin, nowMin, parseHM, parseISO, snap15, type ISODate } from '../lib/dates';
 import { byType, byTypeDate, db, plannedBlocks } from '../lib/db';
+import { ANY_DAY } from '../lib/model';
 import type { Block, Countdown, Habit, HabitLog, MealCat, Recurring, Todo } from '../lib/model';
 import { nextSlot, slotAfter } from '../lib/day';
 import { reminderTime } from '../lib/notif';
 import { useLive, useNow } from '../hooks';
 import { useApp, type SheetState } from '../store';
 import { HabitInfo } from './Habits';
-import { addBlock, addHabit, addMeal, addTodo, dropIfEmpty, getFocus, makeRepeat, moveItem, patch, put, ruleFor, shiftBlock, stopRepeating, tagFor, uid } from '../data';
+import { addBlock, addHabit, addMeal, addStep, addTodo, dropIfEmpty, getFocus, makeRepeat, moveItem, patch, placeTodo, put, removeStep, renameStep, ruleFor, shiftBlock, stopRepeating, tagFor, uid } from '../data';
 import { isDone } from '../lib/habits';
 import { haptic, notifPermission, showKeyboard } from '../lib/native';
 import { AutoText, Check, Icon, Seg, Sheet } from './common';
@@ -79,14 +80,15 @@ function PastNote({ item }: { item: Block | Todo }) {
   const at = reminderTime(item, useApp((s) => s.settings.startHour));
   return at && !item.done && +at <= Date.now() ? <p className="small muted" role="status">That time has passed, so this reminder will not ring.</p> : null;
 }
+const shortDate = (d: ISODate) => parseISO(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 const dayName = (d: ISODate, today: ISODate) => (d === today ? 'today' : d === addDays(today, 1) ? 'tomorrow' : longDate(d));
 /** Moves an item to another day, with Undo. If its sheet stays open, the sheet follows the item (a repeating one gets that day's id). */
-async function moveTo(item: Block | Todo, to: ISODate, today: ISODate) {
+async function moveTo(item: Block | Todo, to: ISODate | null, today: ISODate) {
   await writes;
-  const { id, undo } = await moveItem(item.id, to);
+  const { id, undo } = item.type === 'todo' ? await placeTodo(item.id, to) : await moveItem(item.id, to!);
   const follow = (from: string, now: string) => { const s = useApp.getState(); if (from !== now && s.sheet?.kind === item.type && s.sheet.props?.id === from) s.open(item.type, { id: now }); };
   follow(item.id, id);
-  sayUndo(`Moved to ${dayName(to, today)}.`, async () => { await undo(); follow(id, item.id); });
+  sayUndo(to === null ? 'Kept for any day.' : `Moved to ${dayName(to, today)}.`, async () => { await undo(); follow(id, item.id); });
 }
 /** "Repeat", or what the item already repeats on and a way to stop it. */
 function Repeat({ item, name }: { item: Block | Todo; name: string }) {
@@ -145,7 +147,7 @@ function BlockForm({ b, fresh }: { b: Block; fresh?: boolean }) {
   const at = dayMin(b.start, startHour), clock = nowOn(b.date, today, min, startHour), begun = clock - at >= 5, over = { s: at, l: Math.max(5, Math.min(b.dur, clock - at)) };
   const running = focus?.blockId === b.id, named = !!(title.value.trim() || log.value.trim());
   const saved = async () => { title.flush(); cue.flush(); log.flush(); mins.flush(); await writes; };
-  const jump = async (to: ISODate) => { await saved(); close(); await moveTo(b, to, today); };
+  const jump = async (to: ISODate | null) => { await saved(); close(); await moveTo(b, to, today); };
   const later = async () => {
     await saved();
     const { moved, undo } = await shiftBlock(b.id, 15, { rest, startHour });
@@ -220,33 +222,50 @@ function TodoForm({ t }: { t: Todo }) {
   const text = useDraft(t.text, (v) => set({ text: v }), 400, (v) => !!v.trim());
   const when = useDraft(t.when || '', (v) => set({ when: v }));
   const saved = async () => { text.flush(); when.flush(); await writes; };
-  const jump = async (to: ISODate) => { await saved(); close(); await moveTo(t, to, today); };
+  const jump = async (to: ISODate | null) => { await saved(); close(); await moveTo(t, to, today); };
   return <>
     <div className="row"><Check big on={t.done} label={t.done ? 'Completed' : 'Complete this to-do'} onToggle={(el) => toggleTodo(t, el)} />
       <input className="input grow" aria-label="To-do" {...text.input} /></div>
     <label className="field"><span>When and where will you do it?</span>
       <input className="input" placeholder="Right after stand-up, at my desk" {...when.input} /></label>
-    <div className="row">
+    <StepFields t={t} />
+    {!t.undated && <div className="row">
       <label className="field grow"><span>Time</span><Time label="Time" value={t.time ?? null} onChange={(v) => set({ time: v })} /></label>
       <label className="field grow"><span>Reminder</span><Time key={refused} label="Reminder time" value={t.remindAt ?? null} onChange={async (v) => { if (v == null || (await wantReminder())) set({ remindAt: v }); else setRefused((n) => n + 1); }} /></label>
-    </div>
+    </div>}
     <PastNote item={t} />
-    <DateField value={t.date} onChange={(to) => void moveTo(t, to, today)} />
+    {t.undated ? <p className="small muted">It has no day yet and waits under Any day on Today. Give it a day to add a time, a reminder or a repeat.</p> : null}
+    <DateField value={t.undated ? '' : t.date} onChange={(to) => void moveTo(t, to, today)} />
     <div className="chips">
-      {t.date < today && <button type="button" className="chip plain" onClick={() => void jump(today)}>Move to today</button>}
-      <button type="button" className="chip plain" onClick={() => void jump(addDays(t.date, 1))}>Move to the next day</button>
+      {(t.undated || t.date < today) && <button type="button" className="chip plain" onClick={() => void jump(today)}>Move to today</button>}
+      {!t.undated && <button type="button" className="chip plain" onClick={() => void jump(addDays(t.date, 1))}>Move to the next day</button>}
+      {!t.undated && !t.done && <button type="button" className="chip plain" onClick={() => void jump(null)}>Any day</button>}
     </div>
-    <Repeat item={t} name={text.value} />
+    {!t.undated && <Repeat item={t} name={text.value} />}
     <button type="button" className="btn danger block" onClick={async () => { await saved(); close(); await removeWithUndo(t, 'To-do'); }}><Icon name="trash" size={16} />Delete to-do</button>
   </>;
+}
+/** The steps of a to-do, to add, reword and remove. They are ticked on the to-do itself. */
+function StepFields({ t }: { t: Todo }) {
+  const add = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = e.currentTarget.elements.namedItem('step') as HTMLInputElement, v = f.value.trim(); if (!v) return; f.value = ''; haptic(); void track(addStep(t.id, v)); };
+  return <div className="field" role="group" aria-label="Steps"><span>Steps</span>
+    {t.steps?.map((s) => <StepField key={s.id} todo={t.id} id={s.id} text={s.t} />)}
+    <form onSubmit={add} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.requestSubmit(); }}><input className="input" name="step" maxLength={120} autoComplete="off" enterKeyHint="done" placeholder="Add a step" aria-label="Add a step" /></form>
+  </div>;
+}
+function StepField({ todo, id, text }: { todo: string; id: string; text: string }) {
+  const d = useDraft(text, (v) => void track(renameStep(todo, id, v.trim())), 400, (v) => !!v.trim());
+  return <div className="row" style={{ gap: 4 }}><input className="input grow" maxLength={120} aria-label={`Step: ${text}`} {...d.input} /><button type="button" className="icon-btn bare" aria-label={`Remove step: ${text}`} onClick={() => { haptic(); void track(removeStep(todo, id)); }}><Icon name="close" size={18} /></button></div>;
 }
 
 type Mode = 'log' | 'todo' | 'block' | 'meal' | 'habit';
 /** What was typed in quick capture but not added yet. It outlives the sheet, so closing it by accident loses nothing. */
-let draft: { mode: Mode; text: string; time: number | null; bell: boolean } | null = null;
+let draft: { mode: Mode; text: string; time: number | null; bell: boolean; to?: When } | null = null;
 /** Quick capture: what happened, a to-do, a block, a meal or a habit tick in two taps. It adds to the day that is on screen.
  *  To-dos and blocks can be added one after another; "Done" closes. */
-function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; date?: ISODate; /** Opened from the home screen: the keyboard comes up by itself. */ type?: boolean }) {
+/** Where a new to-do goes: the day on screen, another date, or none. */
+type When = { on: 'day' | 'next' | 'date' | 'any'; date?: ISODate };
+function CaptureSheet({ mode: initial, date: forDate, any, type }: { mode?: Mode; date?: ISODate; /** A to-do for any day. */ any?: boolean; /** Opened from the home screen: the keyboard comes up by itself. */ type?: boolean }) {
   const shown = useApp((s) => s.date), calDay = useApp((s) => s.calDay), tab = useApp((s) => s.tab), close = useApp((s) => s.close), say = useApp((s) => s.say), announce = useApp((s) => s.announce);
   const startHour = useApp((s) => s.settings.startHour);
   const { today, min } = useNow();
@@ -254,7 +273,9 @@ function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; dat
   const [mode, setMode] = useState<Mode>(initial || draft?.mode || (over ? 'log' : 'todo'));
   const [text, setText] = useState(draft?.text ?? '');
   const [time, setTime] = useState<number | null>(draft?.time ?? null), [bell, setBell] = useState(draft?.bell ?? false);
-  useEffect(() => { if (mode !== 'log') draft = text.trim() ? { mode: mode === 'habit' ? 'todo' : mode, text, time, bell } : null; }, [mode, text, time, bell]);
+  const [to, setTo] = useState<When>(any ? { on: 'any' } : initial === 'todo' ? { on: 'day' } : draft?.to ?? { on: 'day' }), next = addDays(date, 1);
+  const day = mode !== 'todo' || to.on === 'day' ? date : to.on === 'next' ? next : to.on === 'date' ? to.date ?? date : null; // null: any day
+  useEffect(() => { if (mode !== 'log') draft = text.trim() ? { mode: mode === 'habit' ? 'todo' : mode, text, time, bell, to } : null; }, [mode, text, time, bell, to]);
   const blocks = useLive(async () => (await plannedBlocks(date)).filter((b) => b.title.trim() || b.log.trim()), [date], []);
   const [picked, setPicked] = useState<number | null>(null); // a start the user chose, or the one after the block just added
   const start = picked ?? nextSlot(blocks, date === today ? min : null, startHour);
@@ -266,13 +287,13 @@ function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; dat
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => { const t = setTimeout(() => { if (!useApp.getState().sheet) return; ref.current?.focus(); if (type) void showKeyboard(); }, 250); return () => clearTimeout(t); }, [mode, type]);
   const where = date === today ? 'today' : date;
-  const remindAt = mode === 'todo' && bell ? time : null;
-  const past = remindAt != null && +reminderTime({ type: 'todo', date, remindAt } as Todo, startHour)! <= Date.now();
+  const remindAt = mode === 'todo' && bell && day ? time : null;
+  const past = remindAt != null && +reminderTime({ type: 'todo', date: day, remindAt } as Todo, startHour)! <= Date.now();
   const add = async (v: string): Promise<string> => {
     if (mode === 'block') { await addBlock(date, start, dur, { title: v }); return `Added at ${fmtMin(start)}, ${where}: ${v}`; }
     if (mode === 'meal') { const t = date === today ? snap15(nowMin()) : 720; await addMeal(date, t, v, tagFor(t)); return `Meal added to ${where}. Add a photo in Meals.`; }
-    await addTodo(date, v, { time, remindAt: past ? null : remindAt });
-    return `Added to ${where}: ${v}`;
+    await addTodo(day ?? ANY_DAY, v, day ? { time, remindAt: past ? null : remindAt } : { undated: true });
+    return day ? `Added to ${dayName(day, today)}: ${v}` : `Kept for any day: ${v}`;
   };
   const submit = async (favourite?: string) => {
     const v = favourite ?? text.trim();
@@ -294,7 +315,7 @@ function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; dat
   };
   return <>
     <Seg label="Capture type" value={mode} onChange={(m) => { setMode(m); setAdded(''); }} options={[...(over ? [{ v: 'log' as const, l: 'Log' }] : []), { v: 'todo', l: 'To-do' }, { v: 'block', l: 'Block' }, { v: 'meal', l: 'Meal' }, { v: 'habit', l: 'Habit' }]} />
-    {date !== today && mode !== 'log' && <p className="small muted">Adding to {longDate(date)}.</p>}
+    {date !== today && mode !== 'log' && mode !== 'todo' && <p className="small muted">Adding to {longDate(date)}.</p>}
     {mode === 'log' ? <LogForm date={date} timer /> : mode === 'habit' ? (
       habits.length ? <div className="col" style={{ gap: 8 }}>{habits.map((h) => { const cur = logs.find((l) => l.habitId === h.id)?.value; return (
         <div key={h.id} className="row card" style={{ padding: '4px 14px 4px 4px' }}><Check big on={isDone(h, cur)} label={`${isDone(h, cur) ? 'Completed' : 'Complete'}: ${h.name}`} onToggle={(el) => tickHabit(h, date, cur, el)} /><span className="grow">{h.name}</span>{h.target.kind === 'count' && <span className="mono muted small">{cur || 0}/{h.target.count || 1}</span>}</div>); })}</div>
@@ -302,7 +323,12 @@ function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; dat
     ) : (
       <form className="col" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <input ref={ref} className="input" aria-label={mode === 'todo' ? 'New to-do' : mode === 'block' ? 'New block title' : 'What did you eat?'} placeholder={mode === 'todo' ? 'What needs doing?' : mode === 'block' ? 'What will you do?' : 'What did you eat?'} value={text} onChange={(e) => setText(e.target.value)} enterKeyHint="done" />
-        {mode === 'todo' && <div className="row wrap" style={{ alignItems: 'flex-end' }}>
+        {mode === 'todo' && <div className="chips" role="group" aria-label="When">
+          {([['day', date === today ? 'Today' : longDate(date)], ['next', date === today ? 'Tomorrow' : 'The next day']] as const).map(([k, n]) => <button type="button" key={k} className={`chip${to.on === k ? ' on' : ''}`} aria-pressed={to.on === k} onClick={() => setTo({ on: k })}>{n}</button>)}
+          <label className={`chip td-d${to.on === 'date' ? ' on' : ''}`}>{to.on === 'date' && to.date ? shortDate(to.date) : 'Pick a date'}<input type="date" aria-label="Pick a date" value={to.date ?? ''} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* the field opens it by itself */ } }} onChange={(e) => { const v = e.target.value; if (/^20\d\d-/.test(v)) setTo({ on: 'date', date: v }); }} /></label>
+          <button type="button" className={`chip${to.on === 'any' ? ' on' : ''}`} aria-pressed={to.on === 'any'} onClick={() => setTo({ on: 'any' })}>Any day</button>
+        </div>}
+        {mode === 'todo' && day && <div className="row wrap" style={{ alignItems: 'flex-end' }}>
           <label className="field" style={{ width: 'min(8.75rem, 100%)', flex: 'none' }}><span>Time</span><Time ms={0} label="Time" value={time} onChange={(v) => { setTime(v); if (v == null) setBell(false); }} /></label>
           {time != null && <button type="button" className={`chip${bell ? ' on' : ''}`} aria-pressed={bell} onClick={async () => { if (bell) setBell(false); else if (await wantReminder()) setBell(true); }}><Icon name="bell" size={16} />Remind me</button>}
         </div>}
@@ -375,7 +401,7 @@ export function Sheets() {
     <Sheet open={!!sheet} onClose={close} title={s ? titleOf(s) : ''} back={s?.back && { to: titleOf(s.back), go: goBack }}>
       {s?.kind === 'block' && <BlockSheet key={p.id} id={p.id} fresh={p.fresh} />}
       {s?.kind === 'todo' && <TodoSheet key={p.id} id={p.id} />}
-      {s?.kind === 'capture' && <CaptureSheet key={p.type ? p.mode : ''} mode={p.mode} date={p.date} type={p.type} />}
+      {s?.kind === 'capture' && <CaptureSheet key={p.type ? p.mode : ''} mode={p.mode} date={p.date} any={p.any} type={p.type} />}
       {s?.kind === 'log' && <LogSheet key={`${p.date}${p.range?.s}`} date={p.date} range={p.range} />}
       {s?.kind === 'stop' && <StopSheet />}
       {s?.kind === 'habit' && <HabitSheet key={p.id || 'new'} id={p.id} />}

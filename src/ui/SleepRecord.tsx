@@ -1,11 +1,12 @@
-import { useMemo, useState, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { addDays, DOW, dow, fmtMin, MONTHS, parseISO, type ISODate } from '../lib/dates';
 import { sleepStats, toNight, type Night } from '../lib/nights';
-import { useLiveAt } from '../hooks';
-import { loadNights } from '../queries';
+import { useLiveAt, useNow } from '../hooks';
+import { loadNight, loadNights } from '../queries';
 import { haptic } from '../lib/native';
-import { useApp } from '../store';
+import { reducedNow, useApp } from '../store';
 import { Icon, Seg } from './common';
+import { SleepCard } from './SleepArc';
 
 const dur = (m: number) => { const v = Math.round(m); return `${Math.floor(v / 60)}h ${String(v % 60).padStart(2, '0')}m`; };
 const some = (m: number) => { const v = Math.abs(Math.round(m)); return v < 60 ? `${v}m` : dur(v); };
@@ -14,7 +15,7 @@ const nightName = (d: ISODate, today: ISODate) => (d === today ? 'Last night' : 
 export const useNights = (today: ISODate) => { const v = useLiveAt('nights', today, loadNights(today)).value; return useMemo(() => v?.map(toNight).sort((a, b) => (a.date < b.date ? 1 : -1)), [v]); };
 
 /** Every night from bedtime to wake time, one bar each, the newest on the right. Dotted lines show what is usual. */
-function Chart({ nights, today, days, bed, wake, picked, onPick }: { nights: Night[]; today: ISODate; days: number; bed: number; wake: number; picked: ISODate; onPick: (d: ISODate) => void }) {
+function Chart({ nights, today, days, bed, wake, picked, onPick }: { nights: Night[]; today: ISODate; days: number; bed: number; wake: number; picked?: ISODate; onPick: (d: ISODate) => void }) {
   const lo = Math.floor((Math.min(...nights.map((n) => n.b)) - 10) / 60) * 60, hi = Math.ceil((Math.max(...nights.map((n) => n.w)) + 10) / 60) * 60;
   const H = 190, T = 8, L = 40, W = 342 - L - 42, step = W / days, w = days === 7 ? 20 : 5, y = (m: number) => T + ((m - lo) / (hi - lo)) * H, x = (i: number) => L + W - step * (i + 0.5);
   const every = hi - lo > 900 ? 240 : 180, hours: number[] = []; for (let h = Math.ceil(lo / every) * every; h <= hi; h += every) hours.push(h);
@@ -39,36 +40,38 @@ function Chart({ nights, today, days, bed, wake, picked, onPick }: { nights: Nig
   );
 }
 
-/** Opened from the Sleep card: bedtimes, wake times and what they add up to. */
-export function SleepRecord({ today, onBack }: { today: ISODate; onBack: () => void }) {
-  const [range, setRange] = useState<'7' | '30'>('7'), [chosen, setChosen] = useState<ISODate | null>(null), [all, setAll] = useState(false);
+/** The Sleep tab: one night on the arc, last night unless another one was picked below, and what the nights add up to. */
+export function SleepTab() {
+  const { today } = useNow(), at = useApp((s) => s.night), date = at?.date ?? today;
+  const [range, setRange] = useState<'7' | '30'>('7'), [all, setAll] = useState(false), [unlocked, setUnlockedState] = useState(!!at?.edit);
+  const night = useLiveAt('night', date, loadNight(date)), top = useRef<HTMLDivElement>(null);
+  const setUnlocked = useCallback((on: boolean) => setUnlockedState(on), []);
+  const setChosen = (d: ISODate) => { setUnlocked(false); useApp.setState({ night: d === today ? null : { date: d } }); };
+  const change = () => { haptic(); setUnlocked(true); document.getElementById('main')?.scrollTo({ top: 0, behavior: reducedNow() ? 'auto' : 'smooth' }); requestAnimationFrame(() => top.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })); };
   const target = useApp((s) => s.settings.sleepTarget), setSetting = useApp((s) => s.setSetting);
   const nights = useNights(today), days = +range;
   const from = addDays(today, 1 - days), N = (nights ?? []).filter((n) => n.date >= from && n.date <= today), s = nights && sleepStats(nights, today, days, target);
-  const picked = N.find((n) => n.date === chosen) ?? N[0], gap = picked ? picked.dur - target : 0;
+  const picked = N.find((n) => n.date === date), gap = picked ? picked.dur - target : 0;
   const tile = (label: string, value: string, note: string, icon?: string): ReactNode => <div className="z-tile"><span className="label row" style={{ gap: 6 }}>{icon && <Icon name={icon} size={16} />}{label}</span><b>{value}</b><span className="muted tiny">{note}</span></div>;
   const aim = (by: number) => { haptic(); setSetting('sleepTarget', Math.max(240, Math.min(720, target + by))); };
   return (
-    <div className="page">
-      <header className="col" style={{ gap: 10 }}>
-        <div className="row between">
-          <button type="button" className="icon-btn" aria-label="Back to the day overview" onClick={onBack}><Icon name="left" /></button>
-          <div className="z-seg"><Seg value={range} label="How many nights" options={[{ v: '7', l: '7 nights' }, { v: '30', l: '30 nights' }]} onChange={(v) => { setRange(v); setAll(false); }} /></div>
-        </div>
-        <h1>Sleep</h1>
-      </header>
-      {nights && !s && <div className="card empty">No nights logged in the last {days} days.{nights.length > 0 && days === 7 ? ' The last 30 may have some.' : ' Log one on the Sleep card of a day, and it shows here.'}</div>}
-      {s && picked && <>
+    <div className="page z-tab">
+      <header><h1>Sleep</h1></header>
+      <div ref={top}>{night.value !== undefined && <SleepCard key={night.at} date={night.at} name={night.at === today ? 'last night' : nightName(night.at, today)} rec={night.value} unlocked={unlocked} setUnlocked={setUnlocked} />}</div>
+      <div className="row between z-rec"><h2>Your nights</h2><div className="z-seg"><Seg value={range} label="How many nights" options={[{ v: '7', l: '7 nights' }, { v: '30', l: '30 nights' }]} onChange={(v) => { setRange(v); setAll(false); }} /></div></div>
+      {nights && !s && <div className="card empty">No nights logged in the last {days} days.{nights.length > 0 && days === 7 ? ' The last 30 may have some.' : ' Log one above, and it shows here.'}</div>}
+      {s && <>
         <section className="card col" aria-label="Average and chart" style={{ gap: 10 }}>
           <div className="row between" style={{ alignItems: 'flex-end' }}>
             <span className="col" style={{ gap: 0 }}><span className="label">Average a night</span><span className="big-num z-num">{dur(s.avg)}</span></span>
             <span className="small muted" style={{ textAlign: 'right', paddingBottom: 5 }}>{s.change == null ? `${s.n} night${s.n === 1 ? '' : 's'} logged` : s.change ? <>{some(s.change)} {s.change > 0 ? 'more' : 'less'} than<br />the {days} days before</> : <>the same as the<br />{days} days before</>}</span>
           </div>
-          <Chart key={range} nights={N} today={today} days={days} bed={s.bed} wake={s.wake} picked={picked.date} onPick={setChosen} />
-          <div className="row between z-pick" role="status">
+          <Chart key={range} nights={N} today={today} days={days} bed={s.bed} wake={s.wake} picked={picked?.date} onPick={setChosen} />
+          {picked && <div className="row between z-pick" role="status">
             <span className="col" style={{ gap: 0 }}><b>{nightName(picked.date, today)}</b><span className="muted small mono">{fmtMin(picked.b)} to {fmtMin(picked.w)}</span></span>
             <span className="col" style={{ gap: 0, textAlign: 'right' }}><b className="mono">{dur(picked.dur)}</b><span className="muted small">{gap ? `${some(gap)} ${gap > 0 ? 'over' : 'under'} your target` : 'right on your target'}</span></span>
-          </div>
+          </div>}
+          {picked && picked.date !== today && <button type="button" className="btn small" onClick={change}>Change this night</button>}
         </section>
         <div className="z-tiles">
           {tile('Usual bedtime', fmtMin(Math.round(s.bed)), s.n > 1 ? `varies by ~${some(s.bedOff)}` : 'from one night', 'moon')}
@@ -83,7 +86,8 @@ export function SleepRecord({ today, onBack }: { today: ISODate; onBack: () => v
         <button type="button" className="icon-btn bare" aria-label="15 minutes more" onClick={() => aim(15)}><Icon name="plus" /></button></span></div></section>}
       {s && <section className="card tight" aria-label="Your nights" style={{ padding: '4px 0' }}>
         <div className="head" style={{ paddingLeft: 14 }}><h2 className="label">Your nights</h2></div>
-        <div className="sep">{(all ? N : N.slice(0, 7)).map((n) => (
+        <div className="sep">{!N.some((n) => n.date === today) && <button type="button" className={`row z-row${date === today ? ' on' : ''}`} aria-pressed={date === today} onClick={() => { haptic(); setChosen(today); }}><span className="z-day">Last night</span><span className="muted small">Not logged</span></button>}
+          {(all ? N : N.slice(0, 7)).map((n) => (
           <button type="button" key={n.date} className={`row z-row${n.date === picked?.date ? ' on' : ''}`} aria-pressed={n.date === picked?.date} onClick={() => { haptic(); setChosen(n.date); }}>
             <span className="z-day">{nightName(n.date, today)}{n.date === s.longest ? <small>longest</small> : n.date === s.shortest ? <small>shortest</small> : null}</span>
             <span className="mono z-times">{fmtMin(n.b)}<i aria-hidden="true" /><span className="sr"> to </span>{fmtMin(n.w)}</span><span className="mono z-dur">{dur(n.dur)}</span>

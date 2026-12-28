@@ -7,13 +7,13 @@ import { byType, plannedBlocks } from '../lib/db';
 import { catColor, nextSlot } from '../lib/day';
 import { layoutHours, type Cell, type HourItem } from '../lib/hours';
 import { busyOf, freeNow, gapAt, movedTo, nowOn, snapTo, withEnd, withStart, type Span } from '../lib/logs';
-import type { CalEvent } from '../lib/phonecal';
+import { clashOf, type CalEvent } from '../lib/phonecal';
 import { addBlock, patch } from '../data';
 import { useEvent, useLive, useNow } from '../hooks';
 import { useSpace } from '../look';
 import { haptic } from '../lib/native';
 import { useApp } from '../store';
-import { Check, Icon, useArrivals } from './common';
+import { Check, Fold, Icon, useArrivals } from './common';
 import { dateLabel, longDate } from './Day';
 import { Clash, openEvent } from './Events';
 import { Clocking } from './Focus';
@@ -206,6 +206,7 @@ const WINDOW = 300;
 let wide = false; // the whole day stays open while the app does
 /** The one card of the day's plan: how much is done, the hours around now, and what lies before and after them in a line each. */
 export const HourCard = memo(function HourCard({ date, today, list, logs, events, todos, timer, fresh, min, startHour, onHours }: { date: ISODate; today: ISODate; /** The blocks that say something. */ list: Block[]; logs: Block[]; events: CalEvent[]; todos: Todo[]; timer?: Running; fresh: boolean; min: number; startHour: number; onHours: (el?: Element | null) => void }) {
+  const folded = useApp((s) => s.settings.hoursFolded), setSetting = useApp((s) => s.setSetting);
   const isToday = date === today, now = nowOn(date, today, min, startHour), day0 = startHour * 60, day1 = day0 + 1440;
   const [whole, setWholeState] = useState(wide), setWhole = (v: boolean) => { haptic(); wide = v; setWholeState(v); };
   const all = useMemo(() => {
@@ -222,10 +223,13 @@ export const HourCard = memo(function HourCard({ date, today, list, logs, events
   const tap = useHourTap(date, { blocks: list, logs, events }, now, startHour);
   const add = async () => { const b = await addBlock(date, nextSlot(list, isToday ? min : null, startHour)); useApp.getState().open('block', { id: b.id, fresh: true }); };
   const clashing = isToday || date > today ? list.filter((b) => !b.done && dayMin(b.start, startHour) + b.dur > now) : [];
+  const over = clashing.flatMap((b) => { const e = clashOf(b, events, startHour); return e ? [{ b, e }] : []; });
   return (
     <section className="card blocks" aria-label="Your day by the hour">
       <div className="hc-top"><Strip date={date} todos={todos} blocks={list} logged={logs.length} fresh={fresh} today={today} min={min} startHour={startHour} onOpen={onHours} />
-        <button type="button" className="icon-btn bare" aria-label="Hour view" onClick={(e) => onHours(e.currentTarget)}><Icon name="grow" size={20} /></button></div>
+        <button type="button" className={`icon-btn bare hc-fold${folded ? ' shut' : ''}`} aria-expanded={!folded} aria-label="Hours of the day" onClick={() => { haptic(); setSetting('hoursFolded', !folded); }}><Icon name="up" size={20} /></button></div>
+      {folded && over.length > 0 && <button type="button" className="hc-over" onClick={() => { haptic(); setSetting('hoursFolded', false); }}><span className="clip"><b>{over[0].b.title || over[0].b.log}</b> overlaps {over[0].e.title}{over.length > 1 && `, and ${over.length - 1} more`}</span></button>}
+      <Fold open={!folded}>
       {!whole && before.length > 0 && <button type="button" className="tl-more" onClick={() => setWhole(true)}><Icon name="up" size={16} /><span className="clip">Earlier: {ago}</span></button>}
       <HourGrid date={date} blocks={list} logs={logs} events={events} timer={timer} fresh={fresh} now={now} today={isToday} startHour={startHour} from={from} to={to} hour={56} onHour={tap} />
       {!whole && after.length > 0 && <button type="button" className="tl-more" onClick={() => setWhole(true)}><Icon name="down" size={16} /><span className="clip">Later: {after.slice(0, 2).map((x) => `${x.title} ${fmtMin(x.s)}`).join(', ')}{after.length > 2 && ` and ${after.length - 2} more`}</span></button>}
@@ -235,7 +239,9 @@ export const HourCard = memo(function HourCard({ date, today, list, logs, events
       <div className="hc-foot">
         <button type="button" onClick={() => void add()}><span className="accent"><Icon name="plus" size={18} /></span>Add block</button>
         {date <= today && <button type="button" onClick={() => { haptic(); openLog(date); }}><span className="accent"><Icon name="pen" size={17} /></span>Log</button>}
+        <button type="button" onClick={(e) => onHours(e.currentTarget)}><span className="accent"><Icon name="grow" size={17} /></span>Hour view</button>
       </div>
+      </Fold>
     </section>
   );
 });

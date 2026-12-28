@@ -1,9 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { DOW, fmtMin, parseISO, type ISODate } from '../lib/dates';
+import { DOW, fmtMin, mondayOf, parseISO, type ISODate } from '../lib/dates';
 import { db } from '../lib/db';
 import type { Block, Rec } from '../lib/model';
 import { adherenceByDay, catColor } from '../lib/day';
+import { WeekPage } from './Week';
 import { searchRecs, type Hit } from '../lib/search';
 import { useDirection, useEvent, useLiveAt, useNow, useReduce } from '../hooks';
 import { setInnerBack, useApp } from '../store';
@@ -32,10 +33,14 @@ export function Calendar() {
   const was = useRef({ day: !!calDay, moved: false });
   if (was.current.day !== !!calDay) was.current = { day: !!calDay, moved: true };
   const { moved } = was.current;
+  // The look back on a week opens over the month in the same way.
+  const [week, setWeek] = useState<ISODate | null>(null), home = useEvent(() => { was.current.moved = true; setWeek(null); });
+  useEffect(() => { if (!week) return; setInnerBack(home); return () => setInnerBack(null); }, [week, home]);
+  if (week && !calDay) return <Screen key="week" how="grow" origin={from.origin} top={0}><WeekPage monday={week} onBack={home} /></Screen>;
   if (calDay) return <Screen key="day" how={moved ? 'grow' : ''} origin={from.origin} top={0}><DayView date={calDay} mode="calendar" onDate={setCalDay} onBack={() => setCalDay(null)} /></Screen>;
   return (
     <Screen key="month" how={moved ? 'back' : ''} origin={from.origin} top={from.top}>
-      <div className="page"><Month /></div>
+      <div className="page"><Month onWeek={(m, el) => { from.origin = originOf(el); from.top = document.getElementById('main')?.scrollTop ?? 0; setWeek(m); }} /></div>
     </Screen>
   );
 }
@@ -62,7 +67,7 @@ const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSl
   );
 });
 
-function Month() {
+function Month({ onWeek }: { onWeek: (monday: ISODate, el: Element) => void }) {
   const sp = useSpace(), cats = useApp((s) => s.settings.cats);
   const { today } = useNow();
   const reduce = useReduce();
@@ -146,6 +151,7 @@ function Month() {
         <button type="button" className="btn block" onClick={(e) => openDay(sel, e.currentTarget.closest('.day-card'))}>Open {sel === today ? 'today' : 'this day'}</button>
         {countTo && <button type="button" className="btn quiet" style={{ alignSelf: 'center' }} onClick={() => { haptic(); useApp.getState().open('countdown', { target: countTo }); }}><i className="dia" aria-hidden="true" />Count down to this day</button>}
       </section>}
+      {sel && mondayOf(sel) <= today && <button type="button" className="card row wk-inv" onClick={(e) => { haptic(); onWeek(mondayOf(sel), e.currentTarget); }}><Icon name="week" size={22} /><span className="grow">{mondayOf(sel) === mondayOf(today) ? 'Look back on this week' : 'Look back on that week'}</span><Icon name="right" size={18} /></button>}
       <p className="legend" aria-hidden="true">
         <span><svg width="14" height="14" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="var(--accent)" strokeWidth="5" strokeDasharray="55 82" transform="rotate(-90 17 17)" /></svg>blocks done</span>
         <span><i className="dia" />countdown</span>
@@ -174,9 +180,9 @@ function Search({ q, setQ, onClose }: { q: string; setQ: (v: string) => void; on
     {q.trim() && <section aria-label="Search results" className="col" style={{ gap: 8 }}>
       <p className="small muted" role="status">{hits == null ? 'Searching…' : hits.length ? `${hits.length}${hits.length === 60 ? '+' : ''} result${hits.length === 1 ? '' : 's'}, newest day first` : 'Nothing found.'}</p>
       {hits && hits.length > 0 && <div className="card tight sep" style={{ paddingLeft: 12 }}>{hits.map((h) => (
-        <button type="button" key={`${h.kind}${h.id}`} className="row" style={{ width: '100%', minHeight: 56, padding: '6px 0' }} onClick={(e) => { openDay(h.date, e.currentTarget); if (h.kind === 'log') openEntry(h.id); else if (h.kind === 'block' || h.kind === 'todo') useApp.getState().open(h.kind, { id: h.id }); }}>
+        <button type="button" key={`${h.kind}${h.id}`} className="row" style={{ width: '100%', minHeight: 56, padding: '6px 0' }} onClick={(e) => { if (!h.undated) openDay(h.date, e.currentTarget); if (h.kind === 'log') openEntry(h.id); else if (h.kind === 'block' || h.kind === 'todo') useApp.getState().open(h.kind, { id: h.id }); }}>
           <span className="col grow" style={{ gap: 1 }}><span className={h.done && h.kind !== 'log' ? 'struck' : ''} style={{ overflowWrap: 'anywhere' }}>{h.text}</span>
-            <span className="muted small">{KIND[h.kind]}{h.done && h.kind !== 'log' ? ' · done' : ''} · {longDate(h.date)} {parseISO(h.date).getFullYear()}{h.time != null ? ` · ${fmtMin(h.time)}` : ''}</span></span>
+            <span className="muted small">{KIND[h.kind]}{h.done && h.kind !== 'log' ? ' · done' : ''} · {h.undated ? 'Any day' : `${longDate(h.date)} ${parseISO(h.date).getFullYear()}`}{h.time != null ? ` · ${fmtMin(h.time)}` : ''}</span></span>
           <Icon name="right" size={18} />
         </button>))}</div>}
     </section>}

@@ -2,17 +2,18 @@
 import { db, patch, plannedBlocks } from '../lib/db';
 import type { Block, Habit, Rec, Recurring, Template, Todo } from '../lib/model';
 import type { NotifTarget } from '../lib/notif';
-import { logicalDay, type ISODate } from '../lib/dates';
+import { addDays, logicalDay, parseISO, type ISODate } from '../lib/dates';
 import { haptic } from '../lib/native';
 import { finish, finishCard, finishHabit, unfinish, unfinishHabit } from '../fx';
 import { useLook } from '../look';
 import { goToday, useApp } from '../store';
 import type { WidgetTarget } from '../widgetctl';
-import { applyTemplate, carryOver, copyDay, dismissCarry, ensureRecurring, focusMinutes, getFocus, moveUnfinished, removeRec, setBlockDone, startTimer, stopFocus, stopRepeating, toggleHabit, type Undo } from '../data';
+import { applyTemplate, carryOver, copyDay, dismissCarry, ensureRecurring, focusMinutes, getFocus, moveUnfinished, removeRec, setBlockDone, startTimer, stopFocus, stopRepeating, toggleHabit, type Undo, placeTodo } from '../data';
 import { tapValue } from '../lib/habits';
 
 /** Shows a short message with Undo. The undo may still be on its way: the message does not wait for the write. */
 export const sayUndo = (text: string, undo: Undo | Promise<Undo>) => useApp.getState().say(text, { label: 'Undo', run: () => void Promise.resolve(undo).then((u) => u()) });
+const longDay = (d: ISODate) => parseISO(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /** Finishing the block a timer runs on stops the timer too; Undo starts it again where it was. */
@@ -23,10 +24,17 @@ export function toggleBlock(b: Block, el?: Element | null) {
   sayUndo(done ? `Done: ${name}` : `Not done: ${name}`, () => undo.then((u) => { unfinish(b.id); return u(); }));
 }
 export function toggleTodo(t: Todo, el?: Element | null) {
-  const done = !t.done;
-  void patch<Todo>(t.id, { done });
+  // One without a day belongs to the day it was finished on.
+  const done = !t.done, day = done && t.undated ? { date: logicalDay(new Date(), useApp.getState().settings.startHour), undated: undefined } : {};
+  void patch<Todo>(t.id, { done, ...day });
   if (done) finish(t.id, el); else unfinish(t.id, el);
-  sayUndo(done ? `Done: ${t.text}` : `Not done: ${t.text}`, () => { unfinish(t.id); return patch<Todo>(t.id, { done: t.done }); });
+  sayUndo(done ? `Done: ${t.text}` : `Not done: ${t.text}`, () => { unfinish(t.id); return patch<Todo>(t.id, { done: t.done, ...('date' in day ? { date: t.date, undated: true } : {}) }); });
+}
+/** Gives a to-do another day, or none with null, and says so with Undo. */
+export async function moveTodo(t: Todo, to: ISODate | null): Promise<{ id: string; undo: Undo }> {
+  const { settings: { startHour } } = useApp.getState(), today = logicalDay(new Date(), startHour), moved = await placeTodo(t.id, to);
+  sayUndo(to === null ? 'Kept for any day.' : `Moved to ${to === today ? 'today' : to === addDays(today, 1) ? 'tomorrow' : longDay(to)}.`, moved.undo);
+  return moved;
 }
 /** A tap adds one to a count, or switches any other habit on; on a finished one it clears the day. */
 export function tickHabit(h: Habit, date: string, cur: number | undefined, el?: Element | null, today = false) {
@@ -113,7 +121,7 @@ export async function openFromNotification(t: NotifTarget) {
   const r = t.id ? ((await db.rec.get(t.id)) as Block | Todo | undefined) : undefined;
   s.setTab('today');
   if (!r || r.deleted) { if (t.date) s.setDate(t.date); s.say('That item is no longer there.'); return; }
-  s.setDate(r.date);
+  s.setDate((r as Todo).undated ? logicalDay(new Date(), s.settings.startHour) : r.date);
   if (t.kind === 'focus') useApp.setState({ focusHidden: false });
   else { useApp.setState({ focusHidden: true }); s.open(t.kind, { id: r.id }); }
 }

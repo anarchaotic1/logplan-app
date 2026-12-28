@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useDragControls, useIsPresent, useMotionValue,
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent, type ReactNode } from 'react';
 import { haptic, isNative } from '../lib/native';
 import { useReduce } from '../hooks';
-import { DRAG_BACK, ENTER, FADE, LEAVE, waapi, type Origin } from '../motion';
+import { DRAG_BACK, ENTER, FADE, LEAVE, SCREEN, waapi, type Origin } from '../motion';
 
 const P: Record<string, ReactNode> = {
   today: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>,
@@ -12,6 +12,7 @@ const P: Record<string, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  sleep: <path d="M20 13.500A8.200 8.200 0 1110.500 4a6.600 6.600 0 009.500 9.500z" />,
   left: <path d="M15 18l-6-6 6-6" />, right: <path d="M9 6l6 6-6 6" />,
   bell: <><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 01-3.4 0" /></>,
   trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,
@@ -50,13 +51,23 @@ export const Candle = ({ size = 14, className = '' }: { size?: number; className
 /** The tick, drawn on a finished circle. */
 export const Mark = () => <svg className="mk" viewBox="0 0 28 28" aria-hidden="true"><path d="M7.63 15.35L10.93 18.72L20.44 9.21" /></svg>;
 /** One-tap completion control: a 48 px target. `onToggle` receives the element so effects can start from it. */
-export function Check({ on, onToggle, label, big }: { on: boolean; onToggle: (el: HTMLElement) => void; label: string; big?: boolean }) {
+export function Check({ on, onToggle, label, big, parts }: { on: boolean; onToggle: (el: HTMLElement) => void; label: string; big?: boolean; /** The steps in it: the ring around the check has one piece for each. */ parts?: boolean[] }) {
   return (
     <button type="button" role="checkbox" aria-checked={on} aria-label={label} className={`check${big ? ' big' : ''}`}
       onClick={(e) => { e.stopPropagation(); onToggle(e.currentTarget); }}>
-      <span className="box"><Mark /></span>
+      <span className={`box${parts?.length ? ' bs' : ''}`}>{parts && parts.length > 0 && <Pieces of={parts} />}<Mark /></span>
     </button>
   );
+}
+function Pieces({ of }: { of: boolean[] }) {
+  const n = of.length, C = 2 * Math.PI * 13, gap = n > 1 ? Math.min(5, C / n / 2) : 0, l = C / n - gap;
+  return <svg className="td-r" viewBox="0 0 28 28" aria-hidden="true">{of.map((d, i) => <circle key={i} cx="14" cy="14" r="13" className={d ? 'on' : undefined} strokeDasharray={`${l.toFixed(2)} ${(C - l).toFixed(2)}`} transform={`rotate(${(-90 + (i * 360) / n + (gap / C) * 180).toFixed(1)} 14 14)`} />)}</svg>;
+}
+/** Opens and closes in place. What stands below moves along with it, so nothing jumps. */
+export function Fold({ open, children }: { open: boolean; children: ReactNode }) {
+  const reduce = useReduce(), shut = reduce ? { opacity: 0 } : { height: 0, opacity: 0 }, clip = (el: HTMLElement | null, on: boolean) => { if (el) el.style.overflow = on ? 'clip' : ''; }, ref = useRef<HTMLDivElement>(null);
+  return <AnimatePresence initial={false}>{open && <motion.div ref={ref} key="in" className="fold" initial={shut} animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }} exit={{ ...shut, transition: { height: SCREEN, opacity: LEAVE } }} transition={{ height: SCREEN, opacity: FADE }}
+    onAnimationStart={() => clip(ref.current, true)} onAnimationComplete={() => clip(ref.current, false)}>{children}</motion.div>}</AnimatePresence>;
 }
 /** One screen inside a tab. `how` says where it came from: 'grow' out of what was tapped, 'back' to what was there before, 'fade' in place,
  *  or nothing (the tab around it is already moving). Only a fade and a small scale, so tall pages cost nothing extra.

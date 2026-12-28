@@ -5,8 +5,8 @@ import { DAY_PARTS, type DayPart } from './lib/day';
 import { CATS } from './lib/model';
 import { setHaptics } from './lib/native';
 
-export type Tab = 'today' | 'calendar' | 'meals' | 'habits';
-export const TABS: Tab[] = ['today', 'calendar', 'meals', 'habits'];
+export type Tab = 'today' | 'calendar' | 'meals' | 'habits' | 'sleep';
+export const TABS: Tab[] = ['today', 'calendar', 'meals', 'habits', 'sleep'];
 export interface Settings {
   name: string; startHour: number; lock: boolean; remindLead: number; sleepTarget: number;
   /** 'system' follows the phone's "remove animations" setting; the other two override it. */
@@ -22,11 +22,13 @@ export interface Settings {
   look: LookChoice; space: boolean; spaceFound: boolean;
   /** v2.7: with the app lock on, the home screen widgets show no entries unless this is on. */
   lockWidgets: boolean;
+  /** v2.9: the hours on Today are folded to their top line. */
+  hoursFolded: boolean;
 }
 export type LookChoice = 'dark' | 'light' | 'phone' | 'sunset';
 export const DEFAULTS: Settings = { name: '', startHour: 0, lock: false, remindLead: 10, sleepTarget: 480, motion: 'system', haptics: true, largeText: false, cats: [...CATS],
   sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS],
-  look: 'dark', space: false, spaceFound: false, lockWidgets: false };
+  look: 'dark', space: false, spaceFound: false, lockWidgets: false, hoursFolded: false };
 /** `back` is the sheet this one was opened from. */
 export interface SheetState { kind: string; props?: any; back?: SheetState }
 export interface Toast { id: number; text: string; ms: number; action?: { label: string; run: () => void } }
@@ -37,6 +39,8 @@ interface State {
   logOpen: { id: string; fresh?: boolean } | null;
   /** The night sky: the day it belongs to, and the point on screen it opens from. */
   skyOpen: { date: ISODate; x: number; y: number } | null;
+  /** The night the Sleep tab opens on (the last one when null), and whether it can be changed at once. */
+  night: { date: ISODate; edit?: boolean } | null;
   /** The search box of the Calendar is open. */
   calFind: boolean;
   sheet: SheetState | null; toast: Toast | null; live: string; settings: Settings; ready: boolean;
@@ -66,10 +70,10 @@ const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useApp = create<State>((set, get) => ({
-  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: true, deep: false, mealOpen: null, logOpen: null, skyOpen: null, calFind: false,
+  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: true, deep: false, mealOpen: null, logOpen: null, skyOpen: null, night: null, calFind: false,
   sheet: null, toast: null, live: '', settings: DEFAULTS, ready: false,
   // Tabs swap at once and nothing is held back while a page settles, so quick taps always end on the last one.
-  setTab: (tab) => { if (tab !== get().tab) set({ tab }); },
+  setTab: (tab) => { if (tab !== get().tab) set({ tab, night: null }); },
   setDate: (date) => { if (date !== get().date) set({ date }); },
   setCalDay: (calDay) => set(calDay ? { calDay, calMonth: monthOf(calDay) } : { calDay }),
   // The control that opened a sheet gets focus back when the sheet closes (it may be hidden while the sheet is up).

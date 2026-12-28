@@ -1,7 +1,7 @@
 /** All writes go through here so screens stay declarative. */
 import { addDays, dayMin, dow, isoDate, type ISODate } from './lib/dates';
 import { announceChange, byType, byTypeDate, db, kvGet, kvSet, patch, plannedBlocks, put, putAuto, remove } from './lib/db';
-import { uid, type Block, type Habit, type HabitLog, type Journal, type Meal, type Rec, type Recurring, type Sleep, type Template, type TemplateBlock, type Todo } from './lib/model';
+import { ANY_DAY, uid, type Block, type Habit, type HabitLog, type Journal, type Meal, type Rec, type Recurring, type Sleep, type Step, type Template, type TemplateBlock, type Todo, type WeekReview } from './lib/model';
 import { tapValue } from './lib/habits';
 
 /** Puts everything back as it was before the action that returned it. */
@@ -24,6 +24,35 @@ export function addLog(date: ISODate, start: number, dur: number, o: { title: st
 export const nameFrom = (text: string) => text.trim().split('\n')[0].trim().slice(0, 60);
 export function addTodo(date: ISODate, text: string, extra: Partial<Todo> = {}) {
   return put<Todo>({ id: uid('t'), type: 'todo', date, text, done: false, time: null, remindAt: null, ...extra });
+}
+const stepsOf = (t: Todo) => t.steps ?? [];
+export const stepsDone = (t: Todo) => stepsOf(t).filter((s) => s.d).length;
+/** Changes the steps of a to-do as they are stored, so quick taps all count. */
+async function steps(id: string, change: (s: Step[]) => Step[]): Promise<Step[] | undefined> {
+  return db.transaction('rw', db.rec, async () => {
+    const t = (await db.rec.get(id)) as Todo | undefined;
+    if (!t || t.deleted) return undefined;
+    const next = change(stepsOf(t));
+    await patch<Todo>(id, { steps: next.length ? next : undefined });
+    return next;
+  });
+}
+export const addStep = (id: string, text: string) => steps(id, (s) => [...s, { id: uid('s'), t: text, d: false }]);
+export const renameStep = (id: string, step: string, text: string) => steps(id, (s) => s.map((x) => (x.id === step ? { ...x, t: text } : x)));
+export const removeStep = (id: string, step: string) => steps(id, (s) => s.filter((x) => x.id !== step));
+/** Tells whether every step is done now. */
+export const toggleStep = async (id: string, step: string) => (await steps(id, (s) => s.map((x) => (x.id === step ? { ...x, d: !x.d } : x))))?.every((x) => x.d);
+/** Moves a to-do to a day, or with null to no day at all. Its time stays with it, a reminder does not outlive its day.
+ *  One that a repeat made leaves the repeat when it loses its day. */
+export async function placeTodo(id: string, to: ISODate | null): Promise<{ id: string; undo: Undo }> {
+  const cur = (await db.rec.get(id)) as Todo | undefined;
+  if (!cur || cur.deleted || (to === null ? cur.undated : cur.date === to)) return { id, undo: async () => {} };
+  if (to !== null && !cur.undated) return moveItem(id, to);
+  if (to !== null) { await patch<Todo>(id, { date: to, undated: undefined }); return { id, undo: () => patch<Todo>(id, { date: cur.date, undated: true }) }; }
+  if (!ruleIdOf(id)) { await patch<Todo>(id, { date: ANY_DAY, undated: true, remindAt: null }); return { id, undo: () => patch<Todo>(id, { date: cur.date, undated: undefined, remindAt: cur.remindAt ?? null }) }; }
+  const own = uid('t');
+  await db.transaction('rw', db.rec, async () => { await put<Todo>({ ...cur, id: own, date: ANY_DAY, undated: true, remindAt: null }); await remove(id); });
+  return { id: own, undo: restore([cur], [own]) };
 }
 export async function setMain(date: ISODate, text: string) {
   const cur = (await byTypeDate<Todo>('todo', date)).find((t) => t.main);
@@ -51,6 +80,12 @@ export async function toggleHabit(habit: Habit, date: ISODate): Promise<{ before
 }
 export function addHabit(h: Partial<Habit> & { name: string }, today: ISODate, order: number) {
   return put<Habit>({ id: uid('h'), type: 'habit', cue: '', target: { kind: 'daily' }, restDays: [], remindTime: null, createdOn: today, order, ...h });
+}
+export async function saveReview(monday: ISODate, c: Partial<WeekReview>) {
+  await db.transaction('rw', db.rec, async () => {
+    const id = `wr:${monday}`, cur = (await db.rec.get(id)) as WeekReview | undefined;
+    await put<WeekReview>({ ...(cur && !cur.deleted ? cur : { id, type: 'weekReview', date: monday, good: '', drop: '', obstacle: '', plan: '' }), ...c, deleted: undefined } as WeekReview);
+  });
 }
 export async function saveSleep(date: ISODate, bed: number, wake: number) {
   await put<Sleep>({ id: `sleep:${date}`, type: 'sleep', date, bed, wake });
@@ -102,7 +137,7 @@ async function unfinishedBefore(today: ISODate): Promise<Todo[]> {
   const out: Todo[] = [];
   for (const { rule, items } of groups.values()) {
     const last = items.reduce((a, b) => (b.date > a.date || (b.date === a.date && b.id.length > a.id.length) ? b : a));
-    if (last.deleted || last.done || last.date >= today || !last.text.trim() || skip.has(last.id)) continue;
+    if (last.deleted || last.done || last.undated || last.date >= today || !last.text.trim() || skip.has(last.id)) continue;
     const r = rule ? rules.get(rule) : undefined;
     if (rule ? r && falls(r, today) : items.some((t) => t.done)) continue;
     if (live.some((q) => q.kind === 'todo' && falls(q, today) && q.title.trim() === last.text.trim())) continue; // today has the same one from a repeat
