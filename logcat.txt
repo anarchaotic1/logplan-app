@@ -1,0 +1,37 @@
+--------- beginning of main
+12-29 09:03:28.939  1507  6692 I Vision  : Requesting optional module download of ocr.
+12-29 09:03:28.940  1507  6692 I Vision  : Checking for download completion for 250094 -- ocr
+--------- beginning of kernel
+12-29 09:03:29.730     0     0 D logd    : logdr: UID=0 GID=0 PID=6693 n tail=0 logMask=4 pid=0 start=0ns timeout=0ns
+12-29 09:03:29.417  6082  6082 I Capacitor/Console: File: https://localhost/ - Line 353 - Msg: [object Object]
+12-29 09:03:29.418  6082  6082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 58952599, pluginId: LocalNotifications, methodName: schedule
+12-29 09:03:29.418  6082  6082 V Capacitor: callback: 58952599, pluginId: LocalNotifications, methodName: schedule, methodData: {"notifications":[{"id":5,"title":"N5","body":"x","channelId":"sound-noon","group":"s5","groupSummary":true}]}
+12-29 09:03:29.420  6082  6178 V Capacitor/LocalNotificationsPlugin: Notifying listeners for event localNotificationReceived
+12-29 09:03:29.420  6082  6178 D Capacitor/LocalNotificationsPlugin: No listeners found for event localNotificationReceived
+12-29 09:03:29.422  6082  6082 I Capacitor/Console: File: https://localhost/ - Line 337 - Msg: {"notifications":[{"id":5}]}
+12-29 09:03:29.623   768   768 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.hari.logplan|5|null|10167
+12-29 09:03:29.623   768   768 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.hari.logplan|5|null|10167
+12-29 09:03:32.363  1258  1258 I NearbyDiscovery: DiscoveryService destroyed [CONTEXT service_id=49 ]
+12-29 09:03:32.364  1258  2355 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=49 ]
+12-29 09:03:32.365  1258  2355 I NearbyDiscovery: EventStreamLoggingManager: destroy, unbind service [CONTEXT service_id=49 ]
+12-29 09:03:32.366  1258  1691 D BluetoothHeadset: Proxy object disconnected
+12-29 09:03:32.366  1258  2355 D BluetoothA2dp: Unbinding service...
+12-29 09:03:32.369  1258  2355 I NearbyDiscovery: DiscoveryService destroy EventLoop [CONTEXT service_id=49 ]
+12-29 09:03:33.568     0     0 D logd    : logdr: UID=0 GID=0 PID=6700 n tail=0 logMask=4 pid=0 start=0ns timeout=0ns
+12-29 09:03:33.300   189   189 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 09:03:33.300  6705  6705 I Gralloc4: mapper 4.x is not supported
+12-29 09:03:33.303  6705  6705 D HostConnection: createUnique: call
+12-29 09:03:33.303  6705  6705 D HostConnection: HostConnection::get() New Host Connection established 0x79e3b06a8910, tid 6705
+12-29 09:03:33.321  6705  6705 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-29 09:03:33.445  6707  6710 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 09:03:33.448   768   768 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+12-29 09:03:33.645   768   768 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+12-29 09:03:34.724   189   189 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 09:03:34.724  6713  6713 I Gralloc4: mapper 4.x is not supported
+12-29 09:03:34.727  6713  6713 D HostConnection: createUnique: call
+12-29 09:03:34.728  6713  6713 D HostConnection: HostConnection::get() New Host Connection established 0x7d8528318850, tid 6713
+12-29 09:03:34.746  6713  6713 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-29 09:03:34.876  6715  6718 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 09:03:34.876   768   768 V ShadeControllerImpl: NotificationShadeWindow: com.android.systemui.statusbar.phone.NotificationShadeWindowView{b4ad9ce V.E...... ........ 0,0-1080,2400} canPanelBeCollapsed(): true
+12-29 09:03:35.286   768   768 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+12-29 09:03:35.916     0     0 D logd    : logdr: UID=0 GID=0 PID=6725 n tail=0 logMask=10 pid=0 start=0ns timeout=0ns

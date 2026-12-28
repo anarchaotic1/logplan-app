@@ -1,0 +1,17 @@
+sdk 30 Tue Dec 29 09:00:00 IST 2026
+--- which notifications Android lets sound
+2.8 plain ["no alert","no alert","no alert","no alert","no alert"]
+mDisableNotificationEffects=true
+  mCallState=CALL_STATE_IDLE
+    mZenMode=ZEN_MODE_OFF
+new plain ["no alert","no alert","no alert","no alert","no alert"]
+new ownChannel ["no alert","no alert","no alert","no alert","no alert"]
+new oneGroup ["no alert","no alert","no alert","no alert","no alert"]
+new groupEach ["no alert","no alert","no alert","no alert","no alert"]
+new withSummary ["no alert","no alert","no alert","no alert","no alert"]
+new eachSummary ["no alert","no alert","no alert","no alert","no alert"]
+mDisableNotificationEffects=true
+  mCallState=CALL_STATE_IDLE
+    mZenMode=ZEN_MODE_OFF
+PASS the app never crashed 
+all good
