@@ -1,0 +1,677 @@
+Events log: audio services lifecycle
+12-28 13:49:00:728 AudioService()
+
+Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.AudioService$AudioHandler) {da9acfc} @ 179391
+    Looper (AudioService, tid 123) {b2392c0}
+      (Total messages: 0, polling=true, quitting=false)
+
+MediaFocusControl dump time: 10:00:05 AM
+
+Audio Focus stack entries (last is top of stack):
+
+
+No external focus policy
+
+
+
+ Notify on duck:  true
+
+ In ring or call: false
+
+
+
+Events log: focus commands as seen by MediaFocusControl
+12-29 09:01:22:314 requestAudioFocus() from uid/pid 10168/923 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@b95796e callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-29 09:01:23:816 abandonAudioFocus() from uid/pid 10168/923 clientId=android.media.AudioManager@b95796e
+12-29 09:01:35:521 requestAudioFocus() from uid/pid 10168/923 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@489ae6a callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-29 09:01:38:161 abandonAudioFocus() from uid/pid 10168/923 clientId=android.media.AudioManager@489ae6a
+12-30 09:59:45:378 requestAudioFocus() from uid/pid 10168/923 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@750bd1b callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-30 09:59:48:475 abandonAudioFocus() from uid/pid 10168/923 clientId=android.media.AudioManager@750bd1b
+12-30 10:00:00:259 requestAudioFocus() from uid/pid 10168/923 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@8709f16 callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-30 10:00:02:833 abandonAudioFocus() from uid/pid 10168/923 clientId=android.media.AudioManager@8709f16
+Multi Audio Focus enabled :false
+
+Stream volumes (device: index)
+- STREAM_VOICE_CALL:
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 5
+   streamVolume:3
+   Current: 2 (speaker): 3, 40000000 (default): 3
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_VOICE_CALL
+
+- STREAM_SYSTEM (aliased to: STREAM_RING):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_SYSTEM
+
+- STREAM_RING:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_RING
+
+- STREAM_MUSIC:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_MUSIC
+
+- STREAM_ALARM:
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 7
+   streamVolume:6
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ALARM
+
+- STREAM_NOTIFICATION:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_NOTIFICATION
+
+- STREAM_BLUETOOTH_SCO:
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:7
+   Current: 2 (speaker): 7, 40000000 (default): 7
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_BLUETOOTH_SCO
+
+- STREAM_SYSTEM_ENFORCED (aliased to: STREAM_RING):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 7
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ENFORCED_AUDIBLE
+
+- STREAM_DTMF (aliased to: STREAM_RING):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:11
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_DTMF
+
+- STREAM_TTS (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_TTS
+
+- STREAM_ACCESSIBILITY (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 1
+   Max: 15
+   streamVolume:6
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ACCESSIBILITY
+
+- STREAM_ASSISTANT (aliased to: STREAM_MUSIC):
+   Muted: false
+   Muted Internally: false
+   Min: 0
+   Max: 15
+   streamVolume:5
+   Current: 2 (speaker): 5, 40000000 (default): 5
+   Devices: speaker(2)
+   Volume Group: AUDIO_STREAM_ASSISTANT
+
+
+- mute affected streams = 0x6f
+
+Volume Groups (device: index)
+- VOLUME GROUP AUDIO_STREAM_ACCESSIBILITY:
+   Muted: false
+   Min: 1
+   Max: 15
+   Current: 2 (speaker): 6, 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ACCESSIBILITY 
+- VOLUME GROUP AUDIO_STREAM_ALARM:
+   Muted: false
+   Min: 1
+   Max: 7
+   Current: 40000000 (default): 6
+   Devices: speaker
+   Streams: STREAM_ALARM 
+- VOLUME GROUP AUDIO_STREAM_ASSISTANT:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_ASSISTANT 
+- VOLUME GROUP AUDIO_STREAM_BLUETOOTH_SCO:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 7
+   Devices: speaker
+   Streams: STREAM_BLUETOOTH_SCO 
+- VOLUME GROUP AUDIO_STREAM_DTMF:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 2 (speaker): 11, 40000000 (default): 11
+   Devices: speaker
+   Streams: STREAM_DTMF 
+- VOLUME GROUP AUDIO_STREAM_ENFORCED_AUDIBLE:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM_ENFORCED 
+- VOLUME GROUP AUDIO_STREAM_MUSIC:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_MUSIC 
+- VOLUME GROUP AUDIO_STREAM_NOTIFICATION:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_NOTIFICATION 
+- VOLUME GROUP AUDIO_STREAM_PATCH:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_13 
+- VOLUME GROUP AUDIO_STREAM_REROUTING:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_12 
+- VOLUME GROUP AUDIO_STREAM_RING:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_RING 
+- VOLUME GROUP AUDIO_STREAM_SYSTEM:
+   Muted: false
+   Min: 0
+   Max: 7
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_SYSTEM 
+- VOLUME GROUP AUDIO_STREAM_TTS:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: STREAM_TTS 
+- VOLUME GROUP AUDIO_STREAM_VOICE_CALL:
+   Muted: false
+   Min: 1
+   Max: 5
+   Current: 40000000 (default): 3
+   Devices: speaker
+   Streams: STREAM_VOICE_CALL 
+- VOLUME GROUP AUDIO_STREAM_CALL_ASSISTANT:
+   Muted: false
+   Min: 0
+   Max: 15
+   Current: 40000000 (default): 5
+   Devices: speaker
+   Streams: UNKNOWN_STREAM_14 
+
+Ringer mode: 
+- mode (internal) = NORMAL
+- mode (external) = NORMAL
+- zen mode:ZEN_MODE_OFF
+- ringer mode affected streams = 0x1a6 (STREAM_SYSTEM,STREAM_RING,STREAM_NOTIFICATION,STREAM_SYSTEM_ENFORCED,STREAM_DTMF)
+- ringer mode muted streams = 0x0
+- delegate = ZenModeHelper
+
+Audio mode: 
+- Requested mode = MODE_NORMAL
+- Actual mode = MODE_NORMAL
+- Mode owner: 
+   None
+- Mode owner stack: 
+   Empty
+
+Audio routes:
+  mMainType=0x0
+  mBluetoothName=null
+
+Other state:
+  mUseVolumeGroupAliases=false
+  mVolumeController=VolumeController(android.os.BinderProxy@68d15c4,mVisible=false)
+  mEnableCsd=false
+  mSafeMediaVolumeState=SAFE_MEDIA_VOLUME_DISABLED
+  mSafeMediaVolumeIndex=100
+  mSafeMediaVolumeIndex[4]=100
+  mSafeMediaVolumeIndex[8]=100
+  mSafeMediaVolumeIndex[256]=30
+  mSafeMediaVolumeIndex[67108864]=30
+  mSafeMediaVolumeIndex[536870912]=30
+  mSafeMediaVolumeIndex[536870914]=30
+  mSafeMediaVolumeDbfs=-37.0
+  mMusicActiveMs=0
+  mMcc=310
+  mPendingVolumeCommand=null
+
+Events log: CSD updates
+
+  sIndependentA11yVolume=false
+  mCameraSoundForced=false
+  mHasVibrator=true
+  mVolumePolicy=VolumePolicy[volumeDownToEnterSilent=false,volumeUpToExitSilent=false,doNotDisturbWhenSilent=false,vibrateToSilentDebounce=400]
+  mAvrcpAbsVolSupported=false
+  mBtScoOnByApp=false
+  mIsSingleVolume=false
+  mUseFixedVolume=false
+  mNotifAliasRing=false
+  mFixedVolumeDevices=0x800,0x200000
+  mFullVolumeDevices=0x40000,0x40001
+  absolute volume devices=
+  adjust-only absolute volume devices=
+  mExtVolumeController=null
+  mHdmiAudioSystemClient=null
+  mHdmiPlaybackClient=null
+  mHdmiTvClient=null
+  mHdmiSystemAudioSupported=false
+  mHdmiCecVolumeControlEnabled=false
+  mIsCallScreeningModeSupported=false
+  mic mute FromSwitch=false FromRestrictions=false FromApi=false from system=false  No accessibility service Uids.
+  Assistant service UIDs:
+  - 10132
+  supportsBluetoothVariableLatency=false
+  isBluetoothVariableLatencyEnabled=true
+
+Audio policies:
+Events log: dynamic policy events (logged when command received by AudioService)
+
+PlaybackActivityMonitor dump time: 10:00:05 AM
+
+  playback listeners:
+ (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@4c2cad (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@d9ebe2 (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@5747b73 (S)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@e27ca30 (P)com.android.server.audio.PlaybackActivityMonitor$PlayMonitorClient@3d4be38
+
+
+  players:
+(not logged)  AudioPlaybackConfiguration piid:95 deviceId:0 type:android.media.SoundPool u/pid:1000/552 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:103 deviceId:0 type:android.media.SoundPool u/pid:10168/923 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:111 deviceId:0 type:android.media.MediaPlayer u/pid:10128/3244 state:idle attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null sessionId:113 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+
+  ducked players piids:
+
+  faded out players piids:
+
+  muted player piids due to call/ring:
+
+  banned uids:
+
+
+  muted players (piids) awaiting device connection:
+
+
+  current portId to piid map:
+
+
+Events log: playback activity as reported through PlayerBase
+12-28 13:49:01:259 new player piid:95 uid/pid:1000/552 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-28 13:49:02:998 new player piid:103 uid/pid:10168/923 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-28 13:49:19:052 new player piid:111 uid/pid:10128/3244 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:113
+12-29 09:01:16:696 new player piid:119 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:121
+12-29 09:01:16:700 player piid:119 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:17:131 player piid:119 event:started
+12-29 09:01:18:142 port updated portId:15 mapped to player piid:119
+12-29 09:01:18:202 player piid:119 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-29 09:01:18:256 player piid:119 event:device updated deviceId:2
+12-29 09:01:19:270 releasing player piid:119
+12-29 09:01:19:376 new player piid:127 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:129
+12-29 09:01:19:387 player piid:127 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:19:786 player piid:127 event:started
+12-29 09:01:19:935 port updated portId:16 mapped to player piid:127
+12-29 09:01:19:936 player piid:127 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-29 09:01:20:574 player piid:127 event:device updated deviceId:2
+12-29 09:01:20:575 releasing player piid:127
+12-29 09:01:20:611 new player piid:135 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:137
+12-29 09:01:20:617 player piid:135 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:21:028 releasing player piid:135
+12-29 09:01:21:103 new player piid:143 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:145
+12-29 09:01:21:103 player piid:143 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:21:696 new player piid:151 uid/pid:10168/923 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:153
+12-29 09:01:21:925 player piid:151 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:22:856 player piid:151 event:started
+12-29 09:01:22:936 port updated portId:17 mapped to player piid:151
+12-29 09:01:22:937 player piid:151 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=48000}
+12-29 09:01:22:951 player piid:151 event:device updated deviceId:2
+12-29 09:01:22:986 player piid:143 event:started
+12-29 09:01:23:150 port updated portId:18 mapped to player piid:143
+12-29 09:01:23:157 player piid:143 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-29 09:01:23:609 player piid:151 event:stopped
+12-29 09:01:23:714 releasing player piid:151
+12-29 09:01:27:367 player piid:143 event:device updated deviceId:2
+12-29 09:01:27:368 player piid:143 event:stopped
+12-29 09:01:27:369 releasing player piid:143
+12-29 09:01:27:396 new player piid:159 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:161
+12-29 09:01:27:397 player piid:159 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:27:449 releasing player piid:159
+12-29 09:01:27:493 new player piid:167 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:169
+12-29 09:01:27:493 player piid:167 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:27:526 releasing player piid:167
+12-29 09:01:27:534 new player piid:175 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:177
+12-29 09:01:27:534 player piid:175 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:27:570 releasing player piid:175
+12-29 09:01:27:596 new player piid:183 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:185
+12-29 09:01:27:599 player piid:183 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:27:872 player piid:183 event:started
+12-29 09:01:28:041 port updated portId:19 mapped to player piid:183
+12-29 09:01:28:047 player piid:183 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-29 09:01:28:109 player piid:183 event:device updated deviceId:2
+12-29 09:01:30:594 player piid:183 event:stopped
+12-29 09:01:30:595 releasing player piid:183
+12-29 09:01:35:288 new player piid:191 uid/pid:10168/923 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:193
+12-29 09:01:35:306 player piid:191 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:36:125 player piid:191 event:started
+12-29 09:01:36:214 port updated portId:20 mapped to player piid:191
+12-29 09:01:36:229 player piid:191 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-29 09:01:36:233 player piid:191 event:device updated deviceId:2
+12-29 09:01:38:161 player piid:191 event:stopped
+12-29 09:01:38:162 releasing player piid:191
+12-29 09:01:39:641 new player piid:199 uid/pid:10192/5273 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:201
+12-29 09:01:39:644 player piid:199 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-29 09:01:40:282 player piid:199 event:started
+12-29 09:01:40:490 port updated portId:21 mapped to player piid:199
+12-29 09:01:40:495 player piid:199 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-29 09:01:40:526 player piid:199 event:device updated deviceId:2
+12-29 09:01:42:631 player piid:199 event:stopped
+12-29 09:01:42:632 releasing player piid:199
+12-30 09:59:44:923 new player piid:207 uid/pid:10168/923 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:209
+12-30 09:59:44:923 player piid:207 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-30 09:59:45:889 player piid:207 event:started
+12-30 09:59:46:305 port updated portId:22 mapped to player piid:207
+12-30 09:59:46:325 player piid:207 format update:FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=44100}
+12-30 09:59:46:347 player piid:207 event:device updated deviceId:2
+12-30 09:59:48:475 player piid:207 event:stopped
+12-30 09:59:48:476 releasing player piid:207
+12-30 10:00:00:214 new player piid:215 uid/pid:10168/923 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:217
+12-30 10:00:00:214 player piid:215 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-30 10:00:00:762 player piid:215 event:started
+12-30 10:00:00:805 port updated portId:23 mapped to player piid:215
+12-30 10:00:00:835 player piid:215 event:device updated deviceId:2
+12-30 10:00:02:831 player piid:215 event:stopped
+12-30 10:00:02:834 releasing player piid:215
+
+  allowed capture policies:
+
+RecordActivityMonitor dump time: 10:00:05 AM
+
+
+Events log: recording activity received by AudioService
+
+AudioDeviceBroker:
+  Message handler (watch for unhandled messages):
+    Handler (com.android.server.audio.AudioDeviceBroker$BrokerHandler) {7abe6a9} @ 179394
+      Looper (AudioDeviceBroker, tid 124) {b9ad9c5}
+        (Total messages: 0, polling=true, quitting=false)
+
+  BECOMING_NOISY_INTENT_DEVICES_SET=
+ 0x400 0x800 0x8000000 0x20000000 0x80 0x100 0x200 0x2000 0x4000 0x4000000 0x20000001 0x20000 0x20000002 0x4 0x8
+  Preferred devices for strategy:
+
+  Non-default devices for strategy:
+
+  Connected devices:
+
+  APM Connected device (A2DP sink only):
+
+  Preferred devices for capture preset:
+
+  Applied devices roles for strategies (from API):
+
+  Applied devices roles for strategies (internal):
+
+  Applied devices roles for presets (from API):
+
+  Applied devices roles for presets (internal:
+
+  Communication route clients:
+
+  Computed Preferred communication device: null
+
+  Applied Preferred communication device: null
+  Active communication device: AudioDeviceAttributes: role:output type:speaker addr: name:sdk_gphone64_x86_64 profiles:[] descriptors:[]
+  mCommunicationStrategyId: 15
+  mAccessibilityStrategyId: 18
+
+  mAudioModeOwner: AudioModeInfo: mMode=MODE_NORMAL, mPid=0, mUid=0
+
+  mBluetoothHeadset: android.bluetooth.BluetoothHeadset@42ee42e
+  mBluetoothHeadsetDevice: null
+  mScoAudioState: SCO_STATE_INACTIVE
+  mScoAudioMode: SCO_MODE_VIRTUAL_CALL
+
+  mHearingAid: android.bluetooth.BluetoothHearingAid@b115bcf
+
+  mLeAudio: null
+  mA2dp: android.bluetooth.BluetoothA2dp@177595c
+  mAvrcpAbsVolSupported: false
+
+SoundEffects:
+  Message handler (watch for unhandled messages):
+  Handler (com.android.server.audio.SoundEffectsHelper$SfxHandler) {6334465} @ 179395
+    Looper (AS.SfxWorker, tid 122) {dc9153a}
+      (Total messages: 0, polling=true, quitting=false)
+  Default attenuation (dB): -6
+Events log: Sound Effects Loading
+12-28 13:49:01:257 effects loading started
+12-28 13:49:01:448 effect Effect_Tick.ogg loaded
+12-28 13:49:01:453 effect KeypressStandard.ogg loaded
+12-28 13:49:01:498 effect KeypressDelete.ogg loaded
+12-28 13:49:01:510 effect KeypressSpacebar.ogg loaded
+12-28 13:49:01:565 effect KeypressReturn.ogg loaded
+12-28 13:49:01:574 effect KeypressInvalid.ogg loaded
+12-28 13:49:01:574 effects loading completed
+
+
+
+Event logs:
+Events log: phone state (logged after successful call to AudioSystem.setPhoneState(int, int))
+
+
+Events log: wired/A2DP/hearing aid device connection
+12-28 13:49:01:256 updateCommunicationRoute, preferredCommunicationDevice: null eventSource: resetBluetoothSco
+12-28 13:49:03:986 BT profile service: connecting HEARING_AID profile
+12-28 13:49:04:008 BT profile service: connecting A2DP profile
+12-28 13:49:04:008 BT profile service: connecting HEADSET profile
+
+
+Events log: force use (logged before setForceUse() is executed)
+12-28 13:49:00:743 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+12-28 13:49:00:743 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:00:782 setForceUse(FOR_SYSTEM, FORCE_NONE) due to AudioService ctor
+12-28 13:49:00:804 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/552
+12-28 13:49:01:257 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/552
+12-28 13:49:02:489 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:02:492 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:02:493 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:02:532 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:03:464 setForceUse(FOR_ENCODED_SURROUND, FORCE_NONE) due to readPersistedSettings
+12-28 13:49:03:464 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:03:496 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/552
+12-28 13:49:03:540 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:03:540 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+12-28 13:49:07:633 setForceUse(FOR_DOCK, FORCE_DIGITAL_DOCK) due to readDockAudioSettings
+
+
+Events log: volume changes (logged when command received by AudioService)
+
+
+Events log: mute commands
+12-28 13:49:00:780 RingerZenMutedStreams 0x0 from onInitStreamsAndVolumes
+
+
+Supported System Usages:
+	USAGE_CALL_ASSISTANT
+
+
+
+Spatial audio:
+mHasSpatializerEffect:false (effect present)
+isSpatializerEnabled:false (routing dependent)
+SpatializerHelper:
+	mState:1
+	mSpatLevel:0
+	mCapableSpatLevel:0
+	mIsHeadTrackingSupported:false
+	supported head tracking modes:
+	mDesiredHeadTrackingMode:HEAD_TRACKING_MODE_RELATIVE_WORLD
+	mActualHeadTrackingMode:HEAD_TRACKING_MODE_UNSUPPORTED
+	headtracker available:false
+	supports binaural:false / transaural:false
+	mSpatOutput:0
+	devices:
+Events log: spatial audio
+12-28 13:49:00:781 init effectExpected=false
+12-28 13:49:00:781 init(): setting state to STATE_NOT_SUPPORTED due to effect not expected
+12-28 13:49:00:781 setFeatureEnabled(false) was featureEnabled:false
+
+AudioSystemAdapter:
+ last cache clear time: 12-28 13:49:07:633
+ mDevicesForAttrCache:
+	AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x801 tags= bundle=null forVolume: true stream: STREAM_SYSTEM(1)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANCE_ACCESSIBILITY content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ACCESSIBILITY(10)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION_RINGTONE content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_RING(2)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_ASSISTANT content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ASSISTANT(11)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_NOTIFICATION(5)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_VOICE_CALL(0)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_VOICE_COMMUNICATION_SIGNALLING content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_DTMF(8)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x804 tags= bundle=null forVolume: true stream: STREAM_VOICE_CALL(0)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+	AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x808 tags= bundle=null forVolume: true stream: STREAM_MUSIC(3)
+		AudioDeviceAttributes: role:output type:speaker addr: name: profiles:[] descriptors:[]
+
+12-30 09:59:45.599  1933  2515 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-30 09:59:45.894   923  6538 W RingtonePlayer: Notification sound delayed by 1062msecs
+12-30 09:59:46.185   420  4962 D AudioFlinger: Client defaulted notificationFrames to 11488 for frameCount 22977
+12-30 09:59:48.476   923  6540 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-30 09:59:48.476   923  6540 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-30 09:59:48.875  1946  2287 W YouTube : Could not register for notifications with InnerTube: 
+12-30 09:59:49.607  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 09:59:49.607  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 09:59:50.069  1933  2515 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-30 09:59:52.167  6196  6632 V Backup  : [G1ModuleInitIntentOperation] BbG1 notifications disabled by flag
+12-30 09:59:52.167  6196  6632 V Backup  : [NoBackupNotification] Disabled, not scheduling
+12-30 09:59:52.243  6195  6630 V Backup  : [BackupAccountNotifier] Handling new intent. Show notification: true
+12-30 09:59:52.248  6195  6630 V Backup  : [BackupAccountNotifier] Handling new intent. Show notification: true
+12-30 09:59:52.796  6195  6355 I NearbyDiscovery: DiscoveryController, showNotification, itemSize=0 [CONTEXT service_id=265 ]
+12-30 09:59:52.800  6195  6355 I NearbyDiscovery: Show notifications: 0 total, no changes since last shown, no-op. [CONTEXT service_id=265 ]
+12-30 09:59:52.969  6196  6285 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-30 09:59:52.969  6196  6285 I Pay     : Requested immediate check to see whether to show pay module downloading complete notification. [CONTEXT service_id=198 ]
+12-30 09:59:52.980  6196  6285 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-30 09:59:53.029  6195  6345 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 09:59:53.031  6195  6345 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 09:59:53.037  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 09:59:53.037  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 09:59:53.053  6195  6345 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 09:59:53.055  6195  6345 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 09:59:53.098  6195  6345 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 09:59:53.103  6195  6345 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 09:59:53.114  6195  6345 I NearbySharing: Cancelling in use notification [CONTEXT service_id=194 ]
+12-30 09:59:53.828  5273  5273 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 110666438, pluginId: LocalNotifications, methodName: checkPermissions
+12-30 09:59:53.828  5273  5273 V Capacitor: callback: 110666438, pluginId: LocalNotifications, methodName: checkPermissions, methodData: {}
+12-30 09:59:53.831  5273  5273 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 110666439, pluginId: LocalNotifications, methodName: checkExactNotificationSetting
+12-30 09:59:53.831  5273  5273 V Capacitor: callback: 110666439, pluginId: LocalNotifications, methodName: checkExactNotificationSetting, methodData: {}
+12-30 09:59:53.834  5273  5273 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 110666440, pluginId: LocalNotifications, methodName: getPending
+12-30 09:59:53.834  5273  5273 V Capacitor: callback: 110666440, pluginId: LocalNotifications, methodName: getPending, methodData: {}
+12-30 09:59:53.970  5273  5273 I Capacitor/Console: File:  - Line 334 - Msg: {"notifications":[{"id":1150201359,"title":"To-do","body":"Call the bank","schedule":{"at":"Wed Dec 30 20:00:00 GMT+05:30 2026","count":1,"repeats":false},"extra":{"kind":"todo","id":"t1","date":"2026-12-30"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744492,"title":"Read","body":"Time for Read.","schedule":{"at":"Thu Jan 07 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-07"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744491,"title":"Read","body":"Time for Read.","schedule":{"at":"Fri Jan 08 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-08"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744494,"title":"Read","body":"Time for Read.","schedule":{"at":"Tue Jan 05 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-05"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744493,"title":"Read","body":"Time for Read.","schedule":{"at":"Wed Jan 06 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-06"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744496,"title":"Read","body":"Time for Read.","schedule":{"at":"Sun Jan 03 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-03"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744430,"title":"Read","body":"Time for Read.","schedule":{"at":"Wed Jan 27 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-27"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744495,"title":"Read","body":"Time for Read.","schedule":{"at":"Mon Jan 04 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-04"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744498,"title":"Read","body":"Time for Read.","schedule":{"at":"Fri Jan 01 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-01"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744432,"title":"Read","body":"Time for Read.","schedule":{"at":"Mon Jan 25 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-25"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744497,"title":"Read","body":"Time for Read.","schedule":{"at":"Sat Jan 02 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-02"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":432744431,"title":"Read","body":"Time for Read.","schedule":{"at":"Tue Jan 26 21:00:00 GMT+05:30 2027","count":1,"repeats":false},"extra":{"kind":"habit","id":"h1","date":"2027-01-26"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":664618468,"title":"10:10 · Deep work","body":"Starting soon.","schedule":{"at":"Wed Dec 30 10:00:00 GMT+05:30 2026","count":1,"repeats":false},"extra":{"kind":"block","id":"b1","date":"2026-12-30"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":664618467,"title":"11:10 · Gym","body":"Starting soon.","schedule":{"at":"Wed Dec 30 11:00:00 GMT+05:30 2026","count":1,"repeats":false},"extra":{"kind":"block","id":"b2","date":"2026-12-30"},"sound":"lp_first_light","isExactNotification":true,"isExactMandatory":false},{"id":664618464,"title":"14:10 · Mail","body":"Starting soon.","schedule":{"at":"Wed Dec 30 14:00:00 GMT+05:30 2026","count":1,"repeats":false},"extra":{"kind":"block","id":"b5","date":"2026-12-30"},"sound":"lp_first
+12-30 09:59:53.973  5273  5273 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 110666441, pluginId: LocalNotifications, methodName: cancel
+12-30 09:59:53.975  5273  5273 V Capacitor: callback: 110666441, pluginId: LocalNotifications, methodName: cancel, methodData: {"notifications":[{"id":1150201359},{"id":432744492},{"id":432744491},{"id":432744494},{"id":432744493},{"id":432744496},{"id":432744430},{"id":432744495},{"id":432744498},{"id":432744432},{"id":432744497},{"id":432744431},{"id":664618468},{"id":664618467},{"id":664618464},{"id":664618463},{"id":664618466},{"id":432744490},{"id":664618465},{"id":432744434},{"id":432744433},{"id":432744436},{"id":432744435},{"id":432744459},{"id":432744437},{"id":432744461},{"id":432744460},{"id":432744463},{"id":432744462},{"id":432744465},{"id":432744464},{"id":1319294797},{"id":1319294775},{"id":1319294774},{"id":110546608},{"id":432744467},{"id":432744466},{"id":432744468}]}
+12-30 09:59:54.112  6196  6315 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-30 09:59:54.112  6196  6315 W Pay     : No account found on the task or the device. Notification task will not be rescheduled. [CONTEXT service_id=198 ]
+12-30 09:59:54.158  5273  5273 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 110666442, pluginId: LocalNotifications, methodName: schedule
+12-30 09:59:54.165  5273  5273 V Capacitor: callback: 110666442, pluginId: LocalNotifications, methodName: schedule, methodData: {"notifications":[{"id":664618468,"title":"10:10 · Deep work","body":"Starting soon.","extra":{"kind":"block","id":"b1","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-664618468","isExactNotification":true,"schedule":{"at":"2026-12-30T04:30:00.000Z","allowWhileIdle":true}},{"id":664618467,"title":"11:10 · Gym","body":"Starting soon.","extra":{"kind":"block","id":"b2","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-664618467","isExactNotification":true,"schedule":{"at":"2026-12-30T05:30:00.000Z","allowWhileIdle":true}},{"id":664618466,"title":"12:10 · Lunch","body":"Starting soon.","extra":{"kind":"block","id":"b3","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-664618466","isExactNotification":true,"schedule":{"at":"2026-12-30T06:30:00.000Z","allowWhileIdle":true}},{"id":664618465,"title":"13:10 · Reading","body":"Starting soon.","extra":{"kind":"block","id":"b4","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-664618465","isExactNotification":true,"schedule":{"at":"2026-12-30T07:30:00.000Z","allowWhileIdle":true}},{"id":664618464,"title":"14:10 · Mail","body":"Starting soon.","extra":{"kind":"block","id":"b5","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-664618464","isExactNotification":true,"schedule":{"at":"2026-12-30T08:30:00.000Z","allowWhileIdle":true}},{"id":664618463,"title":"15:10 · Walk","body":"Starting soon.","extra":{"kind":"block","id":"b6","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-664618463","isExactNotification":true,"schedule":{"at":"2026-12-30T09:30:00.000Z","allowWhileIdle":true}},{"id":1150201359,"title":"To-do","body":"Call the bank","extra":{"kind":"todo","id":"t1","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-1150201359","isExactNotification":true,"schedule":{"at":"2026-12-30T14:30:00.000Z","allowWhileIdle":true}},{"id":1319294775,"title":"Read","body":"Time for Read.","extra":{"kind":"habit","id":"h1","date":"2026-12-30"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-1319294775","isExactNotification":true,"schedule":{"at":"2026-12-30T15:30:00.000Z","allowWhileIdle":true}},{"id":1319294774,"title":"Read","body":"Time for Read.","extra":{"kind":"habit","id":"h1","date":"2026-12-31"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-1319294774","isExactNotification":true,"schedule":{"at":"2026-12-31T15:30:00.000Z","allowWhileIdle":true}},{"id":432744498,"title":"Read","body":"Time for Read.","extra":{"kind":"habit","id":"h1","date":"2027-01-01"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-432744498","isExactNotification":true,"schedule":{"at":"2027-01-01T15:30:00.000Z","allowWhileIdle":true}},{"id":432744497,"title":"Read","body":"Time for Read.","extra":{"kind":"habit","id":"h1","date":"2027-01-02"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-432744497","isExactNotification":true,"schedule":{"at":"2027-01-02T15:30:00.000Z","allowWhileIdle":true}},{"id":432744496,"title":"Read","body":"Time for Read.","extra":{"kind":"habit","id":"h1","date":"2027-01-03"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-432744496","isExactNotification":true,"schedule":{"at":"2027-01-03T15:30:00.000Z","allowWhileIdle":true}},{"id":432744495,"title":"Read","body":"Time for Read.","extra":{"kind":"habit","id":"h1","date":"2027-01-04"},"channelId":"sound-first_light","sound":"lp_first_light","group":"reminder-432744495","isExactNotification":true,"schedule":{"at":"2027-01-04T15:30:00.000Z","allowWhileIdle":true}},{"id":432744494,"title":"Read","body":"Time for Read.","extra":{"kind":"habit","id":"h1","date":"2027-0
+12-30 09:59:54.185  6196  6315 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-30 09:59:54.311  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 09:59:54.323  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 09:59:54.542  5273  5273 I Capacitor/Console: File:  - Line 334 - Msg: {"notifications":[{"id":664618468},{"id":664618467},{"id":664618466},{"id":664618465},{"id":664618464},{"id":664618463},{"id":1150201359},{"id":1319294775},{"id":1319294774},{"id":432744498},{"id":432744497},{"id":432744496},{"id":432744495},{"id":432744494},{"id":432744493},{"id":432744492},{"id":432744491},{"id":432744490},{"id":432744468},{"id":432744467},{"id":432744466},{"id":432744465},{"id":432744464},{"id":432744463},{"id":432744462},{"id":432744461},{"id":432744460},{"id":432744459},{"id":432744437},{"id":432744436},{"id":432744435},{"id":432744434},{"id":432744433},{"id":432744432},{"id":432744431},{"id":432744430},{"id":432744429},{"id":110546608}]}
+12-30 09:59:56.039  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 09:59:56.039  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 10:00:00.004  5273  5273 V Capacitor/LocalNotificationsPlugin: Notifying listeners for event localNotificationReceived
+12-30 10:00:00.004  5273  5273 D Capacitor/LocalNotificationsPlugin: No listeners found for event localNotificationReceived
+12-30 10:00:00.207   552   552 D FlashNotifController: requestStartFlashNotification
+12-30 10:00:00.207   552   552 I FlashNotifController: startFlashNotification: type=1, tag=android
+12-30 10:00:00.207   552   552 D FlashNotifController: Flash notification is disabled
+12-30 10:00:00.208   552   552 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-30 10:00:00.211  1812  2390 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-30 10:00:00.211  1812  2390 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-30 10:00:00.230   473   473 D MediaPlayerService: OMX service is not available
+12-30 10:00:00.803   420   439 D AudioFlinger: Client defaulted notificationFrames to 11488 for frameCount 22977
+12-30 10:00:02.236  6195  6324 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.notifications [CONTEXT service_id=204 ]
+12-30 10:00:02.236  6195  6324 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.notifications
+12-30 10:00:02.237  6195  6628 I PTCommittedOperation: Receive new configuration for com.google.android.gms.notifications
+12-30 10:00:02.243  6196  6941 I MlBenchmarkInstaller: COMMITTED Extra package name: com.google.android.gms.notifications [CONTEXT service_id=340 ]
+12-30 10:00:02.446  6195  6195 W ProximityAuth: [PhoneHubNotificationProcessor] shutdown(): context is null.
+12-30 10:00:02.803  4749  4852 W BugleAction: cksi: Jibe SDK Service not available. Is the Jibe SDK service running? Did you call connect() and wait for the notification before calling an API function?
+12-30 10:00:02.834   923  6914 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-30 10:00:02.834   923  6914 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-30 10:00:03.189  1933  2515 W YouTubeMusic: Could not register for notifications with InnerTube: 
+12-30 10:00:03.305  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 10:00:03.305  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 10:00:03.554  6196  6409 W Pay     : Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-30 10:00:04.444  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-30 10:00:04.444  1124  1124 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
