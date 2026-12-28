@@ -1,0 +1,18 @@
+[   23.418167] mlx5_core 2ec2:00:02.0: enabling device (0000 -> 0002)
+[   23.421166] mlx5_core 2ec2:00:02.0: firmware version: 14.30.5032
+[   23.556321] mlx5_core 2ec2:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   23.633074] hv_netvsc 7c1e5269-5a5d-7c1e-5269-5a5d7c1e5269 eth0: VF registering: eth1
+[   23.633126] mlx5_core 2ec2:00:02.0 eth1: joined to eth0
+[   23.633912] mlx5_core 2ec2:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   23.655477] mlx5_core 2ec2:00:02.0 enP11970s1: renamed from eth1
+[   23.691299] MACsec IEEE 802.1AE
+[   23.799136] mlx5_core 2ec2:00:02.0 enP11970s1: Link up
+[   23.823060] hv_netvsc 7c1e5269-5a5d-7c1e-5269-5a5d7c1e5269 eth0: Data path switched to VF: enP11970s1
+[   23.823472] mlx5_core 2ec2:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[   24.155808] systemd-fstab-generator[2131]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   48.965918] hv_balloon: Max. dynamic memory size: 16384 MB
+[  515.383470] kvm: kvm [2796]: vcpu0, guest rIP: 0xffffffffaf803a51 Unhandled WRMSR(0xc0010007) = 0xffff
+[  602.787560] hrtimer: interrupt took 6182 ns
+               total        used        free      shared  buff/cache   available
+Mem:           15983        5541        2627          46        8204       10441
+Swap:           3071           0        3071
