@@ -86,7 +86,7 @@ export function SoundsSheet({ of }: { of?: SoundKind }) {
   };
   const row = (id: SoundId, text: string) => (
     <button type="button" key={id} className="snd-row" aria-pressed={sel === id} onClick={() => void pick(id)}>
-      {pictureOf(id, own?.peaks)}<span className="grow"><span className="clip" style={{ display: 'block' }}>{name(id)}</span><span className="small muted">{text}</span></span><i aria-hidden="true"><Icon name="check" size={16} /></i>
+      {pictureOf(id, own?.peaks)}<span className="grow"><span style={{ display: 'block', overflowWrap: 'anywhere' }}>{name(id)}</span><span className="small muted">{text}</span></span><i aria-hidden="true"><Icon name="check" size={16} /></i>
     </button>);
   const group = (title: string, rows: ReturnType<typeof row>[]) => <section className="col" style={{ gap: 6 }} aria-label={title}><h3 className="label">{title}</h3><div className="card snd-card">{rows}</div></section>;
   return <>
@@ -96,7 +96,7 @@ export function SoundsSheet({ of }: { of?: SoundKind }) {
       {each ? <div className="card snd-card">{KINDS.map((k) => { const id = soundFor(s, k.id); return (
         <button type="button" key={k.id} className="snd-row" onClick={() => go('sounds', { of: k.id })}>{pictureOf(id === 'own' && !own ? 'phone' : id, own?.peaks)}<span className="grow"><span style={{ display: 'block' }}>{k.name}</span><span className="small muted clip" style={{ display: 'block' }}>{name(id)}</span></span><Icon name="right" size={18} /></button>); })}</div> : <>
         {lost && <p className="small" role="status">Your own sound is not on this phone, so reminders use the phone's sound. You can cut it out again below.</p>}
-        <div className="card snd-card">{row('phone', 'What reminders always had')}{channels && row('none', 'Reminders show without a sound')}</div>
+        <div className="card snd-card">{row('phone', 'What reminders always had')}{channels && row('none', 'They show without a sound')}</div>
         {group('Day', TONES.filter((t) => t.part === 'day').map((t) => row(t.id, t.text)))}
         {found && group('Space', TONES.filter((t) => t.part === 'space').map((t) => row(t.id, t.text)))}
         <section className="col" style={{ gap: 6 }} aria-label="Yours"><h3 className="label">Yours</h3>
