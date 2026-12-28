@@ -68,9 +68,9 @@ test('a part of a song becomes the sound', async ({ page }) => {
   await page.waitForTimeout(200); await dialog(page).locator('.snd-cut .run').evaluate((e) => { e.scrollLeft = 24 * 12; }); await expect(at).toHaveValue('12');
   await dialog(page).getByRole('button', { name: 'Play this part' }).click(); if (isPhone()) { await page.waitForTimeout(600); await shot(page, 'sounds-cut'); }
   await dialog(page).getByRole('button', { name: '3 sec' }).click(); await dialog(page).getByRole('button', { name: 'Use this part' }).click();
-  await expect(row(page, 'My song')).toHaveAttribute('aria-pressed', 'true'); await expect.poll(() => rings(page)).toEqual({ block: 'sound-own-1', todo: 'sound-own-1', habit: 'sound-own-1' });
+  await expect(row(page, 'My song')).toHaveAttribute('aria-pressed', 'true'); await expect(row(page, 'My song').locator('.run')).toHaveCount(1); await expect.poll(() => rings(page)).toEqual({ block: 'sound-own-1', todo: 'sound-own-1', habit: 'sound-own-1' });
   expect(await page.evaluate(() => Object.values(window.phone.kept))).toEqual([{ name: 'My song', bytes: 44 + 3 * 32000 * 2 }]);
-  await expect.poll(() => page.evaluate(() => window.phone.heard.at(-1))).toBe('content://media/external_primary/audio/media/1'); await expect(row(page, 'My song').locator('.run')).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => window.phone.heard.at(-1))).toBe('content://media/external_primary/audio/media/1');
   // The file is taken away outside the app: the phone's own sound, and a word about it.
   await page.evaluate(() => { window.phone.kept = {}; }); await page.reload(); await expect.poll(() => rings(page)).toEqual({ block: 'default', todo: 'default', habit: 'default' });
   await openSounds(page); await expect(dialog(page).getByText('is not on this phone')).toBeVisible(); await expect(row(page, "Your phone's own sound")).toHaveAttribute('aria-pressed', 'true');
