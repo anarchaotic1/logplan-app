@@ -230,9 +230,9 @@ export const HourCard = memo(function HourCard({ date, today, list, logs, events
         <button type="button" className={`icon-btn bare hc-fold${folded ? ' shut' : ''}`} aria-expanded={!folded} aria-label="Hours of the day" onClick={() => { haptic(); setSetting('hoursFolded', !folded); }}><Icon name="up" size={20} /></button></div>
       {folded && over.length > 0 && <button type="button" className="hc-over" onClick={() => { haptic(); setSetting('hoursFolded', false); }}><span className="clip"><b>{over[0].b.title || over[0].b.log}</b> overlaps {over[0].e.title}{over.length > 1 && `, and ${over.length - 1} more`}</span></button>}
       <Fold open={!folded}>
-      {!whole && before.length > 0 && <button type="button" className="tl-more" onClick={() => setWhole(true)}><Icon name="up" size={16} /><span className="clip">Earlier: {ago}</span></button>}
+      {!whole && before.length > 0 && <button type="button" className="tl-more hc-more" onClick={() => setWhole(true)}><Icon name="up" size={16} /><span className="clip">Earlier: {ago}</span></button>}
       <HourGrid date={date} blocks={list} logs={logs} events={events} timer={timer} fresh={fresh} now={now} today={isToday} startHour={startHour} from={from} to={to} hour={56} onHour={tap} />
-      {!whole && after.length > 0 && <button type="button" className="tl-more" onClick={() => setWhole(true)}><Icon name="down" size={16} /><span className="clip">Later: {after.slice(0, 2).map((x) => `${x.title} ${fmtMin(x.s)}`).join(', ')}{after.length > 2 && ` and ${after.length - 2} more`}</span></button>}
+      {!whole && after.length > 0 && <button type="button" className="tl-more hc-more" onClick={() => setWhole(true)}><Icon name="down" size={16} /><span className="clip">Later: {after.slice(0, 2).map((x) => `${x.title} ${fmtMin(x.s)}`).join(', ')}{after.length > 2 && ` and ${after.length - 2} more`}</span></button>}
       {whole && more && <button type="button" className="tl-more" onClick={() => setWhole(false)}><Icon name="up" size={16} /><span className="clip">{isToday ? 'Only the hours around now' : 'Fewer hours'}</span></button>}
       {clashing.map((b) => <Clash key={b.id} b={b} blocks={list} events={events} now={isToday ? min : null} startHour={startHour} />)}
       {fresh && list.length === 0 && <EmptyDay date={date} isToday={isToday} />}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { main, pngBuffer, project, reduced, settle, start, tab } from './helpers';
+import { allHours, main, pngBuffer, project, reduced, settle, start, tab } from './helpers';
 import { axe, targetsAndText } from './rules';
 
 /** Accessibility checks on every screen: axe (WCAG 2.2 A and AA rules; serious and critical findings fail),
@@ -25,14 +25,25 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await start(page);
   const m = main(page);
   await check(page, 'Today');
-  await m.getByRole('button', { name: /^Start a focus timer for / }).click();
-  await expect(page.getByRole('dialog', { name: /^Focus on / })).toBeVisible();
-  await check(page, 'Eclipse focus');
-  await page.getByRole('dialog').getByRole('button', { name: 'End focus' }).click();
+  await m.getByRole('button', { name: /^Start a timer for / }).click();
+  await check(page, 'Today with the timer');
+  await m.getByRole('button', { name: 'Show the eclipse' }).click();
+  await expect(page.getByRole('dialog', { name: /^Timer for / })).toBeVisible();
+  await check(page, 'Eclipse');
+  await page.keyboard.press('Escape');
+  await tab(page, 'Meals'); await check(page, 'The bar of the timer');
+  await tab(page, 'Today'); await m.getByRole('button', { name: 'Discard' }).click();
+  await m.getByRole('button', { name: 'Hours of the day' }).click(); await check(page, 'Today, the hours folded');
+  await m.getByRole('button', { name: 'Hours of the day' }).click(); await allHours(page);
+  const todos = m.getByRole('region', { name: 'To-dos' });
+  await todos.getByRole('button', { name: /^To-do: Book dentist/ }).click();
+  await todos.getByLabel(/^Add a step/).fill('Find the number'); await page.keyboard.press('Enter');
+  await todos.getByRole('button', { name: /^Any day/ }).first().click();
+  await check(page, 'Today, a to-do with steps and Any day');
   await m.getByRole('button', { name: 'Log sleep' }).click();
   await expect(m.getByRole('slider', { name: 'Bedtime' })).toBeVisible();
-  await m.getByRole('slider', { name: 'Bedtime' }).scrollIntoViewIfNeeded();
-  await check(page, 'Today, lower half with the sleep arc');
+  await check(page, 'Sleep, last night being changed');
+  await tab(page, 'Today');
   await m.getByRole('button', { name: 'Arrange sections' }).click();
   await check(page, 'Arrange sections');
   await page.keyboard.press('Escape');
@@ -47,11 +58,13 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await check(page, 'Block sheet');
   await page.keyboard.press('Escape');
   await m.getByRole('button', { name: 'Back to the day overview' }).click();
+  await m.getByRole('button', { name: /^To-do: Book dentist/ }).click();
   await m.getByRole('button', { name: 'Edit to-do Book dentist' }).click();
   await check(page, 'To-do sheet');
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Quick capture' }).click();
   await check(page, 'Quick capture');
+  await page.getByRole('dialog').getByRole('button', { name: 'To-do' }).click(); await check(page, 'Quick capture, to-do');
   await page.getByRole('dialog').getByRole('button', { name: 'Habit' }).click();
   await check(page, 'Quick capture, habits');
   await page.keyboard.press('Escape');
@@ -69,6 +82,8 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await m.getByRole('button', { name: 'Open this day' }).click();
   await check(page, 'Calendar day');
   await m.getByRole('button', { name: 'Back to the month' }).click();
+  await m.getByRole('button', { name: 'Look back on this week' }).click(); await check(page, 'Look back on the week');
+  await m.getByRole('button', { name: 'Back', exact: true }).click();
   await tab(page, 'Today');
   await m.getByRole('button', { name: 'Settings' }).click();
   const set = page.getByRole('dialog');
@@ -111,8 +126,8 @@ test('every screen passes axe, target-size, text-size and structure checks', asy
   await m.getByRole('button', { name: 'Settings' }).click();
   await check(page, 'Settings');
   await page.getByRole('dialog').getByRole('button', { name: 'Manual' }).click();
-  await page.getByRole('dialog').getByText('Focus length, minutes').scrollIntoViewIfNeeded();
-  await check(page, 'Settings, sunset and focus');
+  await page.getByRole('dialog').getByLabel('Latitude').scrollIntoViewIfNeeded();
+  await check(page, 'Settings, sunset');
   await page.getByRole('dialog').getByRole('button', { name: 'Export encrypted' }).scrollIntoViewIfNeeded();
   await check(page, 'Settings, data section');
   expect(found).toEqual([]);
@@ -174,11 +189,17 @@ test('layout survives 200% text and 400% zoom without sideways scrolling or clip
     return out;
   });
   const visit = async (label: string) => {
-    for (const t of ['Today', 'Calendar', 'Meals', 'Habits']) { await tab(page, t); await settle(page, 500); expect(await overflow(), `${label}: ${t}`).toEqual([]); }
+    for (const t of ['Today', 'Calendar', 'Meals', 'Habits', 'Sleep']) { await tab(page, t); await settle(page, 500); expect(await overflow(), `${label}: ${t}`).toEqual([]); }
     await tab(page, 'Calendar'); await m.getByRole('button', { name: 'Search all days' }).click(); await settle(page, 400);
     expect(await overflow(), `${label}: Calendar, search open`).toEqual([]);
     await m.getByRole('button', { name: 'Close search' }).click();
-    await tab(page, 'Today');
+    await m.getByRole('button', { name: 'Look back on this week' }).click(); await settle(page, 500);
+    expect(await overflow(), `${label}: the week`).toEqual([]);
+    await m.getByRole('button', { name: 'Back', exact: true }).click();
+    await tab(page, 'Today'); await allHours(page);
+    await page.getByRole('button', { name: 'Quick capture' }).click(); await settle(page, 500);
+    expect(await overflow(), `${label}: logging`).toEqual([]);
+    await page.keyboard.press('Escape'); await settle(page, 400);
     await m.getByRole('button', { name: /Edit block Gym/ }).click(); await settle(page, 500);
     expect(await overflow(), `${label}: block sheet`).toEqual([]);
     await page.keyboard.press('Escape');
@@ -193,9 +214,11 @@ test('layout survives 200% text and 400% zoom without sideways scrolling or clip
     await page.getByRole('dialog').getByRole('button', { name: 'Bengaluru' }).click();
     await page.keyboard.press('Escape'); await settle(page, 400);
     // New in 2.2: the eclipse focus screen, the meal opened full screen, the habit history sheet.
-    await m.getByRole('button', { name: /^Start a focus timer for / }).click(); await settle(page, 600);
-    expect(await overflow(), `${label}: eclipse focus`).toEqual([]);
-    await page.getByRole('dialog').getByRole('button', { name: 'End focus' }).click();
+    await m.getByRole('button', { name: /^Start a timer for / }).click(); await settle(page, 600);
+    expect(await overflow(), `${label}: the timer`).toEqual([]);
+    await m.getByRole('button', { name: 'Show the eclipse' }).click(); await settle(page, 600);
+    expect(await overflow(), `${label}: eclipse`).toEqual([]);
+    await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
     await tab(page, 'Meals'); await settle(page, 500);
     expect(await overflow(), `${label}: Meals`).toEqual([]);
     await m.getByRole('button', { name: /^Dal rice / }).click(); await settle(page, 700);

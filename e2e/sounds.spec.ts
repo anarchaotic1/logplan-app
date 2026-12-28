@@ -15,7 +15,7 @@ async function begin(page: Page, settings: object = {}, phone: object = {}) {
     const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
     await new Promise<void>((res) => { const tx = db.transaction(['rec', 'kv'], 'readwrite'); for (const r of recs) tx.objectStore('rec').put(r); tx.objectStore('kv').put({ key: 'settings', value: { name: '', haptics: false, ...settings } }); tx.oncomplete = () => { db.close(); res(); }; });
   }, { recs: RECS, settings });
-  await page.reload(); await expect(main(page).getByRole('region', { name: 'Blocks', exact: true })).toBeVisible();
+  await page.reload(); await expect(main(page).getByRole('region', { name: 'Your day by the hour', exact: true })).toBeVisible();
   return errors;
 }
 const dialog = (page: Page) => page.getByRole('dialog');
@@ -102,6 +102,6 @@ let ready = false;
 async function begin2(page: Page, settings: object) {
   if (!ready) { ready = true; await begin(page, settings); return; }
   await page.evaluate(async (settings) => { const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); await new Promise<void>((res) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ key: 'settings', value: { name: '', haptics: false, ...settings } }); tx.oncomplete = () => { db.close(); res(); }; }); }, settings);
-  await page.reload(); await expect(main(page).getByRole('region', { name: 'Blocks', exact: true })).toBeVisible();
+  await page.reload(); await expect(main(page).getByRole('region', { name: 'Your day by the hour', exact: true })).toBeVisible();
 }
 test.beforeEach(() => { ready = false; });

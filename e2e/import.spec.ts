@@ -20,7 +20,7 @@ test('imports a v1 backup file through Settings', async ({ page }) => {
   await expect(page.getByTestId('migration')).toContainText('1 blocks');
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('#main').getByRole('button', { name: /1\/1 blocks done/ })).toBeVisible();
-  await expect(page.locator('#main').getByRole('button', { name: 'Edit to-do Imported to-do' })).toBeVisible();
+  await expect(page.locator('#main').getByRole('button', { name: 'To-do: Imported to-do' })).toBeVisible();
   // The old token never enters v2.
   const kept = await page.evaluate(async () => { const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); });
     const all: any[] = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').getAll(); r.onsuccess = () => res(r.result); }); return JSON.stringify(all); });

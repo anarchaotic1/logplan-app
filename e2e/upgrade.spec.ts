@@ -33,8 +33,8 @@ test('a v2.0 or v2.1 database opens in v2.2 with every record intact, and edits 
   await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(m.getByRole('textbox', { name: 'Journal' })).toHaveValue('One calm block');
   await expect(m.getByRole('checkbox', { name: 'Completed: RTL review' })).toBeVisible();
-  await expect(m.getByRole('region', { name: 'Sleep' })).toContainText('7h 25m');
-  for (const t of ['Calendar', 'Meals', 'Habits', 'Today']) { await tab(page, t); await page.waitForTimeout(400); }
+  await expect(m.getByRole('button', { name: /^Slept 7h 25m/ })).toBeVisible();
+  for (const t of ['Calendar', 'Meals', 'Habits', 'Sleep', 'Today']) { await tab(page, t); await page.waitForTimeout(400); }
   await m.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByTestId('storage')).toContainText(`${V2_RECORDS.length} records · 1 photo`);
   await page.keyboard.press('Escape');

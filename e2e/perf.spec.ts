@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { main, pngBuffer, start, tab } from './helpers';
+import { allHours, main, pngBuffer, start, tab } from './helpers';
 
 /** Smoothness of the screens and signature animations with the CPU slowed 4x (a rough stand-in for a mid-range phone).
  *  Run with: npm run perf. Results go to docs/perf-4x-throttle.json. For every action:
@@ -67,7 +67,7 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
     const d = page.getByRole('dialog'); await d.getByRole('button', { name: 'Block' }).click(); await d.getByLabel('New block title').fill(title); await d.getByLabel('Start time').fill(t); await d.getByRole('button', { name: 'Add', exact: true }).click(); await d.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(d).toHaveCount(0);
   }
-  for (const t of ['Send report', 'Book dentist']) { await page.getByRole('button', { name: 'Quick capture' }).click(); const d = page.getByRole('dialog'); await d.getByLabel('New to-do').fill(t); await d.getByRole('button', { name: 'Add', exact: true }).click(); await d.getByRole('button', { name: 'Done', exact: true }).click(); await expect(d).toHaveCount(0); }
+  for (const t of ['Send report', 'Book dentist']) { await page.getByRole('button', { name: 'Quick capture' }).click(); const d = page.getByRole('dialog'); await d.getByRole('button', { name: 'To-do' }).click(); await d.getByLabel('New to-do').fill(t); await d.getByRole('button', { name: 'Add', exact: true }).click(); await d.getByRole('button', { name: 'Done', exact: true }).click(); await expect(d).toHaveCount(0); }
   await tab(page, 'Meals');
   await m.getByLabel('What did you eat?').fill('Dal rice'); await m.getByRole('button', { name: 'Add meal' }).click();
   await m.getByRole('button', { name: /^Dal rice / }).click();
@@ -76,7 +76,7 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   await expect(mealDlg.getByRole('button', { name: /Photo 1/ }).locator('img')).toBeVisible();
   await page.keyboard.press('Escape');
   await tab(page, 'Today');
-  await m.getByRole('button', { name: 'Log sleep' }).click();
+  await m.getByRole('button', { name: 'Log sleep' }).click(); await tab(page, 'Today'); await allHours(page);
   await m.evaluate((el) => el.scrollTo({ top: 0 }));
   await page.waitForTimeout(7500); // let toasts leave
 
@@ -88,7 +88,7 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   out.push(await measure(page, 'Tab change to Today (seen before)', () => tab(page, 'Today'), 900));
   out.push(await measure(page, 'One-tap completion: check draws, light over the row and along the strip, sparks', async () => { await m.getByRole('checkbox', { name: 'Complete: Deep work', exact: true }).click(); }, 1200));
   out.push(await measure(page, 'Swipe right to complete (spring, rubber band)', async () => {
-    const row = m.getByRole('button', { name: 'Edit to-do Send report' }); await row.evaluate((el) => el.scrollIntoView({ block: 'center' })); // clear of the bottom bar
+    const row = m.getByRole('button', { name: 'To-do: Send report' }); await row.evaluate((el) => el.scrollIntoView({ block: 'center' })); // clear of the bottom bar
     const r = (await row.boundingBox())!;
     await page.mouse.move(r.x + 20, r.y + r.height / 2); await page.mouse.down();
     for (let i = 1; i <= 8; i++) { await page.mouse.move(r.x + 20 + i * 22, r.y + r.height / 2); await page.waitForTimeout(30); }
@@ -102,6 +102,9 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
   out.push(await measure(page, 'Hour view back to the day', () => m.getByRole('button', { name: 'Back to the day overview' }).click(), 900));
   out.push(await measure(page, 'Open the block sheet', async () => { await m.getByRole('button', { name: /Edit block Gym/ }).first().click(); }, 1000));
   out.push(await measure(page, 'Close the block sheet', () => page.getByRole('dialog').getByRole('button', { name: 'Close' }).click(), 900));
+  out.push(await measure(page, 'The hours fold to one line', () => m.getByRole('button', { name: 'Hours of the day' }).click(), 1000));
+  out.push(await measure(page, 'The hours open again', () => m.getByRole('button', { name: 'Hours of the day' }).click(), 1000));
+  await tab(page, 'Sleep');
   await m.getByRole('button', { name: 'Unlock sleep' }).click();
   out.push(await measure(page, 'Sleep arc: drag the wake handle', async () => {
     const h = m.getByRole('slider', { name: 'Wake time' }); await h.scrollIntoViewIfNeeded();
@@ -110,10 +113,11 @@ test('signature animations under 4x CPU throttling', async ({ page }) => {
     for (let i = 1; i <= 14; i++) { await page.mouse.move(x + i * 3, y + i * 2.2); await page.waitForTimeout(16); }
     await page.mouse.up();
   }, 900));
-  await m.evaluate((el) => el.scrollTo({ top: 0 }));
+  await tab(page, 'Today'); await page.waitForTimeout(600);
   out.push(await measure(page, 'Now card: complete, next block slides in', async () => { await m.getByRole('button', { name: /^Complete now: / }).click(); }, 1200));
-  out.push(await measure(page, 'Eclipse focus opens', async () => { await m.getByRole('button', { name: /^Start a focus timer for / }).click(); }, 1500));
-  await page.getByRole('dialog').getByRole('button', { name: 'End focus' }).click(); await page.waitForTimeout(600);
+  out.push(await measure(page, 'The timer takes the place of the card', async () => { await m.getByRole('button', { name: /^Start a timer for / }).click(); }, 1200));
+  out.push(await measure(page, 'Eclipse opens', async () => { await m.getByRole('button', { name: 'Show the eclipse' }).click(); }, 1500));
+  await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click(); await page.waitForTimeout(600);
   out.push(await measure(page, 'Tab change to Calendar (first visit: rings appear row by row)', async () => { await tab(page, 'Calendar'); }, 1600));
   out.push(await measure(page, 'Calendar: month change', async () => { await m.getByRole('button', { name: 'Previous month' }).click(); }, 1500));
   out.push(await measure(page, 'Calendar: pick a day, its card rises', async () => { await m.locator('.cal-cell:not(.out)').nth(12).click(); }, 1200));

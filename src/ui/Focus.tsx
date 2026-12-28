@@ -91,7 +91,7 @@ function Ring({ at }: { at: number }) {
   return <>
     <svg className="tm-ring" viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r={R} className="r0" /><circle cx="60" cy="60" r={R} className="r1" transform="rotate(-90 60 60)" strokeDasharray={`${(f * C).toFixed(1)} ${C.toFixed(1)}`} />
-      {[0, 90, 180, 270].map((d) => <path key={d} className="r2" d={`M60 ${60 - R + 9}v5`} transform={`rotate(${d} 60 60)`} />)}
+      {(Date.now() - at < 36e5 ? [0, 90, 180, 270] : [0, 180]).map((d) => <path key={d} className="r2" d={`M60 ${60 - R + 9}v5`} transform={`rotate(${d} 60 60)`} />)}
       {!sp && <circle cx={60 + R * Math.cos(a)} cy={60 + R * Math.sin(a)} r="8" className="r3" />}
     </svg>
     {sp && <span className="tm-ship" aria-hidden="true" style={{ transform: `translate(${(((60 + R * Math.cos(a)) / 120) * 128 - 13).toFixed(1)}px,${(((60 + R * Math.sin(a)) / 120) * 128 - 13).toFixed(1)}px)` }}><sp.Ship size={26} turn={f * 360 + 90} flame={9} /></span>}

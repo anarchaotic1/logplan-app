@@ -1,7 +1,7 @@
 /** The rules behind the day: carry-over, repeats, moving and copying, the focus timer, times around midnight, and Undo for each. */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { byType, byTypeDate, db, kvGet, onDirty, patch, put, remove, useDbForTests } from '../src/lib/db';
-import { addBlock, addTodo, applyTemplate, carryCandidates, carryOver, comingCopies, copyDay, dismissCarry, dropIfEmpty, ensureRecurring, focusMinutes, getFocus, makeRepeat, moveItem, moveUnfinished, removeRec, ruleFor, saveDayAsTemplate, setBlockDone, shiftBlock, startFocus, stopFocus, stopRepeating, toggleHabit } from '../src/data';
+import { addBlock, addStep, addTodo, applyTemplate, carryCandidates, carryOver, comingCopies, copyDay, dismissCarry, dropIfEmpty, ensureRecurring, focusMinutes, getFocus, makeRepeat, moveItem, moveUnfinished, placeTodo, removeRec, ruleFor, saveDayAsTemplate, setBlockDone, shiftBlock, startTimer, toggleStep, stopFocus, stopRepeating, toggleHabit } from '../src/data';
 import { addDays, dayMin, momentOf, snap15 } from '../src/lib/dates';
 import { blockClock, nextSlot, nowBlock, slotAfter } from '../src/lib/day';
 import { notifTarget, planNotifications, reminderTime } from '../src/lib/notif';
@@ -9,6 +9,7 @@ import { searchRecs } from '../src/lib/search';
 import { isNative, onNotificationTap } from '../src/lib/native';
 import { openFromNotification, tickHabit, toggleBlock } from '../src/ui/act';
 import { useApp } from '../src/store';
+import { ANY_DAY } from '../src/lib/model';
 import type { Block, Habit, HabitLog, Recurring, Template, Todo } from '../src/lib/model';
 
 const T = '2026-11-14'; // a Saturday
@@ -38,24 +39,25 @@ describe('focus timer', () => {
   it('plans one notification when the time is up, and none when that moment has passed', () => {
     const p = planNotifications({ ...base, focus: { blockId: 'b1', startedAt: +now - 5 * 60000, len: 25, title: 'Study' } });
     expect(p).toHaveLength(1);
-    expect(p[0]).toMatchObject({ title: 'Focus time is up', body: 'Study', at: new Date(2026, 10, 14, 14, 40), extra: { kind: 'focus', id: 'b1' } });
+    expect(p[0]).toMatchObject({ title: 'The planned time is up', body: 'Study', at: new Date(2026, 10, 14, 14, 40), extra: { kind: 'focus', id: 'b1' } });
     expect(planNotifications({ ...base, focus: { blockId: 'b1', startedAt: +now - 25 * 60000, len: 25 } })).toHaveLength(0);
     expect(planNotifications({ ...base, focus: null })).toHaveLength(0);
   });
   it('starting and stopping asks for a new notification plan', async () => {
     const b = await addBlock(T, 540);
     let calls = 0; const off = onDirty(() => calls++);
-    await startFocus(b.id, 25); expect(calls).toBe(1);
+    await startTimer({ blockId: b.id, len: 25 }); expect(calls).toBe(1);
     await stopFocus(false); expect(calls).toBe(2);
     off();
   });
-  it('records at most the chosen length', () => {
-    const f = (min: number, len?: number) => focusMinutes({ blockId: 'x', startedAt: 0, len }, min * 60000);
+  it('records how long it ran; a focus session that was running during the update at most its length', () => {
+    const f = (min: number, len?: number, open?: true) => focusMinutes({ blockId: 'x', startedAt: 0, len, open }, min * 60000);
     expect([f(10, 25), f(25, 25), f(300, 25), f(300), f(0, 25)]).toEqual([10, 25, 25, 300, 1]);
+    expect([f(10, 25, true), f(40, 25, true)]).toEqual([10, 40]);
   });
   it('completing the focused block stops its timer, and Undo starts the same one again', async () => {
     const b = await addBlock(T, 540, 60, { title: 'Study' }), other = await addBlock(T, 700);
-    await startFocus(b.id, 25);
+    await startTimer({ blockId: b.id, len: 25 });
     const f = await getFocus();
     await setBlockDone(other, true);
     expect(await getFocus()).toEqual(f); // another block leaves the timer alone
@@ -73,7 +75,7 @@ describe('focus timer', () => {
   });
   it('one tap on the check does the same, with Undo on the message', async () => {
     const b = await addBlock(T, 540, 60, { title: 'Study' });
-    await startFocus(b.id, 25);
+    await startTimer({ blockId: b.id, len: 25 });
     toggleBlock(b);
     await expect.poll(getFocus).toBeNull();
     expect(useApp.getState().toast).toMatchObject({ text: 'Done: Study', action: { label: 'Undo' } });
@@ -257,7 +259,7 @@ describe('moving to another day', () => {
   it('the item a repeat was made from is not doubled either, and a focus timer follows', async () => {
     const b = await addBlock(T, 540, 60, { title: 'Study' });
     await makeRepeat(b, ALL);
-    await startFocus(b.id, 25);
+    await startTimer({ blockId: b.id, len: 25 });
     const m = await moveItem(b.id, day(1));
     await ensureRecurring(day(1));
     expect(await blocks(day(1))).toHaveLength(1);
@@ -411,5 +413,36 @@ describe('habits, search, reminder taps', () => {
     await openFromNotification({ kind: 'todo', id: t.id, date: T });
     expect(useApp.getState()).toMatchObject({ tab: 'today', date: T, sheet: null });
     expect(await kvGet('carryHandled', '')).toBe('');
+  });
+});
+
+describe('to-dos without a day, and steps', () => {
+  it('goes to any day without its reminder, comes back, and Undo restores both', async () => {
+    const t = await addTodo(T, 'Learn to solder', { time: 600, remindAt: 590 });
+    const away = await placeTodo(t.id, null);
+    expect(await get<Todo>(t.id)).toMatchObject({ date: ANY_DAY, undated: true, remindAt: null, time: 600 });
+    expect(await todos(T)).toEqual([]);
+    await away.undo(); expect(await get<Todo>(t.id)).toMatchObject({ date: T, remindAt: 590 }); expect((await get<Todo>(t.id)).undated).toBeFalsy();
+    await placeTodo(t.id, null); const back = await placeTodo(t.id, day(2));
+    expect(await todos(day(2))).toEqual(['Learn to solder']); expect((await get<Todo>(t.id)).undated).toBeFalsy();
+    await back.undo(); expect(await get<Todo>(t.id)).toMatchObject({ date: ANY_DAY, undated: true });
+  });
+  it('is never offered as unfinished, not even when a copy of it was carried over before', async () => {
+    const old = await addTodo(day(-2), 'Call the bank'); expect((await carryCandidates(T)).map((x) => x.text)).toEqual(['Call the bank']);
+    await placeTodo(old.id, null); expect(await carryCandidates(T)).toEqual([]);
+    const two = await addTodo(day(-1), 'Mend the bag'); await carryOver(day(0), [two]); await placeTodo(`co:${two.id}:${T}`, null);
+    expect((await carryCandidates(T)).map((x) => x.text)).toEqual([]);
+  });
+  it('one that a repeat made leaves the repeat, which does not bring it back', async () => {
+    const r = await rule(); await ensureRecurring(T); const id = `rc:${r.id}:${T}`, m = await placeTodo(id, null);
+    await ensureRecurring(T); expect(await todos(T)).toEqual([]); expect(await get<Todo>(m.id)).toMatchObject({ date: ANY_DAY, undated: true, text: 'Water plants' });
+    await m.undo(); expect(await todos(T)).toEqual(['Water plants']); expect((await get<Todo>(m.id)).deleted).toBe(true);
+  });
+  it('quick taps on steps all count, and the answer says when the last one is done', async () => {
+    const t = await addTodo(T, 'Trip'); await addStep(t.id, 'Dates'); await addStep(t.id, 'Train');
+    const [a, b] = (await get<Todo>(t.id)).steps!;
+    expect(await Promise.all([toggleStep(t.id, a.id), toggleStep(t.id, b.id)])).toEqual([false, true]);
+    expect((await get<Todo>(t.id)).steps!.map((s) => s.d)).toEqual([true, true]);
+    const m = await placeTodo(t.id, null); expect((await get<Todo>(m.id)).steps).toHaveLength(2);
   });
 });
