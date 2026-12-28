@@ -100,7 +100,7 @@ test('the timer: on a block, on anything else, and one that was forgotten', asyn
   expect(await logs(page)).toMatchObject([{ title: 'Sorted the cupboard', start: 905, dur: 30 }]);
   // Forgotten: it asks when it really ended and offers the blocks that began meanwhile.
   await tab(page, 'Today'); await page.getByRole('button', { name: 'Quick capture' }).click(); await sheet.getByLabel('What did you do?').fill('Reading'); await sheet.getByRole('button', { name: 'Start timer' }).click(); await noDialog(page);
-  await clock(page, '19:10'); await expect(card).toContainText('Still on it?'); await card.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(card).toContainText('since 15:35'); await clock(page, '19:10'); await expect(card).toContainText('Still on it?'); await card.getByRole('button', { name: 'Stop', exact: true }).click();
   await sheet.getByRole('button', { name: /^18:00, when Gym began/ }).click(); await expect(sheet.getByLabel('End', { exact: true }).last()).toHaveValue('18:00'); await settle(page, 500); await shot(page, 'log-6-stop');
   await sheet.getByRole('button', { name: 'Log it' }).click(); await noDialog(page);
   expect((await logs(page)).find((r) => r.title === 'Reading')).toMatchObject({ start: 935, dur: 145 });
@@ -142,7 +142,7 @@ test('the look back on a week, from Calendar and from the card that is there fro
   await expect(m.getByRole('button', { name: /Your week is ready/ })).toHaveCount(0);
   await tab(page, 'Calendar'); await m.getByRole('button', { name: 'Look back on this week' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('9 to 15 November'); await settle(page, 700); await shot(page, 'week-1');
-  await m.getByRole('button', { name: /^Wednesday, / }).click(); await expect(m).toContainText('on Wednesday'); await m.getByRole('button', { name: 'Back to the whole week' }).click();
+  await m.getByRole('button', { name: /^Wed, / }).click(); await expect(m).toContainText('on Wednesday'); await m.getByRole('button', { name: 'Back to the whole week' }).click();
   await m.getByLabel('Keep').fill('Mornings'); await m.getByRole('button', { name: 'The week before' }).click(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('2 to 8 November');
   await expect(m.getByLabel('Keep')).toHaveValue('Morning deep-work blocks'); // written in version 1
   await m.getByRole('button', { name: 'The week after' }).click(); await expect(m.getByLabel('Keep')).toHaveValue('Mornings'); await expect(m.getByRole('button', { name: 'The week after' })).toBeDisabled();
@@ -183,8 +183,9 @@ for (const look of ['light', 'space']) test(`everything new is readable and easy
   test.skip(reduced() || (!isPhone() && project() !== 'laptop'), 'same screens');
   await start(page); const m = main(page), bad: string[] = [], check = async (where: string) => { await settle(page, 800); bad.push(...(await axe(page, where)), ...(await targetsAndText(page, where))); await shot(page, `new-${look}-${where.replace(/ /g, '-')}`); };
   await page.evaluate(async (look) => { const db: IDBDatabase = await new Promise((res) => { const r = indexedDB.open('logplan-v2'); r.onsuccess = () => res(r.result); }); await new Promise<void>((res) => { const tx = db.transaction('kv', 'readwrite'), s = tx.objectStore('kv'), g = s.get('settings'); g.onsuccess = () => s.put({ key: 'settings', value: { ...(g.result?.value ?? {}), look: look === 'light' ? 'light' : 'dark', space: look === 'space', spaceFound: look === 'space' } }); tx.oncomplete = () => { db.close(); res(); }; }); }, look);
-  await page.reload(); await expect(hours(page)).toBeVisible();
-  await hours(page).getByRole('button', { name: 'Log', exact: true }).click(); await page.getByLabel('What did you do?').fill('Fixed the tap'); await check('log'); await page.getByRole('button', { name: 'Log it' }).click(); await noDialog(page);
+  // The fixed clock of the tests also keeps the shade of a closed sheet after a reload: with a running clock it goes.
+  await page.reload(); await page.addStyleTag({ content: '.scrim[inert]{display:none}' }); await expect(hours(page)).toBeVisible();
+  await hours(page).getByRole('button', { name: 'Log', exact: true }).click(); await page.getByLabel('What did you do?').fill('Fixed the tap'); await check('log'); await page.getByRole('button', { name: 'Log it' }).click(); await noDialog(page); await expect(page.locator('.toast')).toHaveCount(0, { timeout: 15_000 });
   await check('today'); await hours(page).getByRole('button', { name: 'Hour view' }).click(); await m.getByRole('button', { name: 'Lock what you logged' }).click(); await m.getByRole('button', { name: /^Select Fixed the tap/ }).click(); await check('hours unlocked'); await m.getByRole('button', { name: 'Back to the day overview' }).click();
   await m.getByRole('button', { name: /^Start a timer for / }).click(); await check('timer'); await m.getByRole('button', { name: 'Discard' }).click();
   const card = m.getByRole('region', { name: 'To-dos' }); await card.getByRole('button', { name: /^To-do: Book dentist/ }).click(); await card.getByLabel(/^Add a step/).fill('Find the number'); await page.keyboard.press('Enter'); await card.locator('.td-h').click(); await card.scrollIntoViewIfNeeded(); await check('to-dos');

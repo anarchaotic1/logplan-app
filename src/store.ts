@@ -32,8 +32,8 @@ export type LookChoice = 'dark' | 'light' | 'phone' | 'sunset';
 export const DEFAULTS: Settings = { name: '', startHour: 0, lock: false, remindLead: 10, sleepTarget: 480, motion: 'system', haptics: true, largeText: false, cats: [...CATS],
   sky: true, showCalories: false, macroTargets: { protein: 90, carbs: 260, fat: 70 }, focusLen: 25, place: { mode: 'default', lat: 12.97, lon: 77.59 }, dayOrder: [...DAY_PARTS],
   look: 'dark', space: false, spaceFound: false, lockWidgets: false, hoursFolded: false, sound: { all: 'phone', each: false } };
-/** `back` is the sheet this one was opened from. */
-export interface SheetState { kind: string; props?: any; back?: SheetState }
+/** `back` is the sheet this one was opened from, `n` counts the openings: one that opens while the last one still leaves starts anew. */
+export interface SheetState { kind: string; props?: any; back?: SheetState; n?: number }
 export interface Toast { id: number; text: string; ms: number; action?: { label: string; run: () => void } }
 
 interface State {
@@ -71,6 +71,7 @@ export function goToday(today: ISODate) {
 }
 const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
+let openings = 0;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useApp = create<State>((set, get) => ({
   tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: true, deep: false, mealOpen: null, logOpen: null, skyOpen: null, night: null, calFind: false,
@@ -80,9 +81,9 @@ export const useApp = create<State>((set, get) => ({
   setDate: (date) => { if (date !== get().date) set({ date }); },
   setCalDay: (calDay) => set(calDay ? { calDay, calMonth: monthOf(calDay) } : { calDay }),
   // The control that opened a sheet gets focus back when the sheet closes (it may be hidden while the sheet is up).
-  open: (kind, props) => { if (!get().sheet) opener = document.activeElement as HTMLElement | null; set({ sheet: { kind, props } }); },
+  open: (kind, props) => { if (!get().sheet) opener = document.activeElement as HTMLElement | null; const now = get().sheet; set({ sheet: { kind, props, n: now ? now.n : ++openings } }); },
   close: () => { set({ sheet: null }); const el = opener; opener = null; requestAnimationFrame(() => { if (el?.isConnected && !get().sheet) el.focus({ preventScroll: true }); }); },
-  go: (kind, props) => { const back = get().sheet; if (back) set({ sheet: { kind, props, back } }); else get().open(kind, props); },
+  go: (kind, props) => { const back = get().sheet; if (back) set({ sheet: { kind, props, back, n: back.n } }); else get().open(kind, props); },
   back: () => { const b = get().sheet?.back; if (b) set({ sheet: b }); else get().close(); },
   say: (text, action) => {
     clearTimeout(toastTimer);

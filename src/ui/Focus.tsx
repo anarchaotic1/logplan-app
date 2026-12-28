@@ -105,7 +105,7 @@ export function TimerCard({ f, b, next }: { f: Focus; b?: Block; next?: Block })
   return (
     <section className="now live tm-card arrive" aria-label={`Timer${b ? `: ${b.title || b.log}` : ''}`}>
       <div className="tm-top">
-        {b && f.len ? <button type="button" className="tm-r" data-focus-btn aria-label="Show the eclipse" onClick={() => { haptic(); useApp.setState({ focusHidden: false }); }}><Ring at={f.startedAt} /></button> : <div className="tm-r"><Ring at={f.startedAt} /></div>}
+        <div className="tm-r"><Ring at={f.startedAt} />{b && f.len ? <button type="button" data-focus-btn aria-label="Show the eclipse" onClick={() => { haptic(); useApp.setState({ focusHidden: false }); }} /> : null}</div>
         <div className="col grow" style={{ gap: 4 }}>
           <span className="label accent">{b ? 'On your plan' : 'Timer'} · since {since}</span>
           {b ? <><h2><button type="button" className="now-title" onClick={() => useApp.getState().open('block', { id: b.id })}><span className="sr">Edit </span>{b.title || b.log}</button></h2><span className="mono muted small">{fmtDur(b.dur)} planned</span></>

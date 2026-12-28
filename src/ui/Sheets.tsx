@@ -403,9 +403,9 @@ export function Sheets() {
     <Sheet open={!!sheet} onClose={close} title={s ? titleOf(s) : ''} back={s?.back && { to: titleOf(s.back), go: goBack }}>
       {s?.kind === 'block' && <BlockSheet key={p.id} id={p.id} fresh={p.fresh} />}
       {s?.kind === 'todo' && <TodoSheet key={p.id} id={p.id} />}
-      {s?.kind === 'capture' && <CaptureSheet key={p.type ? p.mode : ''} mode={p.mode} date={p.date} any={p.any} type={p.type} />}
-      {s?.kind === 'log' && <LogSheet key={`${p.date}${p.range?.s}`} date={p.date} range={p.range} />}
-      {s?.kind === 'stop' && <StopSheet />}
+      {s?.kind === 'capture' && <CaptureSheet key={`${s.n}${p.type ? p.mode : ''}`} mode={p.mode} date={p.date} any={p.any} type={p.type} />}
+      {s?.kind === 'log' && <LogSheet key={`${s.n}`} date={p.date} range={p.range} />}
+      {s?.kind === 'stop' && <StopSheet key={s.n} />}
       {s?.kind === 'habit' && <HabitSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'habitInfo' && <HabitInfo key={p.id} id={p.id} />}
       {s?.kind === 'countdown' && <CountdownSheet key={p.id || `new${p.target ?? ''}`} id={p.id} on={p.target} />}

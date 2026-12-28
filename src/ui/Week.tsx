@@ -28,7 +28,7 @@ function Bars({ w, cats, sel, today, onPick }: { w: WeekSum; cats: string[]; sel
         <g key={i} className={sel !== null && sel !== i ? 'off' : undefined} style={{ ['--i' as string]: i }}>
           {d ? w.cats.filter((c) => c.days[i]).map((c) => { const h = (c.days[i] / top) * (H - TOP); y -= h; return <rect key={c.cat} x={x} y={y} width={BAR} height={Math.max(1.5, h - 2)} rx="3" fill={color(c.cat, cats)} />; }) : <rect x={x} y={H - 3} width={BAR} height="2" rx="1" fill="var(--line-2)" />}
         </g>); })}</svg>
-      <div className="wkd">{DOW.map((n, i) => <button type="button" key={n} aria-pressed={sel === i} className={sel === i || (sel === null && i === today) ? 'on' : undefined} aria-label={`${LONG_DAY[i]}, ${w.day[i] ? fmtDur(w.day[i]) : 'nothing'}`} onClick={() => { haptic(); onPick(i); }}>{n}</button>)}</div>
+      <div className="wkd">{DOW.map((n, i) => <button type="button" key={n} aria-pressed={sel === i} className={sel === i || (sel === null && i === today) ? 'on' : undefined} aria-label={`${n}, ${w.day[i] ? fmtDur(w.day[i]) : 'nothing'}`} onClick={() => { haptic(); onPick(i); }}>{n}</button>)}</div>
     </div>
   );
 }
