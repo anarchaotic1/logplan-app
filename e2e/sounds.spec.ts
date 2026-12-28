@@ -64,7 +64,7 @@ test('a part of a song becomes the sound', async ({ page }) => {
   await file.setInputFiles(song()); await expect(dialog(page).getByText('My song')).toBeVisible();
   const at = dialog(page).getByRole('slider', { name: /Starts at/ }); await at.fill('9.5'); await expect(dialog(page).getByText('0:09.5')).toBeVisible();
   await expect.poll(() => dialog(page).locator('.snd-cut .run').evaluate((e) => Math.round(e.scrollLeft))).toBe(228);
-  await page.waitForTimeout(200); await dialog(page).locator('.snd-cut .run').evaluate((e) => { e.scrollLeft = 24 * 12; }); await expect(at).toHaveValue('12.0');
+  await page.waitForTimeout(200); await dialog(page).locator('.snd-cut .run').evaluate((e) => { e.scrollLeft = 24 * 12; }); await expect(at).toHaveValue('12');
   await dialog(page).getByRole('button', { name: 'Play this part' }).click(); if (isPhone()) { await page.waitForTimeout(600); await shot(page, 'sounds-cut'); }
   await dialog(page).getByRole('button', { name: '3 sec' }).click(); await dialog(page).getByRole('button', { name: 'Use this part' }).click();
   await expect(row(page, 'My song')).toHaveAttribute('aria-pressed', 'true'); await expect.poll(() => rings(page)).toEqual({ block: 'sound-own-1', todo: 'sound-own-1', habit: 'sound-own-1' });
