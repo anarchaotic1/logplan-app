@@ -1,5 +1,5 @@
 /** One-tap actions shared by every screen: a haptic, an effect from the tapped check, a spoken result and Undo. */
-import { byTypeDate, db, patch } from '../lib/db';
+import { db, patch, plannedBlocks } from '../lib/db';
 import type { Block, Habit, Rec, Recurring, Template, Todo } from '../lib/model';
 import type { NotifTarget } from '../lib/notif';
 import type { ISODate } from '../lib/dates';
@@ -66,7 +66,7 @@ const added = (count: number, undo: Undo, where: string) => {
   sayUndo(`${n(count, 'block')} added to ${where}.`, undo);
 };
 export async function copyDayNow(from: ISODate, to: ISODate, where: string) {
-  if (!(await byTypeDate<Block>('block', from)).some((b) => b.title.trim())) { useApp.getState().say('That day has no blocks to copy.'); return; }
+  if (!(await plannedBlocks(from)).some((b) => b.title.trim())) { useApp.getState().say('That day has no blocks to copy.'); return; }
   const r = await copyDay(from, to);
   added(r.added, r.undo, where);
 }
@@ -82,7 +82,7 @@ export async function stopRepeatingNow(rule: Recurring, today: ISODate) {
 export async function openFromNotification(t: NotifTarget) {
   const s = useApp.getState();
   if (t.kind === 'topup') return;
-  useApp.setState({ viewer: null, mealOpen: null, sheet: null });
+  useApp.setState({ viewer: null, mealOpen: null, logOpen: null, sheet: null });
   if (t.kind === 'habit') { useApp.setState({ focusHidden: true }); s.setTab('habits'); return; }
   if (t.id && t.date && !(await db.rec.get(t.id))) await ensureRecurring(t.date); // a repeating item's day may not have been opened yet
   const r = t.id ? ((await db.rec.get(t.id)) as Block | Todo | undefined) : undefined;
@@ -94,7 +94,7 @@ export async function openFromNotification(t: NotifTarget) {
 }
 /** Opens what a tapped widget is for: Today, the Habits tab, or a form that is ready to type in. */
 export function openFromWidget(t: WidgetTarget, today: ISODate) {
-  useApp.setState({ viewer: null, mealOpen: null, skyOpen: null, focusHidden: true, sheet: null });
+  useApp.setState({ viewer: null, mealOpen: null, logOpen: null, skyOpen: null, focusHidden: true, sheet: null });
   if (t === 'habits') { useApp.getState().setTab('habits'); return; }
   goToday(today);
   if (t !== 'today') useApp.getState().open('capture', { mode: t, date: today, type: true });

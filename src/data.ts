@@ -1,6 +1,6 @@
 /** All writes go through here so screens stay declarative. */
 import { addDays, dayMin, dow, isoDate, type ISODate } from './lib/dates';
-import { announceChange, byType, byTypeDate, db, kvGet, kvSet, patch, put, putAuto, remove } from './lib/db';
+import { announceChange, byType, byTypeDate, db, kvGet, kvSet, patch, plannedBlocks, put, putAuto, remove } from './lib/db';
 import { uid, type Block, type Habit, type HabitLog, type Journal, type Meal, type Rec, type Recurring, type Sleep, type Template, type TemplateBlock, type Todo } from './lib/model';
 import { tapValue } from './lib/habits';
 
@@ -16,6 +16,12 @@ export const emptyJournal = (date: ISODate): Journal => ({ id: `journal:${date}`
 export function addBlock(date: ISODate, start: number, dur = 60, extra: Partial<Block> = {}) {
   return put<Block>({ id: uid('b'), type: 'block', date, start, dur, title: '', log: '', cat: '', done: false, remindLead: null, ...extra });
 }
+/** Something that happened and was not on the plan. Without a title it goes by the first line of its description. */
+export function addLog(date: ISODate, start: number, dur: number, o: { title: string; log?: string; cat?: string }) {
+  const log = (o.log ?? '').trim();
+  return addBlock(date, start, dur, { title: o.title.trim() || nameFrom(log), log, cat: o.cat ?? '', done: true, logged: true });
+}
+export const nameFrom = (text: string) => text.trim().split('\n')[0].trim().slice(0, 60);
 export function addTodo(date: ISODate, text: string, extra: Partial<Todo> = {}) {
   return put<Todo>({ id: uid('t'), type: 'todo', date, text, done: false, time: null, remindAt: null, ...extra });
 }
@@ -224,7 +230,7 @@ export async function moveUnfinished(date: ISODate, to: ISODate, what: { todos?:
   const { todos = true, blocks = false } = what;
   const items: (Block | Todo)[] = date === to ? [] : [
     ...(todos ? (await byTypeDate<Todo>('todo', date)).filter((t) => !t.done && t.text.trim()) : []),
-    ...(blocks ? (await byTypeDate<Block>('block', date)).filter((b) => !b.done && (b.title.trim() || b.log.trim())) : [])];
+    ...(blocks ? (await plannedBlocks(date)).filter((b) => !b.done && (b.title.trim() || b.log.trim())) : [])];
   const undos: Undo[] = [];
   for (const x of items) undos.push((await moveItem(x.id, to)).undo);
   return { count: items.length, undo: async () => { for (const u of undos.reverse()) await u(); } };
@@ -236,7 +242,7 @@ export async function shiftBlock(id: string, by: number, opts: { rest?: boolean;
   return db.transaction('rw', db.rec, async () => {
     const cur = (await db.rec.get(id)) as Block | undefined;
     if (!cur || cur.deleted) return { moved: 0, undo: async () => {} };
-    const later = opts.rest ? (await byTypeDate<Block>('block', cur.date)).filter((b) => b.id !== id && !b.done && at(b) > at(cur)) : [];
+    const later = opts.rest ? (await plannedBlocks(cur.date)).filter((b) => b.id !== id && !b.done && at(b) > at(cur)) : [];
     const old: [string, number][] = [];
     for (const b of [cur, ...later]) {
       const night = at(b) >= 1440, start = Math.max(night ? 0 : h * 60, Math.min(night ? h * 60 - 1 : 1439, b.start + by));
@@ -253,7 +259,7 @@ async function addPlanned(date: ISODate, blocks: TemplateBlock[]): Promise<{ add
   if (date >= isoDate(new Date())) await ensureRecurring(date); // so a repeating block counts as already there
   return db.transaction('rw', db.rec, async () => {
     const key = (b: { start: number; title: string }) => `${b.start}|${b.title.trim()}`;
-    const have = new Set((await byTypeDate<Block>('block', date)).map(key)), ids: string[] = [];
+    const have = new Set((await plannedBlocks(date)).map(key)), ids: string[] = [];
     for (const b of blocks) {
       if (have.has(key(b))) continue;
       have.add(key(b));
@@ -262,7 +268,7 @@ async function addPlanned(date: ISODate, blocks: TemplateBlock[]): Promise<{ add
     return { added: ids.length, undo: restore([], ids) };
   });
 }
-const planOf = async (date: ISODate) => (await byTypeDate<Block>('block', date)).filter((b) => b.title.trim()).sort((a, b) => a.start - b.start);
+const planOf = async (date: ISODate) => (await plannedBlocks(date)).filter((b) => b.title.trim()).sort((a, b) => a.start - b.start);
 export const applyTemplate = (t: Template, date: ISODate) => addPlanned(date, t.blocks);
 /** Copies one day's planned blocks to another day, at the same times and not done. */
 export const copyDay = async (from: ISODate, to: ISODate) => addPlanned(to, from === to ? [] : await planOf(from));

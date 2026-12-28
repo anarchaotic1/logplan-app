@@ -33,6 +33,8 @@ export interface Toast { id: number; text: string; ms: number; action?: { label:
 
 interface State {
   tab: Tab; date: ISODate; calDay: ISODate | null; calMonth: ISODate; viewer: { mealId: string; photoId: string } | null; focusHidden: boolean; mealOpen: string | null;
+  /** One logged entry on a page of its own; `fresh` is one that was only just made. */
+  logOpen: { id: string; fresh?: boolean } | null;
   /** The night sky: the day it belongs to, and the point on screen it opens from. */
   skyOpen: { date: ISODate; x: number; y: number } | null;
   /** The search box of the Calendar is open. */
@@ -64,7 +66,7 @@ const monthOf = (d: ISODate) => `${d.slice(0, 7)}-01`;
 let opener: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export const useApp = create<State>((set, get) => ({
-  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null, skyOpen: null, calFind: false,
+  tab: 'today', date: isoDate(new Date()), calDay: null, calMonth: monthOf(isoDate(new Date())), viewer: null, focusHidden: false, mealOpen: null, logOpen: null, skyOpen: null, calFind: false,
   sheet: null, toast: null, live: '', settings: DEFAULTS, ready: false,
   // Tabs swap at once and nothing is held back while a page settles, so quick taps always end on the last one.
   setTab: (tab) => { if (tab !== get().tab) set({ tab }); },

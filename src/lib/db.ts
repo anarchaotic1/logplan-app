@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { Rec, RecType } from './model';
+import type { Block, Rec, RecType } from './model';
 import { tick } from './hlc';
 
 export interface KV { key: string; value: unknown }
@@ -59,6 +59,8 @@ export async function byType<T extends Rec>(type: RecType): Promise<T[]> {
 export async function byTypeDate<T extends Rec>(type: RecType, from: string, to = from): Promise<T[]> {
   return (await db.rec.where('[type+date]').between([type, from], [type, to], true, true).toArray()).filter((r) => !r.deleted) as T[];
 }
+/** The blocks of the plan between two days. What was only logged is stored beside them and is not one of them. */
+export const plannedBlocks = async (from: string, to = from): Promise<Block[]> => (await byTypeDate<Block>('block', from, to)).filter((b) => !b.logged);
 export async function kvGet<T>(key: string, fallback: T): Promise<T> {
   const r = await db.kv.get(key);
   return r ? (r.value as T) : fallback;

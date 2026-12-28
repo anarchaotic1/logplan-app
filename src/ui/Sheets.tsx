@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { addDays, DOW, dow, fmtDur, fmtMin, nowMin, parseHM, snap15, type ISODate } from '../lib/dates';
-import { byType, byTypeDate, db } from '../lib/db';
+import { byType, byTypeDate, db, plannedBlocks } from '../lib/db';
 import type { Block, Countdown, Habit, HabitLog, MealCat, Recurring, Todo } from '../lib/model';
 import { nextSlot, slotAfter } from '../lib/day';
 import { reminderTime } from '../lib/notif';
@@ -17,6 +17,7 @@ import { ArrangeSheet } from './Arrange';
 import { PLANNING, PlanningSheet, type PlanPart } from './Planning';
 import { CalendarsSheet, EventSheet } from './Events';
 import { WidgetsSheet } from './Widgets';
+import { LogForm, LogSheet } from './Log';
 import { endFocus, removeWithUndo, sayUndo, stopRepeatingNow, tickHabit, toggleBlock, toggleTodo } from './act';
 
 function useRec<T>(id: string | undefined): T | undefined {
@@ -236,21 +237,21 @@ function TodoForm({ t }: { t: Todo }) {
   </>;
 }
 
-type Mode = 'todo' | 'block' | 'meal' | 'habit';
+type Mode = 'log' | 'todo' | 'block' | 'meal' | 'habit';
 /** What was typed in quick capture but not added yet. It outlives the sheet, so closing it by accident loses nothing. */
 let draft: { mode: Mode; text: string; time: number | null; bell: boolean } | null = null;
-/** Quick capture: a to-do, a block, a meal or a habit tick in two taps. It adds to the day that is on screen.
+/** Quick capture: what happened, a to-do, a block, a meal or a habit tick in two taps. It adds to the day that is on screen.
  *  To-dos and blocks can be added one after another; "Done" closes. */
 function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; date?: ISODate; /** Opened from the home screen: the keyboard comes up by itself. */ type?: boolean }) {
-  const [mode, setMode] = useState<Mode>(initial || draft?.mode || 'todo');
   const shown = useApp((s) => s.date), calDay = useApp((s) => s.calDay), tab = useApp((s) => s.tab), close = useApp((s) => s.close), say = useApp((s) => s.say), announce = useApp((s) => s.announce);
   const startHour = useApp((s) => s.settings.startHour);
   const { today, min } = useNow();
-  const date = forDate || (tab === 'calendar' ? calDay || today : tab === 'habits' ? today : shown);
+  const date = forDate || (tab === 'calendar' ? calDay || today : tab === 'habits' ? today : shown), over = date <= today; // only a day that has begun can be logged
+  const [mode, setMode] = useState<Mode>(initial || draft?.mode || (over ? 'log' : 'todo'));
   const [text, setText] = useState(draft?.text ?? '');
   const [time, setTime] = useState<number | null>(draft?.time ?? null), [bell, setBell] = useState(draft?.bell ?? false);
-  useEffect(() => { draft = text.trim() ? { mode: mode === 'habit' ? 'todo' : mode, text, time, bell } : null; }, [mode, text, time, bell]);
-  const blocks = useLive(async () => (await byTypeDate<Block>('block', date)).filter((b) => b.title.trim() || b.log.trim()), [date], []);
+  useEffect(() => { if (mode !== 'log') draft = text.trim() ? { mode: mode === 'habit' ? 'todo' : mode, text, time, bell } : null; }, [mode, text, time, bell]);
+  const blocks = useLive(async () => (await plannedBlocks(date)).filter((b) => b.title.trim() || b.log.trim()), [date], []);
   const [picked, setPicked] = useState<number | null>(null); // a start the user chose, or the one after the block just added
   const start = picked ?? nextSlot(blocks, date === today ? min : null, startHour);
   const [dur, setDur] = useState(60);
@@ -288,9 +289,9 @@ function CaptureSheet({ mode: initial, date: forDate, type }: { mode?: Mode; dat
     }
   };
   return <>
-    <Seg label="Capture type" value={mode} onChange={(m) => { setMode(m); setAdded(''); }} options={[{ v: 'todo', l: 'To-do' }, { v: 'block', l: 'Block' }, { v: 'meal', l: 'Meal' }, { v: 'habit', l: 'Habit' }]} />
-    {date !== today && <p className="small muted">Adding to {longDate(date)}.</p>}
-    {mode === 'habit' ? (
+    <Seg label="Capture type" value={mode} onChange={(m) => { setMode(m); setAdded(''); }} options={[...(over ? [{ v: 'log' as const, l: 'Log' }] : []), { v: 'todo', l: 'To-do' }, { v: 'block', l: 'Block' }, { v: 'meal', l: 'Meal' }, { v: 'habit', l: 'Habit' }]} />
+    {date !== today && mode !== 'log' && <p className="small muted">Adding to {longDate(date)}.</p>}
+    {mode === 'log' ? <LogForm date={date} /> : mode === 'habit' ? (
       habits.length ? <div className="col" style={{ gap: 8 }}>{habits.map((h) => { const cur = logs.find((l) => l.habitId === h.id)?.value; return (
         <div key={h.id} className="row card" style={{ padding: '4px 14px 4px 4px' }}><Check big on={isDone(h, cur)} label={`${isDone(h, cur) ? 'Completed' : 'Complete'}: ${h.name}`} onToggle={(el) => tickHabit(h, date, cur, el)} /><span className="grow">{h.name}</span>{h.target.kind === 'count' && <span className="mono muted small">{cur || 0}/{h.target.count || 1}</span>}</div>); })}</div>
         : <p className="empty">No habits yet. Add one in the Habits tab.</p>
@@ -358,7 +359,7 @@ function CountdownSheet({ id, on = '' }: { id?: string; on?: string }) {
     {ex && <button type="button" className="btn danger block" onClick={() => { close(); void removeWithUndo(ex, 'Countdown'); }}>Delete countdown</button>}
   </>;
 }
-const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections', calendars: 'Calendars', event: 'From your calendar', widgets: 'Home screen widgets' };
+const TITLES: Record<string, string> = { block: 'Block', todo: 'To-do', capture: 'Quick capture', log: 'Log', habit: 'Habit', habitInfo: 'Habit history', countdown: 'Countdown', settings: 'Settings', arrange: 'Arrange sections', calendars: 'Calendars', event: 'From your calendar', widgets: 'Home screen widgets' };
 const titleOf = (s: SheetState) => (s.kind === 'planning' ? PLANNING[s.props.part as PlanPart] : TITLES[s.kind] || '');
 export function Sheets() {
   const sheet = useApp((s) => s.sheet), close = useApp((s) => s.close), goBack = useApp((s) => s.back);
@@ -371,6 +372,7 @@ export function Sheets() {
       {s?.kind === 'block' && <BlockSheet key={p.id} id={p.id} fresh={p.fresh} />}
       {s?.kind === 'todo' && <TodoSheet key={p.id} id={p.id} />}
       {s?.kind === 'capture' && <CaptureSheet key={p.type ? p.mode : ''} mode={p.mode} date={p.date} type={p.type} />}
+      {s?.kind === 'log' && <LogSheet key={`${p.date}${p.range?.s}`} date={p.date} range={p.range} />}
       {s?.kind === 'habit' && <HabitSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'habitInfo' && <HabitInfo key={p.id} id={p.id} />}
       {s?.kind === 'countdown' && <CountdownSheet key={p.id || `new${p.target ?? ''}`} id={p.id} on={p.target} />}

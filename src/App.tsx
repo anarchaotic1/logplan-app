@@ -1,7 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { addDays, fmtMin } from './lib/dates';
-import { byType, byTypeDate, db, kvGet, kvSet, onDirty } from './lib/db';
+import { byType, byTypeDate, db, kvGet, kvSet, onDirty, plannedBlocks } from './lib/db';
 import type { Block, Habit, HabitLog, Todo } from './lib/model';
 import { ENTER, FADE, LEAVE, initPress } from './motion';
 import { loadBlocks, primeTabs } from './queries';
@@ -27,6 +27,7 @@ import { MiniRing } from './ui/Ring';
 import { SkyBackground } from './ui/Sky';
 import { SkyView } from './ui/SkyView';
 import { FocusOverlay } from './ui/Focus';
+import { LogView } from './ui/Log';
 import { openFromNotification, openFromWidget, toggleBlock, toggleTodo } from './ui/act';
 import { useWidgets } from './widgetctl';
 
@@ -139,7 +140,7 @@ const Page = memo(function Page() {
 /** Whether something covers the whole page (a focus session, a meal, a photo, the night sky). A sheet only pauses what loops. */
 function useCovered() {
   const focus = useLive(getFocus, [], null, 'focus');
-  const over = useApp((s) => !!s.viewer || !!s.mealOpen || !!s.skyOpen), focusHidden = useApp((s) => s.focusHidden);
+  const over = useApp((s) => !!s.viewer || !!s.mealOpen || !!s.logOpen || !!s.skyOpen), focusHidden = useApp((s) => s.focusHidden);
   return over || (!!focus && !focusHidden);
 }
 /** Endless movements stand still under anything that covers them and while the app is in the background. */
@@ -223,7 +224,7 @@ export function App() {
       (await byTypeDate<HabitLog>('habitLog', today)).forEach((l) => (doneToday[l.habitId] = l.value));
       const f = await getFocus(), fb = f ? ((await db.rec.get(f.blockId)) as Block | undefined) : undefined;
       const coming = await comingCopies(today, horizon); // repeating items ring too on days that were not opened yet
-      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: [...(await byTypeDate<Block>('block', today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
+      await applyNotifications(planNotifications({ now, today, startHour, focus: f && { ...f, title: fb?.title || fb?.log }, habits, doneToday, blocks: [...(await plannedBlocks(today, horizon)), ...coming.filter((x) => x.type === 'block')], todos: [...(await byTypeDate<Todo>('todo', today, horizon)), ...coming.filter((x) => x.type === 'todo')] })).catch(() => {});
     };
     const soon = () => { clearTimeout(t); t = setTimeout(() => void run(), 1500); };
     soon();
@@ -248,6 +249,7 @@ export function App() {
     if (eclipseUp()) { useApp.setState({ focusHidden: true }); return true; }
     if (s.skyOpen) { useApp.setState({ skyOpen: null }); return true; }
     if (s.mealOpen) { useApp.setState({ mealOpen: null }); return true; }
+    if (s.logOpen) { useApp.setState({ logOpen: null }); return true; }
     if (s.sheet) { s.back(); return true; }
     if (innerBack()) return true;
     if (s.tab === 'calendar' && s.calDay) { s.setCalDay(null); return true; }
@@ -268,7 +270,7 @@ export function App() {
       const el = e.target as HTMLElement;
       if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input,textarea,select,[contenteditable],[role=slider]')) return;
       const s = useApp.getState();
-      if (s.sheet || s.viewer || s.mealOpen || s.skyOpen || eclipseUp()) return;
+      if (s.sheet || s.viewer || s.mealOpen || s.logOpen || s.skyOpen || eclipseUp()) return;
       const k = e.key.toLowerCase();
       const stepDay = (n: number) => { if (s.tab === 'calendar' && s.calDay) s.setCalDay(addDays(s.calDay, n)); else if (s.tab !== 'calendar') s.setDate(addDays(s.date, n)); };
       if (k === 'n') { e.preventDefault(); s.open('capture'); }
@@ -289,6 +291,7 @@ export function App() {
       <div style={{ display: 'contents' }} inert={locked || undefined}>
         <Sheets />
         <MealView />
+        <LogView />
         <SkyView />
         <FocusOverlay />
         <PhotoViewer />
