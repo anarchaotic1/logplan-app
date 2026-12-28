@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { isPhone, main, noDialog, pngBuffer, project, reduced, settle, shot, start, tab } from './helpers';
 import { arcPoint, arcPos } from '../src/lib/sky';
 
@@ -560,24 +560,22 @@ test('the sections of a day can be moved, and every day keeps the order', async 
 test('the countdowns of a day are a section of their own, and leave no gap on a day without any', async ({ page }) => {
   const errors = await start(page);
   const m = main(page), sheet = page.getByRole('dialog', { name: 'Arrange sections' }), chips = m.getByRole('list', { name: 'Countdowns' });
-  const top = async (l: Locator) => (await l.boundingBox())!.y;
-  const card = (name: string) => m.getByRole('region', { name, exact: true });
+  // Top and bottom of the countdowns and of the cards, read in one go, so that a page that still moves can not mix them up.
+  const at = () => m.evaluate((el) => Object.fromEntries(([['Countdowns', 'ul'], ['Journal', 'section'], ['Blocks', 'section'], ['To-dos', 'section'], ['Sleep', 'section']] as const).map(([n, t]) => { const r = el.querySelector(`${t}[aria-label="${n}"]`)?.getBoundingClientRect(); return [n, [r?.top ?? NaN, r?.bottom ?? NaN]]; })) as Record<string, [number, number]>);
   await expect(chips).toContainText('IELTS exam · 5d');
-  expect(await top(chips)).toBeLessThan(await top(card('Journal'))); // where they always were
+  let y = await at(); expect(y.Countdowns[1]).toBeLessThan(y.Journal[0]); // where they always were
   await m.getByRole('button', { name: 'Arrange sections' }).click(); await settle(page);
   const down = sheet.getByRole('button', { name: 'Move Countdowns and birthdays down' });
   for (let i = 0; i < 3; i++) { await down.click(); await settle(page); }
   await expect.poll(() => sheet.getByRole('listitem').allInnerTexts()).toEqual(['Day strip', 'Now and next', 'Journal', 'Blocks', 'To-dos', 'Countdowns and birthdays', 'Sleep']);
   await page.keyboard.press('Escape'); await noDialog(page);
-  expect(await top(chips)).toBeGreaterThan(await top(card('To-dos')));
-  expect(await top(chips)).toBeLessThan(await top(card('Sleep')));
+  y = await at(); expect(y.Countdowns[0]).toBeGreaterThan(y['To-dos'][1]); expect(y.Countdowns[1]).toBeLessThan(y.Sleep[0]);
   await chips.scrollIntoViewIfNeeded(); await shot(page, '18c-countdowns-moved');
   // Three days earlier there is nothing to count down to: the cards on both sides stand as far apart as any other two.
   for (let i = 0; i < 3; i++) await m.getByRole('button', { name: 'Previous day' }).click();
   await expect(chips).toHaveCount(0);
   await settle(page);
-  const below = async (a: string, b: string) => { const x = (await card(a).boundingBox())!; return Math.round((await top(card(b))) - x.y - x.height); };
-  expect(await below('To-dos', 'Sleep')).toBe(await below('Journal', 'Blocks'));
+  y = await at(); expect(y.Sleep[0] - y['To-dos'][1]).toBeCloseTo(y.Blocks[0] - y.Journal[1], 0);
   expect(errors).toEqual([]);
 });
 
