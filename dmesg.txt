@@ -1,0 +1,18 @@
+[   13.714295] systemd-fstab-generator[1067]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   13.995262] EXT4-fs (dm-0): resizing filesystem from 19370235 to 39031035 blocks
+[   14.532919] EXT4-fs (dm-0): resized filesystem to 39031035
+[   14.541032] ephemeral0: Can't lookup blockdev
+[   14.584425] systemd-fstab-generator[1152]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   15.187441] ephemeral0: Can't lookup blockdev
+[   15.475378] loop2: detected capacity change from 0 to 8
+[   15.814043] nvme nvme0: using unchecked data buffer
+[   16.367916] NET: Registered PF_QIPCRTR protocol family
+[   20.565418] systemd-fstab-generator[1770]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   20.819031] zram: Added device: zram0
+[   20.834582] zram0: detected capacity change from 0 to 6291456
+[   20.838642] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   23.864256] Initializing XFRM netlink socket
+[   23.908813] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+               total        used        free      shared  buff/cache   available
+Mem:           15700        5552        1983          47        8547       10148
+Swap:           3071           0        3071
