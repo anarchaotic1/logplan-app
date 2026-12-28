@@ -1,0 +1,789 @@
+--------- beginning of main
+12-29 09:05:10.152   472  7370 W android.hardware.audio@7.1-impl.ranchu: consumeThread: timeout waiting for tinyalsa, error: ''
+12-29 09:05:10.195   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.196   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.255   472  7370 W android.hardware.audio@7.1-impl.ranchu: consumeThread: timeout waiting for tinyalsa, error: ''
+12-29 09:05:10.374   472  7370 W android.hardware.audio@7.1-impl.ranchu: consumeThread: timeout waiting for tinyalsa, error: ''
+12-29 09:05:10.385   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.390  1913  1913 I adbd    : adbd service requested 'shell,v2,raw:logcat -b events -c'
+12-29 09:05:10.461   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.469   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.478  5034  5034 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-29 09:05:10.531   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.598  5034  5034 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 104980127, pluginId: LocalNotifications, methodName: schedule
+12-29 09:05:10.601  5034  5034 V Capacitor: callback: 104980127, pluginId: LocalNotifications, methodName: schedule, methodData: {"notifications":[{"id":5,"title":"N5","body":"x","channelId":"sound-noon","group":"s5","groupSummary":true}]}
+12-29 09:05:10.602   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.622  5034  5143 V Capacitor/LocalNotificationsPlugin: Notifying listeners for event localNotificationReceived
+12-29 09:05:10.622  5034  5143 D Capacitor/LocalNotificationsPlugin: No listeners found for event localNotificationReceived
+12-29 09:05:10.663   682  1093 D WifiNetworkSelector: Current connected network: 0
+12-29 09:05:10.663   682  1093 V WifiConnectivityManager: No full band scan because current network is sufficient
+12-29 09:05:10.664   682  1097 I WifiScanningService: Registering listener= com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@156a393 uid=1000 packageName=null workSource=WorkSource{1000}
+12-29 09:05:10.664   682  1093 V WifiConnectivityManager: schedulePeriodicScanTimer intervalMs 160000
+12-29 09:05:10.664   682  1097 I WifiScanningService: start scan: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@156a393] package null AttributionTag null
+12-29 09:05:10.665   682  1097 I WifiScanningService: addSingleScanRequest: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@156a393],WorkSource{1010}, ScanSettings {  type:HIGH ACCURACY band:unspecified ignoreLocationSettings:false period:0 reportEvents:3 numBssidsPerScan:0 maxScansToCache:0 rnrSetting:2 6GhzPscOnlyEnabled:false channels:[ 2437  ]  } 
+12-29 09:05:10.665   682  1097 D WifiScanningService: replySucceeded onSuccess
+12-29 09:05:10.665   682  1097 E Nl80211Native: getChannelsMhzForBand: Wiphy index not recorded for band 8
+12-29 09:05:10.665   682  1097 E Nl80211Native: getChannelsMhzForBand: Wiphy index not recorded for band 16
+12-29 09:05:10.665   682  1097 D Nl80211Native: Ignoring unsupported scan type 2
+12-29 09:05:10.665   682  1097 I Nl80211Proxy: Sending Nl80211 message: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{56}, nlmsg_type{30()}, nlmsg_flags{5(NLM_F_REQUEST|NLM_F_ACK)}, nlmsg_seq{24}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{33}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{-32723}, nla_value{04000000}, }, StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{10000000}, }, StructNlAttr{ nla_len{12}, nla_type{-32724}, nla_value{0800000085090000}, }, StructNlAttr{ nla_len{8}, nla_type{158}, nla_value{00000000}, }]} }
+12-29 09:05:10.668   682  1097 I Nl80211Proxy: Received NLMSG_ERROR with error 0 for message GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{56}, nlmsg_type{30()}, nlmsg_flags{5(NLM_F_REQUEST|NLM_F_ACK)}, nlmsg_seq{24}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{33}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{-32723}, nla_value{04000000}, }, StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{10000000}, }, StructNlAttr{ nla_len{12}, nla_type{-32724}, nla_value{0800000085090000}, }, StructNlAttr{ nla_len{8}, nla_type{158}, nla_value{00000000}, }]} }
+12-29 09:05:10.669  1464  1464 D wpa_supplicant: nl80211: Drv Event 33 (NL80211_CMD_TRIGGER_SCAN) received for wlan0
+12-29 09:05:10.669  1464  1464 D wpa_supplicant: wlan0: nl80211: Scan trigger
+12-29 09:05:10.670  1464  1464 D wpa_supplicant: wlan0: Event SCAN_STARTED (47) received
+12-29 09:05:10.670  1464  1464 D wpa_supplicant: wlan0: External program started a scan
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: nl80211: Drv Event 34 (NL80211_CMD_NEW_SCAN_RESULTS) received for wlan0
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: wlan0: nl80211: New scan results available
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: nl80211: Scan probed for SSID ''
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: nl80211: Scan included frequencies: 2437
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: wlan0: Event SCAN_RESULTS (3) received
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: nl80211: Received scan results (1 BSSes)
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: nl80211: Scan results indicate BSS status with 02:15:b2:00:00:01 as associated
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: wlan0: BSS: Start scan result update 6
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: BSS: last_scan_res_used=1/32
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: wlan0: New scan results available (own=0 ext=1)
+12-29 09:05:10.715  1464  1464 D wpa_supplicant: wlan0: Do not use results from externally requested scan operation for network selection
+12-29 09:05:10.715   682  1093 D Nl80211Native: Received NL80211 broadcast: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{68}, nlmsg_type{30()}, nlmsg_flags{0()}, nlmsg_seq{0}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{34}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{1}, nla_value{01000000}, }, StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{10000000}, }, StructNlAttr{ nla_len{12}, nla_type{153}, nla_value{0100000001000000}, }, StructNlAttr{ nla_len{12}, nla_type{44}, nla_value{0800000085090000}, }, StructNlAttr{ nla_len{8}, nla_type{45}, nla_value{04000000}, }]} }
+12-29 09:05:10.715   682  1093 D WifiNative: Scan result ready event
+12-29 09:05:10.718   682  1097 I Nl80211Proxy: Sending Nl80211 message: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{20}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{25}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{5}, version{1}, reserved{0} }}, attributes{[]} }
+12-29 09:05:10.718   682  1097 I Nl80211Proxy: Received NLMSG_DONE for message GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{20}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{25}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{5}, version{1}, reserved{0} }}, attributes{[]} }
+12-29 09:05:10.718   682  1097 W Nl80211Utils: Malformed NEW_INTERFACE response: missing attributes
+12-29 09:05:10.718   682  1097 I Nl80211Proxy: Sending Nl80211 message: GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{28}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{26}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{32}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{10000000}, }]} }
+12-29 09:05:10.718   682  1097 I Nl80211Proxy: Received NLMSG_DONE for message GenericNetlinkMsg{ nlHeader{StructNlMsgHdr{ nlmsg_len{28}, nlmsg_type{30()}, nlmsg_flags{769(NLM_F_REQUEST|NLM_F_DUMP)}, nlmsg_seq{26}, nlmsg_pid{0} }}, genNlHeader{StructGenNlMsgHdr{ command{32}, version{1}, reserved{0} }}, attributes{[StructNlAttr{ nla_len{8}, nla_type{3}, nla_value{10000000}, }]} }
+12-29 09:05:10.719   682  1097 D WifiNative: get 1 scan results from nl80211
+12-29 09:05:10.719   682  1097 I WifiScanningService: singleScanResults: ClientInfo[uid=1000, package=null, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@156a393],results=1
+12-29 09:05:10.719   682  1097 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@478263e],results=1
+12-29 09:05:10.719   682  1097 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@e423c31],results=1
+12-29 09:05:10.719   682  1097 I WifiScanningService: singleScanResults listener: ClientInfo[uid=1000, package=android, attributionTag=null, com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@fbb893c],results=1
+12-29 09:05:10.719   682  1097 I WifiScanningService: singleScanResults listener: ClientInfo[uid=10219, package=com.google.android.gms, attributionTag=network_location_provider, android.net.wifi.IWifiScannerListener$Stub$Proxy@c5a2b2b],results=1
+12-29 09:05:10.719  1570  2835 I WifiScanner: onFullResults
+12-29 09:05:10.720   682  1093 D WifiScanRequestProxy: Scan results received
+12-29 09:05:10.720   682  1093 D WifiScanRequestProxy: Received 1 scan results
+12-29 09:05:10.720   682  1097 I WifiScanningService: Unregistering listener= com.android.server.wifi.scanner.WifiScannerInternal$ScanListener@156a393 uid=1000 packageName=null workSource=WorkSource{1000}
+12-29 09:05:10.742   682  1093 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-29 09:05:10.742   682  1093 V WifiBlocklistMonitor: Skipping connected BSSID: 02:15:b2:00:00:01 with level: -50
+12-29 09:05:10.742   682  1093 V WifiConnectivityManager: AllSingleScanListener onResults: start network selection
+12-29 09:05:10.742   682  1093 V WifiConfigManager: getSavedNetworkFromScanResult Found "AndroidWifi"NONE for AndroidWifi[[ESS]]
+12-29 09:05:10.743   682  1093 D WifiNetworkSelector: Current connected network: 0
+12-29 09:05:10.743   682  1093 D WifiNetworkSelector: wlan0: Current connected network already sufficient. Skip network selection.
+12-29 09:05:10.743   682  1093 V WifiLastResortWatchdog: updateAvailableNetworks: size = 0
+12-29 09:05:10.743   682  1093 V WifiLastResortWatchdog: mWatchdogFeatureEnabled: true
+12-29 09:05:10.743   682  1093 V WifiLastResortWatchdog: mWatchdogAllowedToTrigger: true
+12-29 09:05:10.743   682  1093 V WifiLastResortWatchdog: mRecentAvailableNetworks: 1
+12-29 09:05:10.743   682  1093 V WifiLastResortWatchdog:  02:15:b2:00:00:01: "AndroidWifi" HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}, Age: 5
+12-29 09:05:10.743   682  1093 V WifiLastResortWatchdog: mSsidFailureCount:
+12-29 09:05:10.743   682  1093 V WifiLastResortWatchdog: "AndroidWifi": 1, HasEverConnected: false, Failures: {Assoc: 0, Auth: 0, Dhcp: 0}
+12-29 09:05:10.743   682  1093 V WifiConnectivityManager: AllSingleScanListener:  No candidates
+12-29 09:05:10.749   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.752   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.828  7371  7371 E libnfc_nci: Timeout waiting for NFC AIDL service (future).
+12-29 09:05:10.828  7371  7371 I libnfc_nci: NfcAdaptation::InitializeHalDeviceContext: Failed to retrieve the NFC AIDL!
+12-29 09:05:10.828  7371  7371 E libnfc_nci: Exit current process to recover.
+12-29 09:05:10.846   472  7370 W android.hardware.audio@7.1-impl.ranchu: consumeThread: timeout waiting for tinyalsa, error: ''
+--------- beginning of system
+12-29 09:05:10.879   682  2442 I ActivityManager: Process com.google.android.nfc (pid 7371) has died: pers PER 
+12-29 09:05:10.880   682   717 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7371
+12-29 09:05:10.880   463   463 I Zygote  : Process 7371 exited cleanly (0)
+12-29 09:05:10.886   682  2442 W ActivityManager: Re-adding persistent process ProcessRecord{f861258 7371:com.google.android.nfc/1027}
+12-29 09:05:10.886   682  2442 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 1027, packageName = null, attributionTag = null, token = android.os.Binder@4763cfe, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-29 09:05:10.889  5034  5034 I Capacitor/Console: File:  - Line 334 - Msg: {"notifications":[{"id":5}]}
+12-29 09:05:10.889   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.891   682   682 D NotifAttentionHelper: buzzBeepBlinkLocked NotificationRecord(0x07d19bc9: pkg=com.hari.logplan user=UserHandle{0} id=5 tag=null importance=3 key=0|com.hari.logplan|5|null|10237: Notification(channel=sound-noon shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONLY_ALERT_ONCE|AUTO_CANCEL|GROUP_SUMMARY color=0xff5ce1e6 groupKey=s5 vis=PRIVATE template=null))
+12-29 09:05:10.900   682   682 I NotifAttentionHelper: StrategyAvalanche: active false
+12-29 09:05:10.901   682   682 I NotifAttentionHelper: onNotificationPosted time delta: 4479 vol state: 2 key: 0:com.hari.logplan: numposted 10
+12-29 09:05:10.901   682   682 I NotifAttentionHelper: StrategyAvalanche: active false
+12-29 09:05:10.901   682   682 I NotifAttentionHelper: StrategyAvalanche: active false
+12-29 09:05:10.901   682   682 I NotifAttentionHelper: StrategyAvalanche: active false
+12-29 09:05:10.912   463   463 D Zygote  : Forked child process 7396
+12-29 09:05:10.913  1950  2957 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-29 09:05:10.913  1950  2957 I AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-29 09:05:10.919   682   716 I ActivityManager: Start proc 7396:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-29 09:05:10.925  7396  7396 I libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7396
+12-29 09:05:10.930   682  1093 D WifiClientModeImpl[35492:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+12-29 09:05:10.930   682  1093 D WifiDataStall: tx tput in kbps: -1
+12-29 09:05:10.930   682  1093 D WifiDataStall: rx tput in kbps: -1
+12-29 09:05:10.931   682  1093 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-29 09:05:10.932   682  1093 E WifiDataStall: Ignore this poll. newStats: null txLinkSpeedMbps: 2 rxLinkSpeedMbps: 2 rssi: -50 connectionCapabilities: com.android.server.wifi.WifiNative$ConnectionCapabilities@c1d871e
+12-29 09:05:10.932   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:10.932   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:10.932   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:10.932   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:10.932   682  1093 I MlConnectedScorer: 1. stats.getStatusDataStall()=0
+12-29 09:05:10.932   682  1093 I MlConnectedScorer: 2. stats.getStatusDataStall()=0
+12-29 09:05:10.932   682  1093 I MlConnectedScorer: handleL2DataStallInMlScorer is true, shouldBlockBssid=false mBlockCurrentBssid=false
+12-29 09:05:10.933   682  1093 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 2115381922 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-29 09:05:10.933   682  1093 D WifiScoreCard: txRate: 1 txSpeed: 2
+12-29 09:05:10.933   682  1093 D WifiScoreCard: network update SIGNAL_POLL "AndroidWifi" ID: 1006357542 RSSI -50 txSpeed -1
+12-29 09:05:10.933   682  1093 D WifiClientModeImpl[35492:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=2 tx=0.7, 0.0, 0.0 rx=1.2 bcn=0 [on:0 tx:0 rx:0 period:3006] from screen [on:0 period:-1075986091] score=100
+12-29 09:05:10.944  7396  7396 I Zygote  : Process 7396 created for com.google.android.nfc
+12-29 09:05:10.944  7396  7396 I gle.android.nfc: Using generational CollectorTypeCMC GC.
+12-29 09:05:10.945  7396  7396 W gle.android.nfc: Unexpected CPU variant for x86: x86_64.
+12-29 09:05:10.945  7396  7396 W gle.android.nfc: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-29 09:05:10.957   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:10.987  7396  7396 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-29 09:05:11.004  7396  7396 D CompatChangeReporter: Compat change id reported: 333566037; UID 1027; state: ENABLED
+12-29 09:05:11.007  7396  7396 D nativeloader: Configuring clns-shared-9 for other apk /apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/NfcNciApexGoogle.apk. target_sdk_version=37, uses_libraries=, library_path=/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.google.android.nfc:/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100:/system/lib64:/system_ext/lib64
+12-29 09:05:11.010  7396  7396 D nativeloader: InitApexLibraries:
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_adservices: libhpke_jni.so:libtflite_support_classifiers_native.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_appsearch: libappsearchservice.so:libicing_anywhere.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_art: libartservice.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_bt: libbluetooth_jni.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_conscrypt: libjavacrypto.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_mediaprovider: libpdfclient.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_nfcservices: libnfc_nci_jni.so:libnfc_rust_jni.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_npumanager: libnpumanager_service_jni.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_ondevicepersonalization: libfcp_cpp_dep_jni.so:libfcp_hpke_jni.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_os_statsd: libstats_jni.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_profiling: libanomaly_detector_service_jni.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libandroid_net_connectivity_com_android_net_module_util_jni_CommonConnectivityJni.so:libcrypto_httpengine.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libhttpengine.so:libservice-connectivity.so:libservice-thread-jni.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_android_uwb: libuwb_uci_jni_rust.so
+12-29 09:05:11.010  7396  7396 D nativeloader:   com_andr
+12-29 09:05:11.020  7396  7396 D ActivityThread: Set OS env TMPDIR to /data/user_de/0/com.google.android.nfc/cache
+12-29 09:05:11.021  7396  7396 V GraphicsEnvironment: Currently set values for:
+12-29 09:05:11.021  7396  7396 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-29 09:05:11.021  7396  7396 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-29 09:05:11.021  7396  7396 V GraphicsEnvironment: com.google.android.nfc is not listed in per-application setting
+12-29 09:05:11.021  7396  7396 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-29 09:05:11.021  7396  7396 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-29 09:05:11.025  7396  7396 D CompatChangeReporter: Compat change id reported: 407952621; UID 1027; state: ENABLED
+12-29 09:05:11.025  7396  7396 D CompatChangeReporter: Compat change id reported: 419020719; UID 1027; state: ENABLED
+12-29 09:05:11.042  7396  7396 I RegisteredComponentCache: generateComponentsList: New Components => 
+12-29 09:05:11.042  7396  7396 I RegisteredComponentCache: ComponentInfo: ResolveInfo{55b2071 com.google.android.tag/com.android.apps.tag.TagViewer m=0x108000 userHandle=UserHandle{0}}, techs: android.nfc.tech.Ndef, 
+12-29 09:05:11.042  7396  7396 I RegisteredComponentCache: generateComponentsList: Removed Components => 
+12-29 09:05:11.043  7396  7407 D CompatChangeReporter: Compat change id reported: 458413887; UID 1027; state: ENABLED
+12-29 09:05:11.056  7396  7408 I NfcEventLog: readListFromLogFile: No NFC events found in log file
+12-29 09:05:11.060  7396  7396 I NfcService: Starting NFC service
+12-29 09:05:11.070  7396  7396 I NativeNfcManager: Loading C NFC Support
+12-29 09:05:11.085   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.091  7396  7396 D nativeloader: Load libnfc_nci_jni.so using class loader ns clns-shared-9 (caller=/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/NfcNciApexGoogle.apk): ok
+12-29 09:05:11.091  7396  7396 I libnfc_nci: JNI_OnLoad: NFC Service: loading nci JNI
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - Parsing file '/apex/com.android.nfcservices/etc/libnfc-nci.conf'
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [NFC_DEBUG_ENABLED] = 0
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [NFA_STORAGE] = "/data/nfc"
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [PRESERVE_STORAGE] = 0x01
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [POLLING_TECH_MASK] = 0x0F
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [UICC_LISTEN_TECH_MASK] = 0x07
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [NFA_MAX_EE_SUPPORTED] = 0x02
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [AID_FOR_EMPTY_SELECT] = {08:A0:00:00:01:51:00:00:00}
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [AID_MATCHING_MODE] = 0x01
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [NCI_RESET_TYPE] = 0x00
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [PRESENCE_CHECK_RETRY_COUNT] = 0
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [EUICC_MEP_MODE] = 0x03
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [NFCEE_EVENT_RF_DISCOVERY_OPTION] = 0x00
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [OPTIMIZE_ROUTING_TABLE_UPDATE] = 0x00
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [NFA_EE_ROUTE_DEBOUNCE_TIMER] = 0x01
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [KOVIO_PRESENCE_CHECK_TYPE] = 0x00
+12-29 09:05:11.092  7396  7396 I libnfc_nci: ConfigFile - [RECOVERY_OPTION] = 1
+12-29 09:05:11.092  7396  7396 I libnfc_nci: NfcAdaptation:440
+12-29 09:05:11.092  7396  7396 I libnfc_nci: NfcAdaptation::InitializeHalDeviceContext: INfc::getService()
+12-29 09:05:11.093   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.2::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:11.095   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.1::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:11.096   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.0::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:11.130   297  7410 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+--------- beginning of kernel
+12-29 09:05:11.281     0     0 I servicemanager: Caller(pid=7396,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:11.299     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:11.315     0     0 I servicemanager: Caller(pid=7396,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:11.156   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.263  1214  1214 D StatusBarBounds: Bounds changed! Triggered by layout of: startSideContent. Start side: INCREASED (width diff: 58px, height diff: 0px. Old: Rect(50, 1 - 183, 128) -> New: Rect(50, 1 - 241, 128)). End side: No change (remains Rect(816, 1 - 1016, 128))
+12-29 09:05:11.276   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.287   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.348   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.354   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.470   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.470   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.592   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.668   472  6095 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 2471936
+12-29 09:05:11.668   472  6095 D android.hardware.audio@7.1-impl.ranchu: ~TinyalsaSink: joining consumeThread
+12-29 09:05:11.670   472  7370 D android.hardware.audio@7.1-impl.ranchu: consumeThread: exiting
+12-29 09:05:11.705   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.720   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:11.847   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.032   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.101   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.103   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.111  7396  7409 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.nfc.INfc/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+12-29 09:05:12.297     0     0 I servicemanager: Caller(pid=7396,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:12.136   297  7411 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:12.165   606  6092 D AidlBufferPoolAcc: evictor expired: 1, evicted: 0
+12-29 09:05:12.312     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:12.321     0     0 I servicemanager: Caller(pid=7396,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:12.166   616   659 D AidlBufferPoolAcc: evictor expired: 1, evicted: 0
+12-29 09:05:12.228   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.228   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.289   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.468   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.476   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.502   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.623   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.665   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.740   682   815 D ActivityManager: freezing 1741 com.google.android.gms
+12-29 09:05:12.746   682   815 D ActivityManager: freezing 5402 com.google.android.adservices.api
+12-29 09:05:12.755   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.929   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.942   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:12.949   682  1099 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-29 09:05:12.949   682  1099 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-29 09:05:12.950   682  1099 D InetDiagMessage: Destroyed live tcp sockets for uids={10210} in 1ms
+12-29 09:05:13.007   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.123  7396  7409 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.nfc.INfc/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+12-29 09:05:13.308     0     0 I servicemanager: Caller(pid=7396,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:13.323     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:13.163   297  7412 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:13.348     0     0 I servicemanager: Caller(pid=7396,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:13.177   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.186   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.328   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.368   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.466   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.557   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.571   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.621   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.704   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.838   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.873   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.938   682  1093 D WifiClientModeImpl[35492:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+12-29 09:05:13.938   682  1093 D WifiDataStall: tx tput in kbps: -1
+12-29 09:05:13.938   682  1093 D WifiDataStall: rx tput in kbps: -1
+12-29 09:05:13.938   682  1093 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-29 09:05:13.938   682  1093 E WifiDataStall: Ignore this poll. newStats: null txLinkSpeedMbps: 2 rxLinkSpeedMbps: 2 rssi: -50 connectionCapabilities: com.android.server.wifi.WifiNative$ConnectionCapabilities@c1d871e
+12-29 09:05:13.938   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:13.938   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:13.938   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:13.938   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:13.939   682  1093 I MlConnectedScorer: 1. stats.getStatusDataStall()=0
+12-29 09:05:13.939   682  1093 I MlConnectedScorer: 2. stats.getStatusDataStall()=0
+12-29 09:05:13.939   682  1093 I MlConnectedScorer: handleL2DataStallInMlScorer is true, shouldBlockBssid=false mBlockCurrentBssid=false
+12-29 09:05:13.942   682  1093 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 2115381922 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-29 09:05:13.942   682  1093 D WifiScoreCard: txRate: 1 txSpeed: 2
+12-29 09:05:13.942   682  1093 D WifiScoreCard: network update SIGNAL_POLL "AndroidWifi" ID: 1006357542 RSSI -50 txSpeed -1
+12-29 09:05:13.942   682  1093 D WifiClientModeImpl[35492:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=2 tx=0.2, 0.0, 0.0 rx=0.4 bcn=0 [on:0 tx:0 rx:0 period:3009] from screen [on:0 period:-1075983082] score=100
+12-29 09:05:13.969   682  2442 D BinderStats: Reporting dropped stats: seen=1686, total=547, qFull=0, bFull=0, delayed=0, overflow=0, noSvc=0, badData=0, minBFull=0, jvmErr=0, reportFail=0, timeMonitoredMillisHrs=8.679167E-4
+12-29 09:05:13.970   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:13.972   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 1057919846835903800 (rule_cached_binder_am_broadcast), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.972   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 6668093158414980328 (rule_cached_binder_alarm_set), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.972   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 7356372749719139280 (rule_cached_binder_am_content_provider), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.972   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.972   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 933186822957929784 (rule_cached_binder_appwidget_update), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.972   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 6630085364473726888 (rule_cached_binder_shortcut_update), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 5176327843696680544 (rule_cached_binder_power_wakelock), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 7195556482783902376 (rule_cached_binder_atm_start_activity), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 3810282454773356248 (rule_cached_binder_location), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 5077372924239063264 (rule_cached_binder_am_pending_intent), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 5441320714002863560 (rule_cached_binder_am_start_service), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 294360106282780152 (rule_cached_binder_job_schedule), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 1517336545342815888 (rule_cached_binder_am_bind_service), alias: binder, triggerData: FlexibleData{timestampMillis=364546, uid=10197, payload=Bundle[{atom_id=1090, f1=10197, f2=10198, f3=[99, 111, 109, 46, 97, 110, 100, 114, 111, 105, 100, 46, 119, 109, 46, 115, 104, 101, 108, 108, 46, 115, 104, 97, 114, 101, 100, 46, 73, 72, 111, 109, 101, 84, 114, 97, 110, 115, 105, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[35, 50], f5=4, f6=225, f7=0, f8=0, f9=15599, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=2, f18=5136, f19=0, f20=4}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 1057919846835903800 (rule_cached_binder_am_broadcast), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 6668093158414980328 (rule_cached_binder_alarm_set), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 7356372749719139280 (rule_cached_binder_am_content_provider), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 933186822957929784 (rule_cached_binder_appwidget_update), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 6630085364473726888 (rule_cached_binder_shortcut_update), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 5176327843696680544 (rule_cached_binder_power_wakelock), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.973   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 7195556482783902376 (rule_cached_binder_atm_start_activity), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.978   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 3810282454773356248 (rule_cached_binder_location), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.979   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 5077372924239063264 (rule_cached_binder_am_pending_intent), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.979   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 5441320714002863560 (rule_cached_binder_am_start_service), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.979  1950  2957 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
+12-29 09:05:13.979   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 294360106282780152 (rule_cached_binder_job_schedule), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:13.983  1950  2957 I AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-29 09:05:13.984   682  1889 D FlexibleRuleDetector: Trigger data pushed for rule ID 1517336545342815888 (rule_cached_binder_am_bind_service), alias: binder, triggerData: FlexibleData{timestampMillis=364547, uid=10161, payload=Bundle[{atom_id=1090, f1=10161, f2=10153, f3=[], f4=[35, 50], f5=1, f6=11, f7=0, f8=0, f9=121, f10=0, f11=0, f12=0, f13=0, f14=0, f16=0, f17=0, f18=4, f19=0, f20=1}]}, evaluation decision: false
+12-29 09:05:14.004  1214  1214 W ShadeListBuilder: (Build 198) Duplicate summary for group "0|com.hari.logplan|g:Aggregate_AlertingSection": "0|com.hari.logplan|5|null|10237" vs. "0|com.hari.logplan|0|0|com.hari.logplan|g:Aggregate_AlertingSection|10237|0|com.hari.logplan|g:Aggregate_AlertingSection"
+12-29 09:05:14.032  1214  1214 D StatusBarBounds: Bounds changed! Triggered by layout of: startSideContent. Start side: REDUCED (width diff: -58px, height diff: 0px. Old: Rect(50, 1 - 241, 128) -> New: Rect(50, 1 - 183, 128)). End side: No change (remains Rect(816, 1 - 1016, 128))
+12-29 09:05:14.066   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.073   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.098  7396  7396 E libnfc_nci: Timeout waiting for NFC AIDL service (future).
+12-29 09:05:14.098  7396  7396 I libnfc_nci: NfcAdaptation::InitializeHalDeviceContext: Failed to retrieve the NFC AIDL!
+12-29 09:05:14.098  7396  7396 E libnfc_nci: Exit current process to recover.
+12-29 09:05:14.140   682  1421 I ActivityManager: Process com.google.android.nfc (pid 7396) has died: pers PER 
+12-29 09:05:14.141   682  1421 W ActivityManager: Re-adding persistent process ProcessRecord{f861258 7396:com.google.android.nfc/1027}
+12-29 09:05:14.141   682  1421 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 1027, packageName = null, attributionTag = null, token = android.os.Binder@4763cfe, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-29 09:05:14.142   463   463 I Zygote  : Process 7396 exited cleanly (0)
+12-29 09:05:14.143   682   717 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7396
+12-29 09:05:14.162   463   463 D Zygote  : Forked child process 7413
+12-29 09:05:14.169   682   716 I ActivityManager: Start proc 7413:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-29 09:05:14.174  7413  7413 I libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7413
+12-29 09:05:14.174   606  6092 D AidlBufferPool: bufferpool2 0x75f98d0161f8 : 0(0 size) total buffers - 0(0 size) used buffers - 70/78 (recycle/alloc) - 8/150 (fetch/transfer)
+12-29 09:05:14.175   606  6092 D AidlBufferPoolAcc: evictor expired: 1, evicted: 1
+12-29 09:05:14.175   616   659 D AidlBufferPool: bufferpool2 0x70cc1b413288 : 0(0 size) total buffers - 0(0 size) used buffers - 62/73 (recycle/alloc) - 11/72 (fetch/transfer)
+12-29 09:05:14.175   616   659 D AidlBufferPoolAcc: evictor expired: 2, evicted: 1
+12-29 09:05:14.192  7413  7413 I Zygote  : Process 7413 created for com.google.android.nfc
+12-29 09:05:14.192  7413  7413 I gle.android.nfc: Using generational CollectorTypeCMC GC.
+12-29 09:05:14.193  7413  7413 W gle.android.nfc: Unexpected CPU variant for x86: x86_64.
+12-29 09:05:14.193  7413  7413 W gle.android.nfc: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-29 09:05:14.202  7413  7413 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-29 09:05:14.208   682  2437 D OomAdjuster: Not killing cached processes
+12-29 09:05:14.210  7413  7413 D CompatChangeReporter: Compat change id reported: 333566037; UID 1027; state: ENABLED
+12-29 09:05:14.213  7413  7413 D nativeloader: Configuring clns-shared-9 for other apk /apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/NfcNciApexGoogle.apk. target_sdk_version=37, uses_libraries=, library_path=/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.google.android.nfc:/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100:/system/lib64:/system_ext/lib64
+12-29 09:05:14.214  7413  7413 D nativeloader: InitApexLibraries:
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_adservices: libhpke_jni.so:libtflite_support_classifiers_native.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_appsearch: libappsearchservice.so:libicing_anywhere.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_art: libartservice.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_bt: libbluetooth_jni.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_conscrypt: libjavacrypto.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_mediaprovider: libpdfclient.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_nfcservices: libnfc_nci_jni.so:libnfc_rust_jni.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_npumanager: libnpumanager_service_jni.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_ondevicepersonalization: libfcp_cpp_dep_jni.so:libfcp_hpke_jni.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_os_statsd: libstats_jni.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_profiling: libanomaly_detector_service_jni.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libandroid_net_connectivity_com_android_net_module_util_jni_CommonConnectivityJni.so:libcrypto_httpengine.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libhttpengine.so:libservice-connectivity.so:libservice-thread-jni.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_android_uwb: libuwb_uci_jni_rust.so
+12-29 09:05:14.214  7413  7413 D nativeloader:   com_andr
+12-29 09:05:14.217  7413  7413 D ActivityThread: Set OS env TMPDIR to /data/user_de/0/com.google.android.nfc/cache
+12-29 09:05:14.217  7413  7413 V GraphicsEnvironment: Currently set values for:
+12-29 09:05:14.217  7413  7413 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-29 09:05:14.217  7413  7413 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-29 09:05:14.217  7413  7413 V GraphicsEnvironment: com.google.android.nfc is not listed in per-application setting
+12-29 09:05:14.217  7413  7413 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-29 09:05:14.218  7413  7413 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-29 09:05:14.219  7413  7413 D CompatChangeReporter: Compat change id reported: 407952621; UID 1027; state: ENABLED
+12-29 09:05:14.219  7413  7413 D CompatChangeReporter: Compat change id reported: 419020719; UID 1027; state: ENABLED
+12-29 09:05:14.232  7413  7413 I RegisteredComponentCache: generateComponentsList: New Components => 
+12-29 09:05:14.232  7413  7413 I RegisteredComponentCache: ComponentInfo: ResolveInfo{55b2071 com.google.android.tag/com.android.apps.tag.TagViewer m=0x108000 userHandle=UserHandle{0}}, techs: android.nfc.tech.Ndef, 
+12-29 09:05:14.232  7413  7413 I RegisteredComponentCache: generateComponentsList: Removed Components => 
+12-29 09:05:14.233  7413  7424 D CompatChangeReporter: Compat change id reported: 458413887; UID 1027; state: ENABLED
+12-29 09:05:14.236  7413  7425 I NfcEventLog: readListFromLogFile: No NFC events found in log file
+12-29 09:05:14.240  7413  7413 I NfcService: Starting NFC service
+12-29 09:05:14.240  7413  7413 I NativeNfcManager: Loading C NFC Support
+12-29 09:05:14.246  7413  7413 D nativeloader: Load libnfc_nci_jni.so using class loader ns clns-shared-9 (caller=/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/NfcNciApexGoogle.apk): ok
+12-29 09:05:14.246  7413  7413 I libnfc_nci: JNI_OnLoad: NFC Service: loading nci JNI
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - Parsing file '/apex/com.android.nfcservices/etc/libnfc-nci.conf'
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [NFC_DEBUG_ENABLED] = 0
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [NFA_STORAGE] = "/data/nfc"
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [PRESERVE_STORAGE] = 0x01
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [POLLING_TECH_MASK] = 0x0F
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [UICC_LISTEN_TECH_MASK] = 0x07
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [NFA_MAX_EE_SUPPORTED] = 0x02
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [AID_FOR_EMPTY_SELECT] = {08:A0:00:00:01:51:00:00:00}
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [AID_MATCHING_MODE] = 0x01
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [NCI_RESET_TYPE] = 0x00
+12-29 09:05:14.248  7413  7413 I libnfc_nci: ConfigFile - [PRESENCE_CHECK_RETRY_COUNT] = 0
+12-29 09:05:14.249  7413  7413 I libnfc_nci: ConfigFile - [EUICC_MEP_MODE] = 0x03
+12-29 09:05:14.249  7413  7413 I libnfc_nci: ConfigFile - [NFCEE_EVENT_RF_DISCOVERY_OPTION] = 0x00
+12-29 09:05:14.249  7413  7413 I libnfc_nci: ConfigFile - [OPTIMIZE_ROUTING_TABLE_UPDATE] = 0x00
+12-29 09:05:14.249  7413  7413 I libnfc_nci: ConfigFile - [NFA_EE_ROUTE_DEBOUNCE_TIMER] = 0x01
+12-29 09:05:14.249  7413  7413 I libnfc_nci: ConfigFile - [KOVIO_PRESENCE_CHECK_TYPE] = 0x00
+12-29 09:05:14.249  7413  7413 I libnfc_nci: ConfigFile - [RECOVERY_OPTION] = 1
+12-29 09:05:14.249  7413  7413 I libnfc_nci: NfcAdaptation:440
+12-29 09:05:14.249  7413  7413 I libnfc_nci: NfcAdaptation::InitializeHalDeviceContext: INfc::getService()
+12-29 09:05:14.249   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.2::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:14.250   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.1::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:14.250   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.0::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:14.435     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:14.449     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:14.459     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:14.272   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.273   297  7427 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:14.302   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.352   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.362  1214  1214 W NotifRow: cancelAppearDrawing childKey: 0|com.hari.logplan|5|null|10237 wasDrawing:false
+12-29 09:05:14.419   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.563   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.566   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.675   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.677   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.746  1913  1913 I adbd    : adbd service requested 'shell,v2,raw:logcat -b events -d'
+12-29 09:05:14.963     0     0 I logd    : logdr: UID=0 GID=0 PID=7428 n tail=0 logMask=4 pid=0 start=0ns deadline=0ns
+12-29 09:05:14.807  1913  1913 I adbd    : adbd service requested 'exec:screencap '-p''
+12-29 09:05:14.825   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.882   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.912   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:14.953  7433  7433 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-29 09:05:14.954  7433  7433 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 09:05:14.959  7433  7433 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 09:05:15.157   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.228   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.228   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.229   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.263  7413  7426 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.nfc.INfc/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+12-29 09:05:15.449     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:15.463     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:15.284   297  7435 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:15.296   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.469     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:15.483     0     0 I servicemanager: Caller(pid=7433,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-29 09:05:15.324   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.495     0     0 I servicemanager: Caller(pid=7433,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-29 09:05:15.513     0     0 I servicemanager: Caller(pid=7433,uid=0,sid=u:r:su:s0) Found mapper/ranchu in device VINTF manifest.
+12-29 09:05:15.407   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.604   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.609   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.721   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.889   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:15.905   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.027   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.035   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.053  1913  1913 I adbd    : adbd service requested 'shell,v2,raw:cmd statusbar expand-notifications'
+12-29 09:05:16.097  1214  1214 I SceneTransitionLayoutState: startTransition(transition=ChangeScene(fromScene=gone, toScene=shade), chain=true)
+12-29 09:05:16.099  1214  1395 I SceneFramework: Scene changed: gone → shade, reason: ShadeController.animateExpandShade
+12-29 09:05:16.130  1214  1396 I SceneFramework: VISIBILITY CHANGED: invisible → visible, reason: in transition
+12-29 09:05:16.131  1214  1396 I SceneFramework: Scene transition updated: gone → shade (currentScene: shade)
+12-29 09:05:16.136  1214  1214 I WindowManagerLsVis: WmLsVisInteractor#lockscreenVisibility: false (can wake directly to gone, LS must never show)
+12-29 09:05:16.144  1214  1353 I SceneFramework: back stack: SceneStack([scene:gone]), reason: scene change
+12-29 09:05:16.150  1214  1394 I SceneFramework: Event: IdleSceneExitedComposition(scene=SceneKey(debugName=shade))
+12-29 09:05:16.154  1501  1538 D LauncherAmbientCueVM: recalculateStates: isRootAttached=false (isTestMode=false, hasActions=false, isAmbientCueEnabled=true, isNotDeactivated=true, isTaskFocused=false [focusedId=8, targetId=-1])
+12-29 09:05:16.154  1501  1538 D LauncherAmbientCueVM: recalculateStates: isRootAttached=false (isTestMode=false, hasActions=false, isAmbientCueEnabled=true, isNotDeactivated=true, isTaskFocused=false [focusedId=8, targetId=-1])
+12-29 09:05:16.158  1214  1214 D StatusBarBounds: Bounds changed! Triggered by layout of: startSideContent. Start side: REDUCED (width diff: -58px, height diff: 0px. Old: Rect(50, 1 - 183, 128) -> New: Rect(50, 1 - 125, 128)). End side: No change (remains Rect(816, 1 - 1016, 128))
+12-29 09:05:16.162  1214  1214 D ViewFlipper: updateRunning() mVisible=true, mStarted=false, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=3000, view=com.android.keyguard.KeyguardSecurityViewFlipper{eed6224 V.E...... ......ID 0,116-1080,2242 #7f0a0a36 app:id/view_flipper}, parent=com.android.keyguard.KeyguardSecurityContainer{ad1f18d V.E...... ......ID 0,0-1080,2400 #7f0a04aa app:id/keyguard_security_container}
+12-29 09:05:16.177   682  1889 D WindowManager: setClientSurface Surface(name=VRI-NotificationShade#104)/@0xd171363 for 6524298 NotificationShade
+12-29 09:05:16.207   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.207   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.207   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.207   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.207   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.242  1214  1214 I Surface : Creating surface for consumer unnamed-1214-19 with slotExpansion=1 for 64 slots
+12-29 09:05:16.242  1214  1214 I Surface : Creating surface for consumer VRI[NotificationShade]#12(BLAST Consumer)12 with slotExpansion=1 for 64 slots
+12-29 09:05:16.245   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.245   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.277  7413  7426 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.nfc.INfc/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+12-29 09:05:16.463     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:16.343   297  7440 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:16.500     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:16.528     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:16.429   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.430   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.430   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.430   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.430   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.430   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.450   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.571   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.620   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.692   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.819   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:16.833  1214  1214 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-29 09:05:16.839  1214  1214 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@e7456f2
+12-29 09:05:17.004  1214  1309 D WindowOnBackDispatcher: setOnBackInvokedCallbackInfo: androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@e7456f2
+12-29 09:05:17.013   682  1889 D BiometricService: canAuthenticate: User=0, Caller=0, Authenticators=255
+12-29 09:05:17.033   682  1889 D BiometricService/PreAuthInfo: Package: com.android.systemui Sensor ID: 0 Modality: 2 User id: 0 Status: 7
+12-29 09:05:17.039   682  1889 D BiometricService/PreAuthInfo: getCanAuthenticateInternal Modality: 2 AuthenticatorStatus: 7
+12-29 09:05:17.054   682  1889 D AuthService: canAuthenticate, userId: 0, callingUserId: 0, authenticators: 255, result: 11
+12-29 09:05:17.074   682  1093 D WifiClientModeImpl[35492:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+12-29 09:05:17.075   682  1093 D WifiDataStall: tx tput in kbps: -1
+12-29 09:05:17.075   682  1093 D WifiDataStall: rx tput in kbps: -1
+12-29 09:05:17.075   682  1093 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-29 09:05:17.075   682  1093 E WifiDataStall: Ignore this poll. newStats: null txLinkSpeedMbps: 2 rxLinkSpeedMbps: 2 rssi: -50 connectionCapabilities: com.android.server.wifi.WifiNative$ConnectionCapabilities@c1d871e
+12-29 09:05:17.075   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:17.075   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:17.075   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:17.075   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:17.077   682  1889 D CoreBackPreview: Window{6524298 u0 NotificationShade}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c4d9b60, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+12-29 09:05:17.091   682  1093 I MlConnectedScorer: 1. stats.getStatusDataStall()=0
+12-29 09:05:17.091   682  1093 I MlConnectedScorer: 2. stats.getStatusDataStall()=0
+12-29 09:05:17.091   682  1093 I MlConnectedScorer: handleL2DataStallInMlScorer is true, shouldBlockBssid=false mBlockCurrentBssid=false
+12-29 09:05:17.105   682  1093 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 2115381922 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-29 09:05:17.111   682  1093 D WifiScoreCard: txRate: 1 txSpeed: 2
+12-29 09:05:17.120   682  1093 D WifiScoreCard: network update SIGNAL_POLL "AndroidWifi" ID: 1006357542 RSSI -50 txSpeed -1
+12-29 09:05:17.121   682  1093 D WifiClientModeImpl[35492:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=2 tx=0.1, 0.0, 0.0 rx=0.1 bcn=0 [on:0 tx:0 rx:0 period:3179] from screen [on:0 period:-1075979903] score=100
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.174   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.310  7413  7426 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.nfc.INfc/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+12-29 09:05:17.365  7413  7413 E libnfc_nci: Timeout waiting for NFC AIDL service (future).
+12-29 09:05:17.365  7413  7413 I libnfc_nci: NfcAdaptation::InitializeHalDeviceContext: Failed to retrieve the NFC AIDL!
+12-29 09:05:17.365  7413  7413 E libnfc_nci: Exit current process to recover.
+12-29 09:05:17.369   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.372  1214  1544 I HWUI    : Davey! duration=1037ms; Flags=1, FrameTimelineVsyncId=38990, IntendedVsync=366675610348, Vsync=366708943680, InputEventId=0, HandleInputStart=366714534477, AnimationStart=366714537693, PerformTraversalsStart=366730466314, DrawStart=367003019713, FrameDeadline=366692277014, FrameStartTime=366714527587, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=366708943680, AnimationCounter=-1, SyncQueued=367045082424, SyncStart=367076669136, IssueDrawCommandsStart=367077376160, SwapBuffers=367385775602, FrameCompleted=367744869348, DequeueBufferDuration=5182, QueueBufferDuration=228327, GpuCompleted=367744869348, SwapBuffersCompleted=367391785447, DisplayPresentTime=0, CommandSubmissionCompleted=367385775602, 
+12-29 09:05:17.372  1913  1913 I adbd    : adbd service requested 'exec:screencap '-p''
+12-29 09:05:17.496     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:17.557     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:17.392  1214  1214 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-29 09:05:17.396   297  7443 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:17.581     0     0 I servicemanager: Caller(pid=7413,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:17.623     0     0 I binder  : undelivered TRANSACTION_COMPLETE
+12-29 09:05:17.627     0     0 I binder  : undelivered transaction 409001, process died.
+12-29 09:05:17.444   682  1964 I ActivityManager: Process com.google.android.nfc (pid 7413) has died: pers PER 
+12-29 09:05:17.454   682  1964 W ActivityManager: Re-adding persistent process ProcessRecord{f861258 7413:com.google.android.nfc/1027}
+12-29 09:05:17.454   682  1964 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 1027, packageName = null, attributionTag = null, token = android.os.Binder@4763cfe, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-29 09:05:17.465   682   717 I libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_1027/pid_7413
+12-29 09:05:17.479   463   463 I Zygote  : Process 7413 exited cleanly (0)
+12-29 09:05:17.514   463   463 D Zygote  : Forked child process 7447
+12-29 09:05:17.687     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-29 09:05:17.523   682   716 W ActivityManager: Slow operation: 68ms so far, now at startProcess: returned from zygote!
+12-29 09:05:17.523   682   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating battery stats
+12-29 09:05:17.523   682   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: building log message
+12-29 09:05:17.523   682   716 I ActivityManager: Start proc 7447:com.google.android.nfc/1027 for restart com.google.android.nfc
+12-29 09:05:17.523   682   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: starting to update pids map
+12-29 09:05:17.523   682   716 W ActivityManager: Slow operation: 69ms so far, now at startProcess: done updating pids map
+12-29 09:05:17.530  7447  7447 I libprocessgroup: Created cgroup /sys/fs/cgroup/system/uid_1027/pid_7447
+12-29 09:05:17.542  7446  7446 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-29 09:05:17.543  7446  7446 W libbinder.BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-29 09:05:17.544  7447  7447 I Zygote  : Process 7447 created for com.google.android.nfc
+12-29 09:05:17.545  7447  7447 I gle.android.nfc: Using generational CollectorTypeCMC GC.
+12-29 09:05:17.545  7447  7447 W gle.android.nfc: Unexpected CPU variant for x86: x86_64.
+12-29 09:05:17.545  7447  7447 W gle.android.nfc: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+12-29 09:05:17.545  7446  7446 W libbinder.ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-29 09:05:17.564  7447  7447 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-29 09:05:17.570   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.570   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.570  1214  1739 I HWUI    : Davey! duration=1217ms; Flags=0, FrameTimelineVsyncId=39005, IntendedVsync=366725610346, Vsync=367392276986, InputEventId=0, HandleInputStart=367406872990, AnimationStart=367406875910, PerformTraversalsStart=367413920504, DrawStart=367416296081, FrameDeadline=367792276970, FrameStartTime=367404253731, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=367392276986, AnimationCounter=-1, SyncQueued=367430141763, SyncStart=367430173714, IssueDrawCommandsStart=367430301341, SwapBuffers=367674770259, FrameCompleted=367943031870, DequeueBufferDuration=17431, QueueBufferDuration=1019286, GpuCompleted=367943031870, SwapBuffersCompleted=367745009358, DisplayPresentTime=0, CommandSubmissionCompleted=367674770259, 
+12-29 09:05:17.577   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.578   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.627   682  1964 W ActivityManager: Slow operation: 51ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-29 09:05:17.642   682  1964 W ActivityManager: Slow operation: 66ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-29 09:05:17.651   682  1964 W ActivityManager: Slow operation: 74ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+12-29 09:05:17.663  7447  7447 D CompatChangeReporter: Compat change id reported: 333566037; UID 1027; state: ENABLED
+12-29 09:05:17.683  7447  7447 D nativeloader: Configuring clns-shared-9 for other apk /apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/NfcNciApexGoogle.apk. target_sdk_version=37, uses_libraries=, library_path=/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.google.android.nfc:/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100:/system/lib64:/system_ext/lib64
+12-29 09:05:17.684  7447  7447 D nativeloader: InitApexLibraries:
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_adservices: libhpke_jni.so:libtflite_support_classifiers_native.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_appsearch: libappsearchservice.so:libicing_anywhere.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_art: libartservice.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_bt: libbluetooth_jni.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_conscrypt: libjavacrypto.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_mediaprovider: libpdfclient.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_nfcservices: libnfc_nci_jni.so:libnfc_rust_jni.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_npumanager: libnpumanager_service_jni.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_ondevicepersonalization: libfcp_cpp_dep_jni.so:libfcp_hpke_jni.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_os_statsd: libstats_jni.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_profiling: libanomaly_detector_service_jni.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libandroid_net_connectivity_com_android_net_module_util_jni_CommonConnectivityJni.so:libcrypto_httpengine.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libhttpengine.so:libservice-connectivity.so:libservice-thread-jni.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_android_uwb: libuwb_uci_jni_rust.so
+12-29 09:05:17.684  7447  7447 D nativeloader:   com_andr
+12-29 09:05:17.695  1363  1523 E SatelliteController: isSatelliteEnabled: mIsSatelliteEnabled=null
+12-29 09:05:17.695  1363  1523 D SatelliteController: isInCarrierRoamingNbIotNtn: satellite is disabled
+12-29 09:05:17.695  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 1
+12-29 09:05:17.695  1363  1523 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-29 09:05:17.695  1363  1523 V SatelliteController: satelliteConfigParser is not ready
+12-29 09:05:17.695  1363  1523 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-29 09:05:17.697  1363  1523 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-29 09:05:17.700  7447  7447 D ActivityThread: Set OS env TMPDIR to /data/user_de/0/com.google.android.nfc/cache
+12-29 09:05:17.701  7447  7447 V GraphicsEnvironment: Currently set values for:
+12-29 09:05:17.701  7447  7447 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-29 09:05:17.701  7447  7447 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-29 09:05:17.701  7447  7447 V GraphicsEnvironment: com.google.android.nfc is not listed in per-application setting
+12-29 09:05:17.701  7447  7447 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-29 09:05:17.701  7447  7447 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-29 09:05:17.702  1363  1523 D SatelliteController: isSatelliteSupportedViaCarrier: using CarrierConfig for subId=1, isAttachSupported=false
+12-29 09:05:17.702  1363  1523 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-29 09:05:17.702  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-29 09:05:17.702  1363  1523 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-29 09:05:17.702  1363  1523 V SatelliteController: satelliteConfigParser is not ready
+12-29 09:05:17.702  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-29 09:05:17.702  1363  1523 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-29 09:05:17.702  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-29 09:05:17.702  1363  1523 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-29 09:05:17.702  1363  1523 V SatelliteController: satelliteConfigParser is not ready
+12-29 09:05:17.702  1363  1523 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-29 09:05:17.703  1363  1523 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-29 09:05:17.703  7447  7447 D CompatChangeReporter: Compat change id reported: 407952621; UID 1027; state: ENABLED
+12-29 09:05:17.703  1363  1523 D SatelliteController: isSatelliteSupportedViaCarrier: using CarrierConfig for subId=1, isAttachSupported=false
+12-29 09:05:17.703  7447  7447 D CompatChangeReporter: Compat change id reported: 419020719; UID 1027; state: ENABLED
+12-29 09:05:17.703  1363  1523 D SatelliteController: isInSatelliteModeForCarrierRoaming: subId=1, connectType=0, result=false
+12-29 09:05:17.703  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectType: Checking connect type from PLMN config for subId: 1
+12-29 09:05:17.703  1363  1523 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-29 09:05:17.703  1363  1523 V SatelliteController: satelliteConfigParser is not ready
+12-29 09:05:17.703  1363  1523 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-29 09:05:17.703  1363  1523 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-29 09:05:17.703  1363  1523 D SatelliteController: isSatelliteSupportedViaCarrier: using CarrierConfig for subId=1, isAttachSupported=false
+12-29 09:05:17.703  1363  1523 D SatelliteController: getSatellitePerPlmnConfiguration: invalid subId or not supported via carrier.
+12-29 09:05:17.703  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectType: config: null
+12-29 09:05:17.703  1363  1523 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-29 09:05:17.703  1363  1523 V SatelliteController: satelliteConfigParser is not ready
+12-29 09:05:17.703  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectTypeViaConfigUpdater: return null (satelliteConfig is null)
+12-29 09:05:17.704  1363  1523 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-29 09:05:17.704  1363  1523 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-29 09:05:17.704  1363  1523 D TelephonyConfigUpdateInstallReceiver: getConfigParser: domain=satellite
+12-29 09:05:17.704  1363  1523 V SatelliteController: satelliteConfigParser is not ready
+12-29 09:05:17.704  1363  1523 D SatelliteController: isSatelliteAttachSupportedViaConfigupdater: return null (satelliteConfig is null)
+12-29 09:05:17.704  1363  1523 D SatelliteController: getConfigForSubId: subId= 1, config= PersistableBundle[{satellite_esos_supported_bool=false, satellite_connection_hysteresis_sec_int=180, satellite_supported_disaster_plmn_string_array=[], regional_satellite_earfcn_bundle=PersistableBundle[{}], satellite_entitlement_supported_bool=true, satellite_supported_emergency_plmn_string_array=[], satellite_configs_per_plmn_bundle=PersistableBundle[{}], satellite_sos_max_datagram_size_bytes_int=255, satellite_supported_msg_apps_string_array=[com.google.android.apps.messaging], satellite_connected_notification_throttle_millis_int=604800000, override_satellite_as_unconstrained_bool=false, satellite_display_name_string=, satellite_roaming_p2p_sms_inactivity_timeout_sec_int=180, satellite_roaming_turn_off_session_for_emergency_call_bool=true, emergency_messaging_supported_bool=true, carrier_roaming_satellite_emergency_messaging_provider_per_country_bundle=PersistableBundle[{}], satellite_data_support_mode_int=0, carrier_roaming_ntn_connect_type_int=0, satellite_attach_supported_bool=false, carrier_roaming_satellite_emergency_messaging_redirection_destination_string=911, satellite_nidd_apn_name_string=, carrier_supported_satellite_services_per_provider_bundle=PersistableBundle[{310830=[2, 3, 6]}], satellite_roaming_esos_inactivity_timeout_sec_int=300, carrier_supported_satellite_notification_hysteresis_sec_int=180, carrier_config_applied_bool=true, carrier_roaming_ntn_emergency_call_to_satellite_handover_type_int=2, carrier_roaming_satellite_default_services_int_array=[2, 3, 6], imsserviceentitlement.entitlement_server_url_string=https://ts43.eas3.msg.t-mobile.com/google?, emergency_call_to_satellite_t911_handover_timeout_millis_int=30000, satellite_roaming_p2p_sms_supported_bool=false, carrier_config_version_string=, satellite_roaming_screen_off_inactivity_timeout_sec_int=30}]
+12-29 09:05:17.704  1363  1523 D SatelliteController: isSatelliteSupportedViaCarrier: using CarrierConfig for subId=1, isAttachSupported=false
+12-29 09:05:17.704  1363  1523 D SatelliteController: isInSatelliteModeForCarrierRoaming: subId=1, connectType=0, result=false
+12-29 09:05:17.743  7447  7447 I RegisteredComponentCache: generateComponentsList: New Components => 
+12-29 09:05:17.743  7447  7447 I RegisteredComponentCache: ComponentInfo: ResolveInfo{55b2071 com.google.android.tag/com.android.apps.tag.TagViewer m=0x108000 userHandle=UserHandle{0}}, techs: android.nfc.tech.Ndef, 
+12-29 09:05:17.743  7447  7447 I RegisteredComponentCache: generateComponentsList: Removed Components => 
+12-29 09:05:17.743  7447  7459 D CompatChangeReporter: Compat change id reported: 458413887; UID 1027; state: ENABLED
+12-29 09:05:17.756  7447  7460 I NfcEventLog: readListFromLogFile: No NFC events found in log file
+12-29 09:05:17.763  7447  7447 I NfcService: Starting NFC service
+12-29 09:05:17.763  7447  7447 I NativeNfcManager: Loading C NFC Support
+12-29 09:05:17.773  7447  7447 D nativeloader: Load libnfc_nci_jni.so using class loader ns clns-shared-9 (caller=/apex/com.android.nfcservices/priv-app/NfcNciApexGoogle@373040100/NfcNciApexGoogle.apk): ok
+12-29 09:05:17.773  7447  7447 I libnfc_nci: JNI_OnLoad: NFC Service: loading nci JNI
+12-29 09:05:17.774  7447  7447 I libnfc_nci: ConfigFile - Parsing file '/apex/com.android.nfcservices/etc/libnfc-nci.conf'
+12-29 09:05:17.774  7447  7447 I libnfc_nci: ConfigFile - [NFC_DEBUG_ENABLED] = 0
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [NFA_STORAGE] = "/data/nfc"
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [PRESERVE_STORAGE] = 0x01
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [POLLING_TECH_MASK] = 0x0F
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [UICC_LISTEN_TECH_MASK] = 0x07
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [NFA_MAX_EE_SUPPORTED] = 0x02
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [AID_FOR_EMPTY_SELECT] = {08:A0:00:00:01:51:00:00:00}
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [AID_MATCHING_MODE] = 0x01
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [NCI_RESET_TYPE] = 0x00
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [PRESENCE_CHECK_RETRY_COUNT] = 0
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [EUICC_MEP_MODE] = 0x03
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [NFCEE_EVENT_RF_DISCOVERY_OPTION] = 0x00
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [OPTIMIZE_ROUTING_TABLE_UPDATE] = 0x00
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [NFA_EE_ROUTE_DEBOUNCE_TIMER] = 0x01
+12-29 09:05:17.775  7447  7447 I libnfc_nci: ConfigFile - [KOVIO_PRESENCE_CHECK_TYPE] = 0x00
+12-29 09:05:17.776  7447  7447 I libnfc_nci: ConfigFile - [RECOVERY_OPTION] = 1
+12-29 09:05:17.777  7447  7447 I libnfc_nci: NfcAdaptation:440
+12-29 09:05:17.777  7447  7447 I libnfc_nci: NfcAdaptation::InitializeHalDeviceContext: INfc::getService()
+12-29 09:05:17.778   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.2::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:17.778   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.1::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:17.778   301   301 I hwservicemanager: getTransport: Cannot find entry android.hardware.nfc@1.0::INfc/default in either framework or device VINTF manifest.
+12-29 09:05:17.967     0     0 I servicemanager: Caller(pid=7447,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:17.981     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:17.806   297  7462 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:17.991     0     0 I servicemanager: Caller(pid=7447,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:17.904   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:17.918  1214  2789 I HWUI    : Davey! duration=924ms; Flags=0, FrameTimelineVsyncId=39005, IntendedVsync=366725610346, Vsync=367392276986, InputEventId=0, HandleInputStart=367406872990, AnimationStart=367406875910, PerformTraversalsStart=367413920504, DrawStart=367450652898, FrameDeadline=366842277008, FrameStartTime=367404253731, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=367392276986, AnimationCounter=-1, SyncQueued=367450958235, SyncStart=367937519631, IssueDrawCommandsStart=367937674089, SwapBuffers=367937849978, FrameCompleted=368136172697, DequeueBufferDuration=7355, QueueBufferDuration=184688, GpuCompleted=368136172697, SwapBuffersCompleted=367942196610, DisplayPresentTime=0, CommandSubmissionCompleted=367937849978, 
+12-29 09:05:17.923  1214  1739 D RingtonePlayer: stopAsync()
+12-29 09:05:17.923  1214  1739 D RingtonePlayer: stop
+12-29 09:05:18.094  1214  7463 D RingtonePlayer: RemoveFirst
+12-29 09:05:18.097  1214  7463 D RingtonePlayer: STOP
+12-29 09:05:18.101  1214  7463 W RingtonePlayer: STOP command without a player
+12-29 09:05:18.253   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.253   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.253   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.253   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.355   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.363   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.364   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.371  1214  2190 I HWUI    : Davey! duration=1130ms; Flags=0, FrameTimelineVsyncId=39247, IntendedVsync=367408943652, Vsync=367958943630, InputEventId=0, HandleInputStart=367966409260, AnimationStart=367966413227, PerformTraversalsStart=367967946956, DrawStart=367968095638, FrameDeadline=367975610296, FrameStartTime=367966286157, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=367958943630, AnimationCounter=-1, SyncQueued=367969309687, SyncStart=368137751902, IssueDrawCommandsStart=368139064231, SwapBuffers=368283701186, FrameCompleted=368707691110, DequeueBufferDuration=11551, QueueBufferDuration=429502, GpuCompleted=368707691110, SwapBuffersCompleted=368476729303, DisplayPresentTime=0, CommandSubmissionCompleted=368283701186, 
+12-29 09:05:18.546     0     0 I servicemanager: Caller(pid=7446,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-29 09:05:18.384   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 1057919846835903800 (rule_cached_binder_am_broadcast), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.384   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 6668093158414980328 (rule_cached_binder_alarm_set), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 7356372749719139280 (rule_cached_binder_am_content_provider), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 933186822957929784 (rule_cached_binder_appwidget_update), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 6630085364473726888 (rule_cached_binder_shortcut_update), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 5176327843696680544 (rule_cached_binder_power_wakelock), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 7195556482783902376 (rule_cached_binder_atm_start_activity), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 3810282454773356248 (rule_cached_binder_location), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 5077372924239063264 (rule_cached_binder_am_pending_intent), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 5441320714002863560 (rule_cached_binder_am_start_service), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 294360106282780152 (rule_cached_binder_job_schedule), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 1517336545342815888 (rule_cached_binder_am_bind_service), alias: binder, triggerData: FlexibleData{timestampMillis=368958, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 69, 110, 113, 117, 101, 117, 101, 100, 87, 105, 116, 104, 67, 104, 97, 110, 110, 101, 108], f5=13, f6=9037, f7=0, f8=0, f9=30920739, f10=4, f11=1085, f12=302449, f13=0, f14=0, f16=0, f17=1, f18=44180, f19=0, f20=13}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 1057919846835903800 (rule_cached_binder_am_broadcast), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 6668093158414980328 (rule_cached_binder_alarm_set), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 7356372749719139280 (rule_cached_binder_am_content_provider), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 4287167603693986408 (rule_cached_binder_notification), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 933186822957929784 (rule_cached_binder_appwidget_update), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 6630085364473726888 (rule_cached_binder_shortcut_update), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 5176327843696680544 (rule_cached_binder_power_wakelock), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 7195556482783902376 (rule_cached_binder_atm_start_activity), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 3810282454773356248 (rule_cached_binder_location), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.385   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 5077372924239063264 (rule_cached_binder_am_pending_intent), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.386   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 5441320714002863560 (rule_cached_binder_am_start_service), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.386   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 294360106282780152 (rule_cached_binder_job_schedule), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.386   682  1170 D FlexibleRuleDetector: Trigger data pushed for rule ID 1517336545342815888 (rule_cached_binder_am_bind_service), alias: binder, triggerData: FlexibleData{timestampMillis=368959, uid=1000, payload=Bundle[{atom_id=1090, f1=1000, f2=10153, f3=[97, 110, 100, 114, 111, 105, 100, 46, 115, 101, 114, 118, 105, 99, 101, 46, 110, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 46, 73, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 76, 105, 115, 116, 101, 110, 101, 114], f4=[111, 110, 78, 111, 116, 105, 102, 105, 99, 97, 116, 105, 111, 110, 80, 111, 115, 116, 101, 100], f5=34, f6=26013, f7=0, f8=0, f9=102594813, f10=1, f11=161, f12=25921, f13=0, f14=0, f16=0, f17=1, f18=108336, f19=0, f20=34}]}, evaluation decision: false
+12-29 09:05:18.583     0     0 I servicemanager: Caller(pid=7446,uid=0,sid=u:r:su:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-29 09:05:18.589     0     0 I servicemanager: Caller(pid=7446,uid=0,sid=u:r:su:s0) Found mapper/ranchu in device VINTF manifest.
+12-29 09:05:18.388   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.388   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.388   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.388   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.388   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.388   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.526  1214  1214 I SceneTransitionLayoutState: finishTransition(transition=ChangeScene(fromScene=gone, toScene=shade))
+12-29 09:05:18.532  1214  1214 I SceneTransitionLayoutState: all transitions finished. idle=Idle(currentScene=SceneKey(debugName=shade), currentOverlays={})
+12-29 09:05:18.558  1214  1394 I SceneFramework: VISIBILITY UNCHANGED: still visible, new reason: scene has non-transparent content
+12-29 09:05:18.559  1214  1394 I SceneFramework: Scene transition idle on: shade, overlays: []
+12-29 09:05:18.561  1214  1214 I WindowManagerLsVis: WmLsVisInteractor#lockscreenVisibility: false (can wake directly to gone, LS must never show)
+12-29 09:05:18.563  1214  1214 I Choreographer: Skipped 36 frames!  The application may be doing too much work on its main thread.
+12-29 09:05:18.574  1501  1538 D LauncherAmbientCueVM: recalculateStates: isRootAttached=false (isTestMode=false, hasActions=false, isAmbientCueEnabled=true, isNotDeactivated=true, isTaskFocused=false [focusedId=8, targetId=-1])
+12-29 09:05:18.586  1501  1538 D LauncherAmbientCueVM: recalculateStates: isRootAttached=false (isTestMode=false, hasActions=false, isAmbientCueEnabled=true, isNotDeactivated=true, isTaskFocused=false [focusedId=8, targetId=-1])
+12-29 09:05:18.609  1214  1396 I SceneFramework: Event: IdleSceneEnteredComposition(scene=SceneKey(debugName=shade))
+12-29 09:05:18.810  7447  7461 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.nfc.INfc/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+12-29 09:05:18.819   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:18.996     0     0 I servicemanager: Caller(pid=7447,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:18.991   297  7464 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:19.164     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:19.176     0     0 I servicemanager: Caller(pid=7447,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:19.012   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.012   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.012   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.012   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.012   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.012   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.012   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.021   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.021   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.026  1214  1544 I HWUI    : Davey! duration=1130ms; Flags=0, FrameTimelineVsyncId=39285, IntendedVsync=367975610296, Vsync=368142276946, InputEventId=0, HandleInputStart=368158531649, AnimationStart=368158553344, PerformTraversalsStart=368160505096, DrawStart=368160651713, FrameDeadline=368725610266, FrameStartTime=368142878097, FrameInterval=16666665, WorkloadTarget=16666666, AnimationTime=368142276946, AnimationCounter=-1, SyncQueued=368192099887, SyncStart=368476944544, IssueDrawCommandsStart=368482515316, SwapBuffers=368933347852, FrameCompleted=369390804640, DequeueBufferDuration=6815, QueueBufferDuration=891923, GpuCompleted=369390804640, SwapBuffersCompleted=369072559923, DisplayPresentTime=0, CommandSubmissionCompleted=368933347852, 
+12-29 09:05:19.237   459   488 I netd    : tetherGetStats() -> {[]} <0.73ms>
+12-29 09:05:19.252   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.440   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.446  5034  5179 I HWUI    : Davey! duration=888ms; Flags=0, FrameTimelineVsyncId=39386, IntendedVsync=368958943590, Vsync=369392276906, InputEventId=0, HandleInputStart=369408324197, AnimationStart=369408325772, PerformTraversalsStart=369416833910, DrawStart=369416944207, FrameDeadline=369842276888, FrameStartTime=369405140990, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=369392276906, AnimationCounter=-1, SyncQueued=369423743932, SyncStart=369589971772, IssueDrawCommandsStart=369590068572, SwapBuffers=369809040258, FrameCompleted=370013994266, DequeueBufferDuration=202500738, QueueBufferDuration=511502, GpuCompleted=370013349369, SwapBuffersCompleted=370013994266, DisplayPresentTime=0, CommandSubmissionCompleted=369809040258, 
+12-29 09:05:19.446   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.446   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.589  1913  1913 I adbd    : adbd service requested 'shell,v2,raw:cmd statusbar collapse'
+12-29 09:05:19.670   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.722  1501  1538 D LauncherAmbientCueVM: recalculateStates: isRootAttached=false (isTestMode=false, hasActions=false, isAmbientCueEnabled=true, isNotDeactivated=true, isTaskFocused=false [focusedId=8, targetId=-1])
+12-29 09:05:19.726  1501  1538 D LauncherAmbientCueVM: recalculateStates: isRootAttached=false (isTestMode=false, hasActions=false, isAmbientCueEnabled=true, isNotDeactivated=true, isTaskFocused=false [focusedId=8, targetId=-1])
+12-29 09:05:19.734  1214  1214 I Choreographer: Skipped 68 frames!  The application may be doing too much work on its main thread.
+12-29 09:05:19.957  7447  7461 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.nfc.INfc/default (is service started? Number of threads started in the threadpool: 16. Are binder threads started and available?)
+12-29 09:05:19.961   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.961   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.961   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.961   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.961   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.961   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:19.961   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.143     0     0 I servicemanager: Caller(pid=7447,uid=1027,sid=u:r:nfc:s0) Since 'android.hardware.nfc.INfc/default' could not be found trying to start it as a lazy AIDL service. (if it's not configured to be a lazy service, it may be stuck starting or still starting).
+12-29 09:05:20.161     0     0 E init    : Control message: Could not find 'aidl/android.hardware.nfc.INfc/default' for ctl.interface_start from pid: 297 (/system/bin/servicemanager)
+12-29 09:05:19.985   297  7469 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.nfc.INfc/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-29 09:05:20.170     0     0 I servicemanager: Caller(pid=7447,uid=1027,sid=u:r:nfc:s0) Tried to start aidl service android.hardware.nfc.INfc/default as a lazy service, but was unable to. Usually this happens when a service is not installed, but if the service is intended to be used as a lazy service, then it may be configured incorrectly.
+12-29 09:05:20.088   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.090  5034  5179 I HWUI    : Davey! duration=776ms; Flags=0, FrameTimelineVsyncId=39584, IntendedVsync=369625610230, Vsync=370008943548, InputEventId=0, HandleInputStart=370015485105, AnimationStart=370015486027, PerformTraversalsStart=370020423952, DrawStart=370021145928, FrameDeadline=370258943538, FrameStartTime=370015090255, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=370008943548, AnimationCounter=-1, SyncQueued=370021417242, SyncStart=370155704896, IssueDrawCommandsStart=370155839885, SwapBuffers=370235100639, FrameCompleted=370536070487, DequeueBufferDuration=299805063, QueueBufferDuration=340502, GpuCompleted=370535053028, SwapBuffersCompleted=370536070487, DisplayPresentTime=0, CommandSubmissionCompleted=370235100639, 
+12-29 09:05:20.091   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.091   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.091   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.091   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.092   522   552 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.131   682  1093 D WifiClientModeImpl[35492:wlan0]: updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+12-29 09:05:20.132   682  1093 D WifiDataStall: tx tput in kbps: -1
+12-29 09:05:20.132   682  1093 D WifiDataStall: rx tput in kbps: -1
+12-29 09:05:20.132   682  1093 V WifiConfigManager: Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-29 09:05:20.132   682  1093 E WifiDataStall: Ignore this poll. newStats: null txLinkSpeedMbps: 2 rxLinkSpeedMbps: 2 rssi: -50 connectionCapabilities: com.android.server.wifi.WifiNative$ConnectionCapabilities@c1d871e
+12-29 09:05:20.132   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:20.132   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:20.132   682  1093 D WifiThroughputPredictor:  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-29 09:05:20.132   682  1093 D WifiThroughputPredictor:  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-29 09:05:20.133   682  1093 I MlConnectedScorer: 1. stats.getStatusDataStall()=0
+12-29 09:05:20.133   682  1093 I MlConnectedScorer: 2. stats.getStatusDataStall()=0
+12-29 09:05:20.133   682  1093 I MlConnectedScorer: handleL2DataStallInMlScorer is true, shouldBlockBssid=false mBlockCurrentBssid=false
+12-29 09:05:20.135   682  1093 D WifiScoreCard: BSSID update SIGNAL_POLL ID: 2115381922 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Calculated Tx : 0Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Calculated Rx : 0Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 100, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-29 09:05:20.138   682  1093 D WifiScoreCard: txRate: 1 txSpeed: 2
+12-29 09:05:20.138   682  1093 D WifiScoreCard: network update SIGNAL_POLL "AndroidWifi" ID: 1006357542 RSSI -50 txSpeed -1
+12-29 09:05:20.139   682  1093 D WifiClientModeImpl[35492:wlan0]:  ClientModeImpl$L2ConnectedState screen=on 1 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=100 link=2 tx=0.0, 0.0, 0.0 rx=0.0 bcn=0 [on:0 tx:0 rx:0 period:3013] from screen [on:0 period:-1075976885] score=100
+12-29 09:05:20.262  1913  1913 I adbd    : adbd service requested 'shell,v2,raw:dumpsys notification | grep -iE "mDisable|mZenMode|cooldown|callState" | head'
+12-29 09:05:20.314   682  1889 I PackageManager: getInstalledPackages: callingUid=1000 flags=4096 updatedFlags=790528 userId=0
+12-29 09:05:20.448  1913  1913 I adbd    : adbd service requested 'shell,v2,raw:logcat -b crash -d'
+12-29 09:05:20.670     0     0 I logd    : logdr: UID=0 GID=0 PID=7478 n tail=0 logMask=10 pid=0 start=0ns deadline=0ns
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.558   522   522 W skia    : AGTM parsing failed flags.readFromStream(s) at 159
+12-29 09:05:20.566  1214  1214 I SceneTransitionLayoutState: startTransition(transition=ChangeScene(fromScene=shade, toScene=gone), chain=true)
+12-29 09:05:20.566  1214  1395 I SceneFramework: Scene changed: shade → gone, reason: ShadeController.animateCollapseShade (collapseNotificationsShade)
+12-29 09:05:20.567  1214  1544 I HWUI    : Davey! duration=1909ms; Flags=0, FrameTimelineVsyncId=39312, IntendedVsync=368175610288, Vsync=368508943608, InputEventId=0, HandleInputStart=368510791722, AnimationStart=368510794689, PerformTraversalsStart=368513300193, DrawStart=368521576438, FrameDeadline=369408943487, FrameStartTime=368510671738, FrameInterval=16666666, WorkloadTarget=16666666, AnimationTime=368508943608, AnimationCounter=-1, SyncQueued=368610951607, SyncStart=369074636059, IssueDrawCommandsStart=369082031697, SwapBuffers=370235344367, FrameCompleted=370548914545, DequeueBufferDuration=8916, QueueBufferDuration=518203, GpuCompleted=370548914545, SwapBuffersCompleted=370290953481, DisplayPresentTime=0, CommandSubmissionCompleted=370235344367, 
+12-29 09:05:20.567  1913  1913 I adbd    : adbd service requested 'shell,v2:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-t' '4000''
+12-29 09:05:20.576  1214  1353 I SceneFramework: REJECTED scene change quick_action → <none> because "quick_action is not a current overlay" (original change reason: "QuickActionChipsInteractor.close")
+12-29 09:05:20.582  1214  1396 I SceneFramework: VISIBILITY UNCHANGED: still visible, new reason: in transition
+12-29 09:05:20.583  1214  1396 I SceneFramework: Scene transition updated: shade → gone (currentScene: gone)
+12-29 09:05:20.600  1214  1394 I SceneFramework: back stack: SceneStack([]), reason: scene change
+12-29 09:05:20.608  1214  1214 I WindowManagerLsVis: WmLsVisInteractor#lockscreenVisibility: false (can wake directly to gone, LS must never show)
