@@ -345,10 +345,11 @@ function HabitSheet({ id }: { id?: string }) {
   </>;
 }
 
-function CountdownSheet({ id }: { id?: string }) {
+/** `on` is the day it was asked for from, in Calendar. */
+function CountdownSheet({ id, on = '' }: { id?: string; on?: string }) {
   const ex = useRec<Countdown>(id);
   const close = useApp((s) => s.back); // to the list it was opened from, if there is one
-  const [label, setLabel] = useState(''), [target, setTarget] = useState('');
+  const [label, setLabel] = useState(''), [target, setTarget] = useState(on);
   useEffect(() => { if (ex) { setLabel(ex.label); setTarget(ex.target); } }, [ex?.id]);
   return <>
     <label className="field"><span>Label</span><input className="input" placeholder="IELTS exam" value={label} onChange={(e) => setLabel(e.target.value)} /></label>
@@ -372,7 +373,7 @@ export function Sheets() {
       {s?.kind === 'capture' && <CaptureSheet key={p.type ? p.mode : ''} mode={p.mode} date={p.date} type={p.type} />}
       {s?.kind === 'habit' && <HabitSheet key={p.id || 'new'} id={p.id} />}
       {s?.kind === 'habitInfo' && <HabitInfo key={p.id} id={p.id} />}
-      {s?.kind === 'countdown' && <CountdownSheet key={p.id || 'new'} id={p.id} />}
+      {s?.kind === 'countdown' && <CountdownSheet key={p.id || `new${p.target ?? ''}`} id={p.id} on={p.target} />}
       {s?.kind === 'settings' && <SettingsSheet />}
       {s?.kind === 'planning' && <PlanningSheet part={p.part} />}
       {s?.kind === 'arrange' && <ArrangeSheet />}

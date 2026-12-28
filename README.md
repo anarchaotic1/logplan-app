@@ -1,4 +1,4 @@
-# Log/Plan v2.7
+# Log/Plan v2.8
 
 A local-first app for daily planning and tracking. One codebase builds the Android app
 (`com.hari.logplan`) and the laptop version (an installable web app). Data lives on the device in
@@ -14,7 +14,7 @@ Four tabs and a quick-capture button. Settings opens from the gear in the Today 
 | Tab | What it does |
 | --- | --- |
 | **Today** | The top shows the sun or the moon, the **light switch** and the days of the week. The **day strip**: one segment per block, filled when it is done, outlined in amber while it is on; a tap opens the hour view. The **Now card** shows the block that is running or next, with Complete and Focus. Below it: the block list and an hour-by-hour view, to-dos with carry-over, the **Journal** line, **sleep** (tap it for your record of bed and wake times; locked once logged; Unlock lets you drag the moon and sun handles or type the times) and countdowns. Swipe the date line or use the arrows to move to another day. **Arrange sections**, at the bottom of Today and in Settings, moves any section up or down; the order is a setting of the device, and every day uses it. |
-| **Calendar** | A month grid with a completion ring per day and a small diamond on days with a countdown. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. |
+| **Calendar** | A month grid with a completion ring per day and a small diamond on days with a countdown, and a small candle on birthdays from the phone's calendars. Tap a day and its card rises with that day's blocks; **Open this day** shows it in full, where anything can be edited. The search icon finds blocks, to-dos, meals and journal lines on any day. |
 | **Meals** | A header card with the day drawn as the sun's path and a dot per meal. Meals sit on a time line; each shows its photo. Tap a meal to open it full screen: name, time, type, and photos from the camera or gallery. Nothing to count. |
 | **Habits** | An orb per habit that fills when you tick today, a Monday-to-Sunday row per habit where earlier days of the week can be ticked too, and a history sheet with the last 12 weeks, the best streak and the 12-week rate. A streak forgives one missed day. |
 
@@ -24,6 +24,17 @@ completion and every delete can be undone from the notice that appears.
 
 Quick capture is the round button, or `N` on a laptop. Other keys: `1`–`4` change tab, `T` goes to
 today, `←` `→` change day, `/` searches.
+
+### Changed in v2.8 (from v2.7.1)
+
+- **Birthdays have a candle in Calendar**, at the top left of the date, across from the diamond of a countdown, so a day can have both. Today and the day's card show the candle beside the name. They come from the phone's calendars, so those have to be on; they show also while **All-day events** is off, and have a switch of their own (Settings, Calendars, **Birthdays**).
+  - Android's calendar store does not say that an event is a birthday, not even for those that Google Calendar makes as one. `src/lib/birthdays.ts` goes by the calendar (a calendar of birthdays, never one of public holidays), by whether the event comes back every year, and by the words of its title. What only mentions a birthday, like a cake to order, gets no candle. Tap an all-day event to mark it as a birthday, or to say that it is not one.
+  - The same birthday in two calendars shows once.
+  - The app has no permission for contacts. Birthdays that are only in the contacts and in no calendar of the phone do not show.
+  - On the website they come with the events that the phone sends, from a month back to two months ahead.
+- **Count down to this day**: a day after today, picked in Calendar, can get its countdown right there.
+- **Fixed: a stray circle on the page when a habit was ticked.** The ring of light round the small circle of a day took on the style of that circle (`.dots button i` matched it too), so it was filled and stood 100 px lower.
+- Nothing changes in the stored data.
 
 ### Changed in v2.7.1
 

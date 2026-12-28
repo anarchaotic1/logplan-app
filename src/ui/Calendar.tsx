@@ -10,13 +10,13 @@ import { setInnerBack, useApp } from '../store';
 import { loadMonth } from '../queries';
 import { DRAG_BACK, nth, originOf, useFirstVisit, type Origin } from '../motion';
 import { haptic } from '../lib/native';
-import { Icon, Screen } from './common';
+import { Candle, Icon, Screen } from './common';
 import { DayView, longDate } from './Day';
-import { EventLine, Invite, useEvents } from './Events';
+import { EventLine, Invite, useBirthdays, useEvents, useHasBirthdays } from './Events';
 import { useSpace } from '../look';
 import { noonOf } from './Sky';
 
-const EMPTY: Block[] = [];
+const EMPTY: Block[] = [], NO_DAYS: ISODate[] = [];
 const RR = 16, RC = 2 * Math.PI * RR;
 const monthName = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 let lastPicked: ISODate | null = null, lastQuery = '';
@@ -39,8 +39,8 @@ export function Calendar() {
   );
 }
 /** One day of the month. Memoized: picking a day redraws two of the 42. */
-const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSleep, cds, onPick }: { g: ISODate; i: number; out: boolean; today: boolean; sel: boolean; n: number; done: number; hasMeal: boolean; hasSleep: boolean; cds?: string; onPick: (g: ISODate) => void }) {
-  const label = `${longDate(g)}${today ? ', today' : ''}. ${n ? `${done} of ${n} blocks done, ${Math.round((done / n) * 100)} percent` : 'No blocks'}${hasMeal ? ', meals logged' : ''}${hasSleep ? ', sleep logged' : ''}${cds ? `, countdown: ${cds}` : ''}.`;
+const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSleep, cds, bds, onPick }: { g: ISODate; i: number; out: boolean; today: boolean; sel: boolean; n: number; done: number; hasMeal: boolean; hasSleep: boolean; cds?: string; bds?: string; onPick: (g: ISODate) => void }) {
+  const label = `${longDate(g)}${today ? ', today' : ''}. ${n ? `${done} of ${n} blocks done, ${Math.round((done / n) * 100)} percent` : 'No blocks'}${hasMeal ? ', meals logged' : ''}${hasSleep ? ', sleep logged' : ''}${bds ? `, birthday: ${bds}` : ''}${cds ? `, countdown: ${cds}` : ''}.`;
   const sp = useSpace();
   return (
     <button type="button" className={`cal-cell${n > 0 && done >= n ? ' whole' : ''}${out ? ' out' : ''}${today ? ' today' : ''}${sel ? ' sel' : ''}`} aria-label={label} aria-current={today ? 'date' : undefined} aria-pressed={sel} onClick={() => onPick(g)}>
@@ -55,6 +55,7 @@ const Cell = memo(function Cell({ g, i, out, today, sel, n, done, hasMeal, hasSl
         </svg>
         <span className="num">{parseISO(g).getDate()}</span>
       </span>
+      {bds && <Candle className="cal-bd" />}
       {cds && <i className="cal-cd" aria-hidden="true" />}
     </button>
   );
@@ -97,10 +98,11 @@ function Month() {
     if (i < 0 || !cells[i + step]) return;
     e.preventDefault(); e.stopPropagation(); cells[i + step].focus();
   };
-  const grid = data?.grid ?? [], blocks = data?.blocks ?? EMPTY;
+  const grid = data?.grid ?? NO_DAYS, blocks = data?.blocks ?? EMPTY;
   const sel = picked && grid.includes(picked) ? picked : grid.includes(today) ? today : null;
   const selBlocks = sel ? blocks.filter((b) => b.date === sel && (b.title.trim() || b.log.trim())).sort((a, b) => a.start - b.start) : [];
   const selA = sel ? byDay.get(sel) : undefined, selAll = useMemo(() => blocks.filter((b) => b.date === sel), [blocks, sel]), events = useEvents(sel ?? today, selAll);
+  const bdBy = useBirthdays(grid), candles = useHasBirthdays(), countTo = sel && sel > today && !cdBy.has(sel) ? sel : null;
   // With events there is room for two more lines.
   const lines: { at: number; b?: Block; e?: (typeof events)[number] }[] = [...events.map((e) => ({ at: e.allDay ? -1 : e.start - 0.5, e })), ...selBlocks.map((b) => ({ at: b.start, b }))].sort((a, b) => a.at - b.at), most = events.length ? 6 : 4;
   return <>
@@ -120,7 +122,7 @@ function Month() {
       <motion.div style={{ touchAction: 'pan-y' }} drag={reduce ? false : 'x'} dragDirectionLock dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25} dragSnapToOrigin dragTransition={DRAG_BACK}
         onDragEnd={(_, i) => { if (i.offset.x < -64 || i.velocity.x < -500) shift(1); else if (i.offset.x > 64 || i.velocity.x > 500) shift(-1); }}>
         <div key={calMonth} className={`cal${dir ? ' in-slide' : ''}${first ? ' first' : ''}`} ref={gridRef} role="group" aria-label={monthName(d0)} onKeyDown={keys} style={{ ['--dx' as string]: `${dir * 24}px` }}>
-          {grid.map((g, i) => <Cell key={g} g={g} i={i} out={parseISO(g).getMonth() !== m} today={g === today} sel={sel === g} n={byDay.get(g)?.n ?? 0} done={byDay.get(g)?.done ?? 0} hasMeal={mealDays.has(g)} hasSleep={sleepDays.has(g)} cds={cdBy.get(g)?.join(', ')} onPick={pick} />)}
+          {grid.map((g, i) => <Cell key={g} g={g} i={i} out={parseISO(g).getMonth() !== m} today={g === today} sel={sel === g} n={byDay.get(g)?.n ?? 0} done={byDay.get(g)?.done ?? 0} hasMeal={mealDays.has(g)} hasSleep={sleepDays.has(g)} cds={cdBy.get(g)?.join(', ')} bds={bdBy.get(g)} onPick={pick} />)}
         </div>
       </motion.div>
       {sel && <section key={sel} className={`card col day-card${chosen ? ' arrive' : ''}`} aria-label={`${longDate(sel)}, summary`}>
@@ -140,10 +142,12 @@ function Month() {
         {lines.length > most && <p className="muted small">and {lines.length - most} more</p>}
         <p className="mono muted tiny">{[mealDays.has(sel) ? 'meals logged' : '', sleepDays.has(sel) ? 'sleep logged' : '', ...(cdBy.get(sel) || [])].filter(Boolean).join(' · ') || 'nothing else logged'}</p>
         <button type="button" className="btn block" onClick={(e) => openDay(sel, e.currentTarget.closest('.day-card'))}>Open {sel === today ? 'today' : 'this day'}</button>
+        {countTo && <button type="button" className="btn quiet" style={{ alignSelf: 'center' }} onClick={() => { haptic(); useApp.getState().open('countdown', { target: countTo }); }}><i className="dia" aria-hidden="true" />Count down to this day</button>}
       </section>}
       <p className="legend" aria-hidden="true">
         <span><svg width="14" height="14" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="var(--accent)" strokeWidth="5" strokeDasharray="55 82" transform="rotate(-90 17 17)" /></svg>blocks done</span>
-        <span><i style={{ width: 7, height: 7, background: 'var(--accent)', transform: 'rotate(45deg)', display: 'inline-block' }} />countdown</span>
+        <span><i className="dia" />countdown</span>
+        {candles && <span><Candle size={13} />birthday</span>}
       </p>
       {calMonth.slice(0, 7) !== today.slice(0, 7) && <button type="button" className="chip plain" style={{ alignSelf: 'center' }} onClick={() => { useApp.setState({ calMonth: `${today.slice(0, 7)}-01` }); }}>This month</button>}
     </>}

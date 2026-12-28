@@ -8,7 +8,7 @@
   --blue:#7C9CF0;--violet:#B79CFF;--green:#8EE3A0;--warm:#FFC46B;--pink:#F3A6C8;--lime:#C8DC7A;--pill:#0E2A3A;
   --sheet:#071126;--bar:#040A18;--toast:#0B1630;
   --surface:#071126;--surface-2:#0B1630;--line:#1B2740;--line-2:#31426B;
-  --track:rgba(255,255,255,.12);--focus:#fff;--glow:#0F2447;--scrim:rgba(0,0,4,.7);--shadow:rgba(0,0,0,.6);--spark:#fff;--glint:#fff;--glint-2:#5CE1E6;--sun:var(--text);--sun-air:var(--accent);
+  --track:rgba(255,255,255,.12);--focus:#fff;--glow:#0F2447;--scrim:rgba(0,0,4,.7);--shadow:rgba(0,0,0,.6);--spark:#fff;--glint:#fff;--glint-2:#5CE1E6;--sun:var(--text);--sun-air:var(--accent);--flame:#FFC46B;
   --a08:color-mix(in srgb,var(--accent) 8%,transparent);--a14:color-mix(in srgb,var(--accent) 14%,transparent);
   --a22:color-mix(in srgb,var(--accent) 22%,transparent);--a50:color-mix(in srgb,var(--accent) 50%,transparent);
   color:var(--text);color-scheme:dark;
@@ -23,7 +23,7 @@
   --accent:#2C52D0;--bg:#FFFFFF;--text:#0A1733;--muted:#4A5872;--ink:#FFFFFF;--danger:#B3261E;
   --blue:#086C79;--violet:#6D48C8;--green:#1B7038;--warm:#8F4F00;--pink:#B0386F;--lime:#5C6B10;--pill:#E3E9FB;
   --sheet:#FFFFFF;--bar:#FFFFFF;--toast:#FFFFFF;--surface:#F6F8FB;--surface-2:#EDF1F7;--line:#DEE5EF;--line-2:#8291AB;
-  --track:rgba(10,23,51,.1);--focus:#0A1733;--glow:#E6ECFC;--scrim:rgba(10,23,51,.42);--shadow:rgba(10,23,51,.2);--spark:#8FA6F2;--glint:#FFAE2E;--glint-2:#FFC766;--sun:#F2A62B;--sun-air:#F2B544;
+  --track:rgba(10,23,51,.1);--focus:#0A1733;--glow:#E6ECFC;--scrim:rgba(10,23,51,.42);--shadow:rgba(10,23,51,.2);--spark:#8FA6F2;--glint:#FFAE2E;--glint-2:#FFC766;--sun:#F2A62B;--sun-air:#F2B544;--flame:#F08A00;
   color-scheme:light;
 }
 /* Motion: one spring per kind of movement, written as `duration easing` for a transition or an animation. Generated from src/motion.ts
@@ -75,7 +75,7 @@ button,.pick,label.btn{transition:transform var(--touch),background-color var(--
 [data-press]{transform:scale(.97);transition-duration:0s!important}
 .icon-btn[data-press],.fab[data-press],.moon[data-press]{transform:scale(.92)}
 .check[data-press],.dots button[data-press],.cal-cell[data-press],.do-title[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.toast [data-press]{transform:none}
-.check[data-press] .box,.dots button[data-press] i{transform:scale(.92);transition-duration:0s}
+.check[data-press] .box,.dots button[data-press]>i{transform:scale(.92);transition-duration:0s}
 .cal-cell[data-press],.meal-row[data-press],.sep>[data-press],.habit-card>[data-press],.tl-hour>[data-press],.tl-block>[data-press],.toast [data-press],.swipe-fg:has(>.do-title[data-press]){background-color:var(--a08);transition-duration:0s}
 html.rm [data-press]{transform:none;opacity:.75}
 html.rm [data-press] :is(.box,i){transform:none}
@@ -277,21 +277,25 @@ html.rm .t-time{display:none}
 .breathe{position:absolute;inset:1px;border-radius:50%;border:1.2px solid var(--accent);animation:breathe 3.2s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.12);opacity:.3}}
 .day-card{gap:8px;scroll-margin-bottom:124px}
-.cal-cd{position:absolute;right:4px;top:4px;width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}
+.cal-cd,.dia{width:7px;height:7px;background:var(--accent);transform:rotate(45deg)}.cal-cd{position:absolute;right:4px;top:4px}.dia{display:inline-block;flex:none}
+/* a birthday: a small candle on the other side of the date, so that a day can have both. It stands still. */
+.candle{flex:none;display:block}.candle .fl{fill:var(--flame)}.candle .wx{fill:var(--accent)}.candle .st{stroke:var(--bg);fill:none}
+.cal-bd{position:absolute;left:3px;top:2px}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:.75rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 
 /* habits */
 .dots{display:flex;gap:0}
 .dots button{flex:1;min-height:56px;min-width:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--muted)}
-.dots button i{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1;color:var(--ink);position:relative;isolation:isolate;transition:transform var(--touch)}
+/* `>`: only the circle of the day itself. What fx.ts lays over the button while a habit is ticked is made of <i> too. */
+.dots button>i{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1;color:var(--ink);position:relative;isolation:isolate;transition:transform var(--touch)}
 .dots .mk{width:22px;height:22px}
 .dots button.on{color:var(--accent)}
-.dots button.on i{background:var(--accent);border-color:var(--accent)}
-.dots button.rest i{border-style:dashed}
+.dots button.on>i{background:var(--accent);border-color:var(--accent)}
+.dots button.rest>i{border-style:dashed}
 .dots button.today{color:var(--text)}
-.dots button.today i{border-color:var(--text)}
-.dots button.today.on i{border-color:var(--accent)}
+.dots button.today>i{border-color:var(--text)}
+.dots button.today.on>i{border-color:var(--accent)}
 .dots button:disabled{opacity:.4}
 .habit-card{padding:8px 6px;gap:2px}
 .orbs{display:flex;gap:12px 8px;flex-wrap:wrap;padding:6px 2px 2px;justify-content:space-around}
@@ -521,7 +525,7 @@ html.rm :is(.in-tab,.in-fade,.in-slide,.in-grow,.in-back,.arrive){animation:appe
 .fx-glint .g{width:120px;height:120px;left:-60px;top:-60px;background:radial-gradient(closest-side,color-mix(in srgb,var(--glint) 75%,transparent),color-mix(in srgb,var(--glint-2) 34%,transparent) 34%,transparent)}
 .fx-glint .h{width:150px;height:5px;left:-75px;top:-2.5px;background:radial-gradient(closest-side,var(--glint) 12%,color-mix(in srgb,var(--glint-2) 80%,transparent) 42%,transparent)}
 .fx-glint .v{width:5px;height:110px;left:-2.5px;top:-55px;background:radial-gradient(closest-side,var(--glint) 10%,color-mix(in srgb,var(--glint-2) 70%,transparent) 40%,transparent)}
-.fx-bloom i{left:-50px!important;top:-50px;width:100px!important;height:100px!important;border-radius:50%}.fx-bloom i:first-child{background:radial-gradient(closest-side,transparent 55%,color-mix(in srgb,var(--glint-2) 55%,transparent) 66%,transparent)}.fx-bloom i:last-child{border:2.5px solid var(--accent)}
+.fx-bloom i{left:-50px;top:-50px;width:100px;height:100px;border-radius:50%}.fx-bloom i:first-child{background:radial-gradient(closest-side,transparent 55%,color-mix(in srgb,var(--glint-2) 55%,transparent) 66%,transparent)}.fx-bloom i:last-child{border:2.5px solid var(--accent)}
 /* The words cool down right behind the comet, along one bright edge. */
 .tx[data-line]{color:transparent!important;text-decoration:none;background:linear-gradient(var(--muted),var(--muted)) 0 56%/100% 1.5px no-repeat,linear-gradient(90deg,var(--muted) 44%,var(--accent) 49%,var(--glint) 50%,var(--text) 53%) 100% 0/220% 100% no-repeat;-webkit-background-clip:border-box,text;background-clip:border-box,text}
 .now>*{position:relative;z-index:1}.now .btn.primary{position:relative;overflow:hidden;isolation:isolate}

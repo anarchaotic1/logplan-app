@@ -90,7 +90,7 @@ public class PhoneCalendarPlugin extends Plugin {
             return;
         }
         JSArray out = new JSArray();
-        String[] want = { Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME, Calendars.ACCOUNT_TYPE, Calendars.CALENDAR_COLOR, Calendars.VISIBLE };
+        String[] want = { Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME, Calendars.ACCOUNT_TYPE, Calendars.CALENDAR_COLOR, Calendars.VISIBLE, Calendars.OWNER_ACCOUNT };
         try (Cursor c = resolver().query(Calendars.CONTENT_URI, want, null, null, Calendars.ACCOUNT_NAME + ", " + Calendars.IS_PRIMARY + " DESC, " + Calendars.CALENDAR_DISPLAY_NAME)) {
             while (c != null && c.moveToNext()) {
                 String account = text(c, 2), local = CalendarContract.ACCOUNT_TYPE_LOCAL.equals(c.getString(3)) ? "On this phone" : account;
@@ -101,6 +101,7 @@ public class PhoneCalendarPlugin extends Plugin {
                         .put("account", local)
                         .put("color", String.format(Locale.US, "#%06X", c.getInt(4) & 0xFFFFFF))
                         .put("shown", c.getInt(5) != 0)
+                        .put("owner", text(c, 6))
                 );
             }
         } catch (RuntimeException e) {
@@ -138,6 +139,7 @@ public class PhoneCalendarPlugin extends Plugin {
                 JSObject e = new JSObject()
                     .put("id", c.getString(0))
                     .put("repeats", !text(c, 3).isEmpty() || !text(c, 4).isEmpty())
+                    .put("yearly", text(c, 3).toUpperCase(Locale.US).contains("FREQ=YEARLY"))
                     .put("cal", c.getString(5))
                     .put("title", text(c, 6))
                     .put("place", text(c, 7))

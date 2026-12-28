@@ -26,8 +26,9 @@ interface C { prefs: CalPrefs; /** Android lets the app read the calendars. Alwa
 export const useCal = create<C>(() => ({ prefs: CAL_PREFS, allowed: false, blocked: false, cals: [], days: {}, sentAt: '' }));
 const get = useCal.getState;
 
-/** Weeks that have been read since the last change, by their Monday, so that opening another day reads only what is new. */
-let weeks = new Set<ISODate>(), seen: { date: ISODate; at: Record<string, number> } = { date: '', at: {} };
+/** Weeks that have been read since the last change, by their Monday, so that opening another day reads only what is new, and weeks that were asked
+ *  for and are on their way: a refresh that overtakes the one that was to read them takes them along. */
+let weeks = new Set<ISODate>(), asked = new Set<ISODate>(), seen: { date: ISODate; at: Record<string, number> } = { date: '', at: {} };
 let changed: () => void = () => {};
 /** Tells sync that what the website gets may be different now. */
 export const onCalChange = (fn: () => void) => { changed = fn; };
@@ -51,16 +52,19 @@ async function readDays(from: ISODate, to: ISODate): Promise<EventDays> {
 }
 let turn = 0;
 /** Reads the calendars again: at the start, on return, and when Android says that something in them changed. */
-export async function refreshCalendar(more: ISODate[] = []) {
+export async function refreshCalendar() {
   if (!isNative || !get().prefs.on) return;
   const mine = ++turn;
   try {
     const allowed = (await phone.access()).calendar === 'granted';
-    if (!allowed) { weeks.clear(); useCal.setState({ allowed, cals: [], days: {} }); await keep(); changed(); return; }
+    if (!allowed) { weeks.clear(); asked.clear(); useCal.setState({ allowed, cals: [], days: {} }); await keep(); changed(); return; }
     const { today } = now(), { calendars } = await phone.calendars();
     if (mine !== turn) return;
     useCal.setState({ allowed, blocked: false, cals: calendars });
-    const mon = mondayOf(today), want = [...new Set([addDays(mon, -7), mon, addDays(mon, 7), addDays(mon, 14), ...weeks, ...more])].sort();
+    // The weeks around today and the whole month that Calendar opens with, so its birthdays are there at once.
+    const mon = mondayOf(today), month = mondayOf(`${today.slice(0, 7)}-01`), near: ISODate[] = [];
+    for (let w = month < addDays(mon, -7) ? month : addDays(mon, -7); w <= addDays(mon, 14) || w <= addDays(month, 35); w = addDays(w, 7)) near.push(w);
+    const want = [...new Set([...near, ...weeks, ...asked])].sort();
     const days: EventDays = {};
     // Weeks that follow each other are one question to Android.
     for (let i = 0; i < want.length;) { let j = i; while (want[j + 1] === addDays(want[j], 7)) j++; Object.assign(days, await readDays(want[i], addDays(want[j], 6))); i = j + 1; }
@@ -69,7 +73,7 @@ export async function refreshCalendar(more: ISODate[] = []) {
     const had = Object.keys(seen.at).length;
     if (days[today]) days[today] = markMoved(days[today], seen.at);
     if (Object.keys(seen.at).length !== had) void kvSet('calSeen', seen);
-    weeks = new Set(want);
+    weeks = new Set(want); for (const w of want) asked.delete(w);
     const same = JSON.stringify(days) === JSON.stringify(get().days);
     if (!same) useCal.setState({ days });
     await keep();
@@ -80,8 +84,10 @@ export async function refreshCalendar(more: ISODate[] = []) {
 export function needDay(date: ISODate, to = date) {
   if (!isNative || !get().prefs.on || !get().allowed) return;
   const more: ISODate[] = [];
-  for (let w = mondayOf(date); w <= to; w = addDays(w, 7)) if (!weeks.has(w)) more.push(w);
-  if (more.length) void refreshCalendar(more);
+  for (let w = mondayOf(date); w <= to; w = addDays(w, 7)) if (!weeks.has(w) && !asked.has(w)) more.push(w);
+  if (!more.length) return;
+  for (const w of more) asked.add(w);
+  void refreshCalendar();
 }
 
 /** Turns the calendars on: Android asks the person once. Returns whether the app may read them. */
@@ -103,7 +109,7 @@ export async function stopCalendar(): Promise<() => Promise<void>> {
   const was = get().prefs;
   turn++;
   await setCal({ on: false });
-  weeks.clear(); seen = { date: '', at: {} };
+  weeks.clear(); asked.clear(); seen = { date: '', at: {} };
   useCal.setState({ days: {} });
   await kvSet('calDays', {}); await kvSet('calSeen', seen);
   return async () => { await setCal(was); await refreshCalendar(); };

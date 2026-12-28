@@ -30,7 +30,7 @@ export async function onAndroid(page: Page, start: Partial<FakePhone> = {}) {
         preview: ({ width }) => ({ image: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>', width, height: 178 }),
         opened: () => { const target = phone.target; phone.target = ''; return target ? { target } : {}; },
       },
-      App: { minimizeApp: () => {}, getInfo: () => ({ version: '2.7.1', build: '999999' }) }, Haptics: { impact: () => {}, notification: () => {} }, SystemBars: { setStyle: () => {} }, Keyboard: { show: () => { phone.keyboard++; } },
+      App: { minimizeApp: () => {}, getInfo: () => ({ version: '2.8.0', build: '999999' }) }, Haptics: { impact: () => {}, notification: () => {} }, SystemBars: { setStyle: () => {} }, Keyboard: { show: () => { phone.keyboard++; } },
       LocalNotifications: { checkPermissions: () => ({ display: 'denied' }), requestPermissions: () => ({ display: 'denied' }), checkExactNotificationSetting: () => ({ exact_alarm: 'denied' }), getPending: () => ({ notifications: [] }) },
       Filesystem: {
         checkPermissions: () => ({ publicStorage: 'granted' }), requestPermissions: () => ({ publicStorage: 'granted' }),
