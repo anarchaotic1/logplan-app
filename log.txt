@@ -1,0 +1,12 @@
+sdk 35 Tue Dec 29 09:00:00 IST 2026
+--- which notifications Android lets sound
+2.8 plain [",0,1,0,0]",",0,1,0,0]",",0,1,0,0]",",0,1,0,0]",",0,1,0,0]"]
+mDisableNotificationEffects=false
+      mCallState=CALL_STATE_IDLE
+FAIL which notifications Android lets sound Error: "ReferenceError: Capacitor is not defined\n    at <anonymous>:1:1"
+    at js (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:39:189)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:90:24
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:12:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:84:1
+PASS the app never crashed 
+FAILED: which notifications Android lets sound
