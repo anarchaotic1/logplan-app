@@ -1,0 +1,46 @@
+sdk 34 Mon Dec 28 14:10:04 IST 2026
+--- calendars on the phone
+
+
+
+
+
+
+
+
+
+
+
+
+Row: 0 _id=1, title=Asha Birthday, calendar_id=1, rrule=FREQ=YEARLY;WKST=SU
+Row: 1 _id=2, title=Mom Birthday 🎂, calendar_id=1, rrule=FREQ=YEARLY;WKST=SU
+Row: 2 _id=3, title=Ravi bday, calendar_id=1, rrule=NULL
+Row: 3 _id=4, title=Order birthday cake, calendar_id=1, rrule=NULL
+Row: 4 _id=5, title=Trip, calendar_id=1, rrule=NULL
+Row: 5 _id=6, title=Leela birthday, calendar_id=1, rrule=FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1
+Row: 6 _id=7, title=A saint Birthday, calendar_id=2, rrule=FREQ=YEARLY;WKST=SU
+Row: 7 _id=8, title=Kiran Rao, calendar_id=3, rrule=FREQ=YEARLY;WKST=SU
+Row: 8 _id=9, title=Asha, calendar_id=3, rrule=FREQ=YEARLY;WKST=SU
+--- 2.7.1 with its calendars on, then 2.8 over it
+PASS 2.7.1 shows them as all-day events 
+Performing Streamed Install
+Success
+PASS Today has the candle at once 
+["Thursday, 17 December. No blocks, birthday: Ravi bday.","Saturday, 19 December. No blocks, birthday: Kiran Rao.","Monday, 28 December, today. 1 of 2 blocks done, 50 percent, birthday: Mom Birthday.","Thursday, 31 December. No blocks, birthday: Asha, countdown: Exam."]
+PASS three days and today 
+PASS one Asha, beside the countdown 
+FAIL 2.7.1 with its calendars on, then 2.8 over it Error: no button /^Thursday 31 December/
+    at click (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:39:414)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:75:3
+    at async step (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:46:60)
+    at async file:///home/runner/work/logplan-app/logplan-app/emu.mjs:65:1
+--- light, space, and a habit
+no picture habit-light-1
+no picture habit-light-2
+FAIL light, space, and a habit Error: Runtime.evaluate timed out
+    at Timeout._onTimeout (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:37:166)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+no picture failed-light-space-and-a-habit
+PASS the app never crashed 
+FAILED: 2.7.1 with its calendars on, then 2.8 over it; light, space, and a habit
