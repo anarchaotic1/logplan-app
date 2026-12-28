@@ -1,0 +1,2 @@
+0 open, alive true ERR error: closed
+no picture k3-0
