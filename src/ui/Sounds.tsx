@@ -150,7 +150,7 @@ export function CutSheet({ of }: { of?: SoundKind }) {
     try {
       const p = cutPart(song!.buf, from, len);
       await keepOwn(wavOf(p, song!.buf.sampleRate), song!.name, Math.round(p.length / song!.buf.sampleRate), peaksOf(p));
-      chooseSound('own', of); haptic('success'); back(); void playSound('own');
+      chooseSound('own', of); haptic('success'); back(); setTimeout(() => void playSound('own'), 150); // after this page has gone, which stops what it played
     } catch (e) { setNote(e instanceof Error ? e.message : 'The sound could not be saved.'); say('The sound could not be saved.'); } finally { setBusy(false); }
   };
   let d = ''; song?.levels.forEach((v, i) => { const h = 2 + v * 44; d += `M${(side + i * STEP + 2).toFixed(0)} ${(59 - h).toFixed(1)}V${(59 + h).toFixed(1)}`; });
