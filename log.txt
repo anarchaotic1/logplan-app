@@ -1,0 +1,35 @@
+no root
+sdk 36 ERR adb: device offline
+--- calendars on the phone
+
+
+
+
+
+
+
+
+
+
+
+
+Row: 0 _id=1, title=Asha Birthday, calendar_id=1, rrule=FREQ=YEARLY;WKST=SU
+Row: 1 _id=2, title=Mom Birthday 🎂, calendar_id=1, rrule=FREQ=YEARLY;WKST=SU
+Row: 2 _id=3, title=Ravi bday, calendar_id=1, rrule=NULL
+Row: 3 _id=4, title=Order birthday cake, calendar_id=1, rrule=NULL
+Row: 4 _id=5, title=Trip, calendar_id=1, rrule=NULL
+Row: 5 _id=6, title=Leela birthday, calendar_id=1, rrule=FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1
+Row: 6 _id=7, title=A saint Birthday, calendar_id=2, rrule=FREQ=YEARLY;WKST=SU
+Row: 7 _id=8, title=Kiran Rao, calendar_id=3, rrule=FREQ=YEARLY;WKST=SU
+Row: 8 _id=9, title=Asha, calendar_id=3, rrule=FREQ=YEARLY;WKST=SU
+29 Feb, as Android works it out: No result found.
+--- habits on old
+Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36
+no picture old-dark
+FAIL habits on old Error: Runtime.evaluate timed out
+    at Timeout._onTimeout (file:///home/runner/work/logplan-app/logplan-app/emu.mjs:37:166)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+no picture failed-habits-on-old
+PASS the app never crashed 
+FAILED: habits on old
