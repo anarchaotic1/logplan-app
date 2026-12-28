@@ -162,7 +162,7 @@ export function CutSheet({ of }: { of?: SoundKind }) {
       <div ref={run} className="run" tabIndex={0} role="group" aria-label="The song. Slide it to choose the part." onScroll={(e) => { if (!ours.current) setAt(Math.max(0, Math.min(max, e.currentTarget.scrollLeft / PX))); }}><svg width={song.levels.length * STEP + 2 * side} height="118" aria-hidden="true"><path d={d} /></svg></div>
       <div className="frame" style={{ width: frame }} aria-hidden="true">{playing && <u key={playing.at} style={{ animationDuration: `${playing.ms}ms` }} />}</div></>}</div>
     {song && <>
-      <label className="field"><span>Starts at <output className="mono">{clock(from)}</output></span><input type="range" className="snd-at" min="0" max={max.toFixed(1)} step="0.1" value={from.toFixed(1)} aria-valuetext={clock(from)} onChange={(e) => { setAt(+e.target.value); slide(+e.target.value); }} /></label>
+      <div className="field"><span>Starts at <output className="mono">{clock(from)}</output></span><input type="range" className="snd-at" aria-label="Starts at" min="0" max={max.toFixed(1)} step="0.1" value={from.toFixed(1)} aria-valuetext={clock(from)} onChange={(e) => { setAt(+e.target.value); slide(+e.target.value); }} /></div>
       <Seg label="Length" value={String(len)} onChange={(v) => { stop(); setLen(+v as typeof len); }} options={CUT_LENGTHS.map((n) => ({ v: String(n), l: `${n} sec` }))} />
       <button type="button" className="btn block" onClick={play}><Icon name={playing ? 'stop' : 'play'} size={18} />{playing ? 'Stop' : 'Play this part'}</button>
       <button type="button" className="btn primary block" disabled={busy} onClick={() => void use()}>{busy ? 'Saving…' : 'Use this part'}</button>
