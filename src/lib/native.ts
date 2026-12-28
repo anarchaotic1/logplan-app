@@ -32,13 +32,14 @@ export async function notifPermission(request: boolean): Promise<'granted' | 'de
     return s.display === 'granted' ? 'granted' : s.display === 'denied' ? 'denied' : 'prompt';
   } catch { return 'unsupported'; }
 }
-/** Replaces everything pending with the planned list. Uses inexact alarms (no special permission needed). */
-export async function applyNotifications(planned: PlannedNotif[]): Promise<number> {
+/** Replaces everything pending with the planned list. Uses inexact alarms (no special permission needed). `voice` says how one rings;
+ *  without an answer it rings with the phone's own sound. */
+export async function applyNotifications(planned: PlannedNotif[], voice: (n: PlannedNotif) => { channelId?: string; sound?: string } = () => ({})): Promise<number> {
   if (!isNative) return 0;
   if ((await notifPermission(false)) !== 'granted') return 0;
   const pending = await LocalNotifications.getPending();
   if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
-  if (planned.length) await LocalNotifications.schedule({ notifications: planned.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: n.extra, schedule: { at: n.at, allowWhileIdle: true } })) });
+  if (planned.length) await LocalNotifications.schedule({ notifications: planned.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: n.extra, ...voice(n), schedule: { at: n.at, allowWhileIdle: true } })) });
   return planned.length;
 }
 /** Calls the handler when a reminder is tapped, also when the tap started the app (the plugin holds the event until someone listens). */

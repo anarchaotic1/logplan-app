@@ -600,3 +600,16 @@ html.turning::view-transition-group(vt-rim),html.turning::view-transition-group(
 .shell:has(.first-card) .fab{display:none}
 @media (max-width:380px){.tiles{gap:6px}.tile{font-size:.875rem}.first-card{padding-inline:12px}}
 html.lg .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Reminder sounds: the drawing on top stays, the list under it scrolls. */
+.sheet-body:has(>.snd-list){overflow:hidden}.snd-list{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;scrollbar-width:none;margin:0 -4px;padding:4px}.snd-list>*{flex:none}
+.snd-stage{display:block;flex:none;width:100%;height:124px;border-radius:var(--r-l);border:1px solid var(--line);background:var(--surface)}
+.snd-card{padding:0;overflow:hidden}.snd-row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:6px 14px;line-height:1.3}.snd-row+.snd-row{border-top:1px solid var(--line)}.snd-row:focus-visible{outline-offset:-3px;border-radius:var(--r-l)}
+.snd-row[aria-pressed=true],.snd-row[data-press]{background:var(--a08)}.snd-row[data-press]{transform:none}
+.snd-row i{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;color:var(--ink)}.snd-row i svg{opacity:0;stroke-width:3}.snd-row[aria-pressed=true] i{background:var(--accent);border-color:var(--accent)}.snd-row[aria-pressed=true] i svg{opacity:1}
+.snd-w{width:52px;height:30px;flex:none;color:var(--accent)}.snd-w.phone{display:grid;place-items:center}.snd-w path{stroke:currentColor;stroke-width:2;stroke-linecap:round}.snd-w .dim{opacity:.4}.snd-w .run{animation:snd-run linear both}
+@keyframes snd-run{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.snd-cut{position:relative;height:120px;flex:none;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line);overflow:hidden}.snd-cut[hidden]{display:none}
+.snd-cut .run{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x}.snd-cut .run::-webkit-scrollbar{display:none}.snd-cut svg{display:block}.snd-cut path{stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.snd-cut .frame{position:absolute;top:6px;bottom:6px;left:50%;transform:translateX(-50%);max-width:100%;border:2px solid var(--accent);border-radius:14px;background:var(--a14);pointer-events:none;overflow:hidden}
+.snd-cut u{position:absolute;inset:0;border-left:2px solid var(--text);animation:snd-on linear both}@keyframes snd-on{to{transform:translateX(100%)}}
+.snd-at{width:100%;height:48px;margin:0;accent-color:var(--accent)}

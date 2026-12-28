@@ -13,6 +13,7 @@ import { Confirm, Icon, PolicyLinks, Seg, Switch } from './common';
 import { PlanningList } from './Planning';
 import { useCalNote } from './Events';
 import { useWidgets } from '../widgetctl';
+import { useSoundNote } from './Sounds';
 import { fmtBytes, photoStats } from '../lib/photos';
 import { fmtMin, isoDate, MONTHS, nowMin } from '../lib/dates';
 
@@ -120,6 +121,13 @@ function Outside() {
   </section>;
 }
 
+function SoundRow() {
+  const note = useSoundNote();
+  return <div className="card tight" style={{ paddingLeft: 12 }}><button type="button" className="row between" style={{ width: '100%', minHeight: 60, padding: '6px 0' }} onClick={() => useApp.getState().go('sounds')}>
+    <span className="col grow" style={{ gap: 0 }}><span>Reminder sound</span><span className="small muted">{note}</span></span><Icon name="right" size={18} />
+  </button></div>;
+}
+
 export function SettingsSheet() {
   const s = useApp((x) => x.settings), set = useApp((x) => x.setSetting), say = useApp((x) => x.say);
   const [mig, setMig] = useState<MigrationReport | null>(null);
@@ -223,6 +231,7 @@ export function SettingsSheet() {
     <section className="col" aria-label="Notifications"><h3 className="label">Notifications</h3>
       <label className="field"><span>Remind this many minutes before a block</span><select className="input" value={s.remindLead} onChange={(e) => set('remindLead', +e.target.value)}>{[0, 5, 10, 15, 30].map((h) => <option key={h} value={h}>{h}</option>)}</select></label>
       <p className="small muted" role="status">{isNative ? `Permission: ${perm} · ${pend} scheduled` : 'Reminders ring in the installed Android app. This browser version stores them but does not ring.'}</p>
+      {isNative && <SoundRow />}
       {isNative && perm !== 'granted' && <button type="button" className="btn" onClick={async () => setPerm(await notifPermission(true))}>Allow notifications</button>}
       {isNative && exact === 'denied' && <><p className="small muted">Reminders may arrive a few minutes late because Android's "Alarms & reminders" setting is off for Log/Plan.</p>
         <button type="button" className="btn" onClick={async () => setExact(await exactAlarms(true))}>Allow on-time reminders</button></>}
